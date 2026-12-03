@@ -4745,11 +4745,31 @@
       // the same numbers on every phone. Recording is fire-and-forget
       // with keepalive: it never blocks or delays playback, and it
       // still lands when a Facebook tap navigates away.
+      // The keys that belong to real songs on this page: every catalog
+      // song plus every approved Community Post song. Totals are summed
+      // over these keys only, so a stray row in a shared table (a test
+      // or probe key that is not a song here) can never inflate them.
+      function realSongKeySet() {
+        var set = {};
+        SONGS.forEach(function (s) { set[songKeyOf(s)] = true; });
+        sbState.communityPosts.forEach(function (cp) { if (cp && cp.key) set[cp.key] = true; });
+        return set;
+      }
+      // Backend creator profiles exactly as the Creators section lists
+      // them: shared profile rows that carry a name.
+      function backendProfileCount() {
+        return sbState.profiles.filter(function (p) { return p && p.name; }).length;
+      }
       function updateSiteTotals() {
         var el = document.getElementById("site-totals");
         if (!el) return;
-        var views = Object.keys(sbState.playCounts).reduce(function (a, k) { return a + (sbState.playCounts[k] || 0); }, 0);
-        el.textContent = "Total Views " + views + " · Total Likes " + totalLikes() + " · Creator Profiles " + sbState.profiles.length;
+        var real = realSongKeySet();
+        var views = Object.keys(sbState.playCounts).reduce(function (a, k) { return real[k] ? a + (sbState.playCounts[k] || 0) : a; }, 0);
+        var likes = totalLikes();
+        if (sbState.likesLoaded) {
+          likes = Object.keys(sbState.likeCounts).reduce(function (a, k) { return real[k] ? a + (sbState.likeCounts[k] || 0) : a; }, 0);
+        }
+        el.textContent = "Total Views " + views + " · Total Likes " + likes + " · Creator Profiles " + backendProfileCount();
       }
       function recordPlay(key) {
         if (!key) return;
@@ -4795,6 +4815,12 @@
           if (!Array.isArray(rows)) throw new Error("Unexpected answer");
           var counts = {};
           rows.forEach(function (r) { counts[r.song_key] = (counts[r.song_key] || 0) + 1; });
+          // A play recorded on this device while this list was still
+          // loading must not be wiped out when the list lands: keep the
+          // higher of the server count and the on-screen count.
+          Object.keys(sbState.playCounts).forEach(function (k) {
+            if ((sbState.playCounts[k] || 0) > (counts[k] || 0)) counts[k] = sbState.playCounts[k];
+          });
           sbState.playCounts = counts;
           sbState.playsLoaded = true;
           refreshAllStats();
@@ -4838,6 +4864,10 @@
           if (!found) sbState.profiles.unshift({ device_id: deviceId, name: name, category: category, bio: bio, created_at: now });
           sbState.profilesLoaded = true;
           updateSiteTotals();
+          // Resync from the backend, the source of truth, so the
+          // totals strip and the Creators list show exactly the
+          // profiles the backend holds — this one included.
+          loadSharedProfiles();
         }).catch(function () {});
       }
       // Totals across a creator's approved Community Posts, matched by
@@ -4977,6 +5007,7 @@
           });
           refreshAllLikes();
           refreshAllStats();
+          updateSiteTotals();
           if (typeof renderCreators === "function") renderCreators();
         }).catch(function () {
           section.classList.add("hidden");
@@ -5493,7 +5524,7 @@
         interests.cats[cat] = (interests.cats[cat] || 0) + pts;
         saveInterests();
       }
-      function recordPlay(song) {
+      function recordInterestPlay(song) {
         bumpCat(songCategory(song), 3);
         var idx = SONGS.indexOf(song);
         if (idx >= 0) {
@@ -5519,7 +5550,7 @@
         }
         if (t.closest("[data-thumb]") || t.closest("[data-thumb-link]") || t.closest("[data-play]") || t.closest("[data-watch-fb]")) {
           var card = t.closest(".card");
-          if (card && card._song) recordPlay(card._song);
+          if (card && card._song) recordInterestPlay(card._song);
         }
       });
 

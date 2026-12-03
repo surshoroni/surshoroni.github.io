@@ -3184,6 +3184,7 @@
       .card-title { font-weight: 500; margin: 0; overflow-wrap: anywhere; cursor: pointer; }
       .card-meta { cursor: pointer; }
       .card-meta { margin: 0.125rem 0 0; font-size: 0.875rem; color: var(--dim); overflow-wrap: anywhere; }
+      .card-stats { margin: 0.375rem 0 0; font-size: 0.8rem; font-weight: 600; color: var(--accent); letter-spacing: 0.01em; }
       .card-actions { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
       .card-actions .pill { padding: 0.375rem 0.875rem; font-size: 0.875rem; }
       .fb-note { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--dim); line-height: 1.5; }
@@ -3494,7 +3495,7 @@
           <h3 style="margin-top:1.75rem;">Recently Played</h3>
           <ul class="song-grid" id="recent-grid"></ul>
         </div>
-        <p class="fb-note" style="margin-top:0.875rem;">For You, Recently Played and these picks are worked out on this device only, from what you play and like here — nothing about your listening is sent anywhere.</p>
+        <p class="fb-note" style="margin-top:0.875rem;">For You, Recently Played and these picks are worked out on this device, from what you play and like here. Every play is also counted in the shared Views number on each song below, so listeners, creators and the owner can all see how many people listened.</p>
       </section>
 
       <section aria-labelledby="songs-heading" id="songs">
@@ -3520,6 +3521,7 @@
         <p class="small" style="margin:0.875rem 0 0; font-weight:600;">Browse by category</p>
         <div class="chips" id="cat-chips" role="group" aria-label="Browse songs by category" style="margin-top:0.5rem;"></div>
         <p class="count-line" id="song-count" role="status"></p>
+        <p class="card-stats" id="site-totals" role="status" style="font-size:0.9rem;">Total Views 0 · Total Likes 0 · Creator Profiles 0</p>
         <ul class="song-grid" id="song-grid"></ul>
         <noscript>
           <p class="lead small">All Surshoroni songs:</p>
@@ -3914,7 +3916,7 @@
             <button class="pill pill-gold" type="submit">Create / update my creator profile</button>
             <a class="pill pill-outline" href="#upload-form">Upload a song</a>
           </div>
-          <p class="fb-note">Your creator profile is saved on this device on this shared page; public creator profiles for everyone arrive on the final website.</p>
+          <p class="fb-note">Your creator profile is shared — once you create it, it appears in the Creators list above on every phone, and your profile shows the total views, likes and comments on your published songs.</p>
         </form>
       </section>
 
@@ -4645,6 +4647,7 @@
       function sbFetch(path, opts) {
         opts = opts || {};
         var headers = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY };
+        if (opts.headers) { for (var hk in opts.headers) headers[hk] = opts.headers[hk]; }
         var init = { method: opts.method || "GET", headers: headers };
         if (opts.body) {
           headers["Content-Type"] = "application/json";
@@ -4686,7 +4689,11 @@
         likesLoaded: false, likesFailed: false,
         likeCounts: {}, myLikes: {},
         comments: {}, commentsLoaded: {}, commentsLoading: {},
-        commentsFailed: false
+        commentsFailed: false,
+        playCounts: {}, playsLoaded: false, playsFailed: false,
+        commentCounts: {}, commentCountsLoaded: false,
+        profiles: [], profilesLoaded: false,
+        communityPosts: []
       };
       function likeView(key) {
         if (sbState.likesLoaded) {
@@ -4704,6 +4711,7 @@
           var n = c.querySelector("[data-like-count]");
           if (n) n.textContent = e.count || 0;
         });
+        refreshStatsLine(key);
       }
       function refreshAllLikes() {
         var seen = {};
@@ -4725,7 +4733,132 @@
           sbState.myLikes = mine;
           sbState.likesLoaded = true;
           refreshAllLikes();
+          updateSiteTotals();
         }).catch(function () { sbState.likesFailed = true; });
+      }
+
+      // ---- Listening analytics: plays, shared counts, profiles ----
+      // Every time a song actually starts (inline player start, or a
+      // Facebook-only song opening on Facebook) one row goes into the
+      // shared "plays" table. Counts on every card — Views, Likes,
+      // Comments — come from the same shared tables, so everyone sees
+      // the same numbers on every phone. Recording is fire-and-forget
+      // with keepalive: it never blocks or delays playback, and it
+      // still lands when a Facebook tap navigates away.
+      function updateSiteTotals() {
+        var el = document.getElementById("site-totals");
+        if (!el) return;
+        var views = Object.keys(sbState.playCounts).reduce(function (a, k) { return a + (sbState.playCounts[k] || 0); }, 0);
+        el.textContent = "Total Views " + views + " · Total Likes " + totalLikes() + " · Creator Profiles " + sbState.profiles.length;
+      }
+      function recordPlay(key) {
+        if (!key) return;
+        sbState.playCounts[key] = (sbState.playCounts[key] || 0) + 1;
+        refreshStatsLine(key);
+        updateSiteTotals();
+        try {
+          fetch(SB_URL + "/rest/v1/plays", {
+            method: "POST",
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify({ song_key: key, device_id: deviceId }),
+            keepalive: true
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      function commentCountFor(key) {
+        if (sbState.commentCountsLoaded) return sbState.commentCounts[key] || 0;
+        if (sbState.commentsLoaded[key]) return (sbState.comments[key] || []).length;
+        return (commentStore[key] || []).length;
+      }
+      function statsTextFor(key) {
+        return "Views " + (sbState.playCounts[key] || 0) +
+          " · Likes " + (likeView(key).count || 0) +
+          " · Comments " + commentCountFor(key);
+      }
+      function refreshStatsLine(key) {
+        allCards.forEach(function (c) {
+          if (c._key !== key) return;
+          var el = c.querySelector("[data-stats]");
+          if (el) el.textContent = statsTextFor(key);
+        });
+      }
+      function refreshAllStats() {
+        var seen = {};
+        allCards.forEach(function (c) {
+          if (seen[c._key]) return;
+          seen[c._key] = true;
+          refreshStatsLine(c._key);
+        });
+      }
+      function loadPlayCounts() {
+        sbFetch("plays?select=song_key&limit=20000").then(function (rows) {
+          if (!Array.isArray(rows)) throw new Error("Unexpected answer");
+          var counts = {};
+          rows.forEach(function (r) { counts[r.song_key] = (counts[r.song_key] || 0) + 1; });
+          sbState.playCounts = counts;
+          sbState.playsLoaded = true;
+          refreshAllStats();
+          updateSiteTotals();
+        }).catch(function () { sbState.playsFailed = true; });
+      }
+      function loadCommentCounts() {
+        sbFetch("comments?select=song_key&limit=10000").then(function (rows) {
+          if (!Array.isArray(rows)) throw new Error("Unexpected answer");
+          var counts = {};
+          rows.forEach(function (r) { counts[r.song_key] = (counts[r.song_key] || 0) + 1; });
+          sbState.commentCounts = counts;
+          sbState.commentCountsLoaded = true;
+          refreshAllStats();
+        }).catch(function () {});
+      }
+      // Creator profiles are shared through the "profiles" table, one
+      // row per device, so a profile created on one phone appears in
+      // the Creators list on every phone.
+      function loadSharedProfiles() {
+        sbFetch("profiles?select=device_id,name,category,bio,created_at&order=created_at.desc&limit=100").then(function (rows) {
+          if (!Array.isArray(rows)) throw new Error("Unexpected answer");
+          sbState.profiles = rows;
+          sbState.profilesLoaded = true;
+          updateSiteTotals();
+          if (typeof renderCreators === "function") renderCreators();
+        }).catch(function () {});
+      }
+      function upsertMyProfile(name, category, bio) {
+        var now = new Date().toISOString();
+        sbFetch("profiles", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: { device_id: deviceId, name: name, category: category, bio: bio, updated_at: now }
+        }).then(function () {
+          var found = false;
+          sbState.profiles = sbState.profiles.map(function (p) {
+            if (p.device_id === deviceId) { found = true; return { device_id: deviceId, name: name, category: category, bio: bio, created_at: p.created_at }; }
+            return p;
+          });
+          if (!found) sbState.profiles.unshift({ device_id: deviceId, name: name, category: category, bio: bio, created_at: now });
+          sbState.profilesLoaded = true;
+          updateSiteTotals();
+        }).catch(function () {});
+      }
+      // Totals across a creator's approved Community Posts, matched by
+      // the name the posts were submitted under.
+      function creatorTotals(name) {
+        var want = String(name || "").trim().toLowerCase();
+        var totals = { views: 0, likes: 0, comments: 0, posts: 0, songs: [] };
+        if (!want) return totals;
+        sbState.communityPosts.forEach(function (cp) {
+          if (String(cp.submitter || "").trim().toLowerCase() !== want) return;
+          totals.posts += 1;
+          totals.views += sbState.playCounts[cp.key] || 0;
+          totals.likes += likeView(cp.key).count || 0;
+          totals.comments += commentCountFor(cp.key);
+          totals.songs.push(cp.song);
+        });
+        return totals;
+      }
+      function totalsLine(name) {
+        var t = creatorTotals(name);
+        return "Total Views " + t.views + " · Total Likes " + t.likes + " · Total Comments " + t.comments + " · Posts " + t.posts;
       }
       function toggleLike(card) {
         var key = card._key;
@@ -4791,6 +4924,7 @@
           var n = c2.querySelector("[data-comments-count]");
           if (n) n.textContent = items.length;
         });
+        refreshStatsLine(key);
       }
       function loadComments(key) {
         if (sbState.commentsLoaded[key] || sbState.commentsLoading[key] || sbState.commentsFailed) return;
@@ -4798,6 +4932,7 @@
         sbFetch("comments?select=name,text,created_at&song_key=eq." + encodeURIComponent(key) + "&order=created_at.asc&limit=200").then(function (rows) {
           if (!Array.isArray(rows)) throw new Error("Unexpected answer");
           sbState.comments[key] = rows.map(function (r) { return { name: r.name, text: r.text }; });
+          sbState.commentCounts[key] = rows.length;
           sbState.commentsLoaded[key] = true;
           sbState.commentsLoading[key] = false;
           allCards.forEach(function (c) { if (c._key === key) renderComments(c); });
@@ -4837,9 +4972,12 @@
             var yid = ytIdFromLink(link);
             if (yid) song.y = yid;
             else if (/facebook\.com|fb\.watch/.test(link)) song.f = link;
+            sbState.communityPosts.push({ key: songKeyOf(song), submitter: row.submitter_name || "", song: song });
             gridEl.appendChild(buildCard(song, "cm" + i));
           });
           refreshAllLikes();
+          refreshAllStats();
+          if (typeof renderCreators === "function") renderCreators();
         }).catch(function () {
           section.classList.add("hidden");
         });
@@ -4964,6 +5102,7 @@
           '<div class="card-body">' +
             '<p class="card-title">' + esc(song.t) + "</p>" +
             '<p class="card-meta">' + esc(metaLine(song)) + "</p>" +
+            ((hasYt || hasFb) ? '<p class="card-stats" data-stats>Views 0 · Likes 0 · Comments 0</p>' : "") +
             '<p style="margin:0.5rem 0 0;"><span class="cat-label">' + esc(songCategory(song)) + "</span></p>" +
             '<div class="card-actions">' + actions + "</div>" +
             shareMenu +
@@ -4983,6 +5122,8 @@
         var cl = commentsFor(li._key);
         var ccEl = li.querySelector("[data-comments-count]");
         if (ccEl && cl.length) ccEl.textContent = cl.length;
+        var stEl = li.querySelector("[data-stats]");
+        if (stEl) stEl.textContent = statsTextFor(li._key);
         li._uid = uid;
         li._thumbHtml = thumbControl;
         allCards.push(li);
@@ -5037,6 +5178,7 @@
           '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="' + esc(song.t) +
           ' — Surshoroni player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
         card._ytPlaying = true;
+        recordPlay(card._key);
         var btns = card.querySelectorAll("[data-play]");
         for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", "true");
         showPlayerNote(card);
@@ -5126,6 +5268,22 @@
         }
       });
 
+      // A Facebook-only song counts as played the moment its cover or
+      // Watch link is tapped — the tap itself is the play, and the
+      // keepalive insert in recordPlay still lands as the page
+      // navigates to Facebook. This also catches the synthetic click
+      // startSong makes when the card body is tapped.
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!(t instanceof Element)) return;
+        var fbLink = t.closest("[data-thumb-link], [data-watch-fb]");
+        if (!fbLink) return;
+        var card = fbLink.closest(".card");
+        // Facebook-only songs only: a song that also has a YouTube
+        // version counts its play when the inline player starts.
+        if (card && card._key && card._song && !card._song.y) recordPlay(card._key);
+      });
+
       document.addEventListener("submit", function (ev) {
         var form = ev.target;
         if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-comment-form")) return;
@@ -5156,6 +5314,7 @@
         sbFetch("comments", { method: "POST", body: { song_key: key, name: name, text: text } }).then(function () {
           if (!sbState.comments[key]) sbState.comments[key] = [];
           sbState.comments[key].push({ name: name, text: text });
+          sbState.commentCounts[key] = (sbState.commentCounts[key] || 0) + 1;
           sbState.commentsLoaded[key] = true;
           allCards.forEach(function (c) { if (c._key === key) renderComments(c); });
         }).catch(function () {
@@ -5197,6 +5356,10 @@
       // backend; both fall back quietly if it cannot be reached.
       loadSharedLikes();
       loadCommunityPosts();
+      loadPlayCounts();
+      loadCommentCounts();
+      loadSharedProfiles();
+      updateSiteTotals();
 
       var searchInput = document.getElementById("song-search");
 
@@ -6205,9 +6368,10 @@
             '<div class="creator-body">' +
               '<div class="creator-avatar" aria-hidden="true">' + esc(initials(mine.name)) + "</div>" +
               '<p class="creator-name">' + esc(mine.name) + "</p>" +
-              '<p class="creator-stats">Creator profile · on this device · Main category: ' + esc(mine.category || "Music") + "</p>" +
+              '<p class="creator-stats">Creator profile · shared on every phone · Main category: ' + esc(mine.category || "Music") + "</p>" +
               (mine.deals !== false ? '<p style="margin-top:0.625rem;"><span class="cat-label">Open to Brand Deals</span></p>' : "") +
               '<p class="creator-bio">' + esc(mine.bio || "A Sur Shoroni creator.") + "</p>" +
+              '<p class="creator-stats">' + totalsLine(mine.name) + '</p>' +
               '<p class="creator-stats">Songs publish after the owner approves them</p>' +
               '<div class="card-actions"><button type="button" class="pill pill-gold" data-view-creator="me">View profile</button><a class="pill pill-ghost" href="#upload-form">Upload a song</a><button type="button" class="pill pill-ghost" data-business="' + esc(mine.name) + '">Contact for Business</button></div>' +
             "</div></article>";
@@ -6222,6 +6386,23 @@
               '<div class="card-actions"><a class="pill pill-gold" href="#creator-form">Create your profile</a><a class="pill pill-ghost" href="#earn">How earnings work</a></div>' +
             "</div></article>";
         }
+        // Shared creator profiles from the backend, newest first —
+        // a profile created on any phone shows up here on every phone.
+        // This device's own profile is the card above, so it is not
+        // repeated here.
+        sbState.profiles.forEach(function (p) {
+          if (!p || !p.name || p.device_id === deviceId) return;
+          html += '<article class="creator-card">' +
+            '<div class="creator-cover"></div>' +
+            '<div class="creator-body">' +
+              '<div class="creator-avatar" aria-hidden="true">' + esc(initials(p.name)) + "</div>" +
+              '<p class="creator-name">' + esc(p.name) + "</p>" +
+              '<p class="creator-stats">Creator profile · Main category: ' + esc(p.category || "Music") + "</p>" +
+              '<p class="creator-bio">' + esc(p.bio || "A Sur Shoroni creator.") + "</p>" +
+              '<p class="creator-stats">' + totalsLine(p.name) + "</p>" +
+              '<div class="card-actions"><button type="button" class="pill pill-gold" data-view-creator="bp:' + esc(p.device_id) + '">View profile</button><button type="button" class="pill pill-ghost" data-business="' + esc(p.name) + '">Contact for Business</button></div>' +
+            "</div></article>";
+        });
         creatorCardsWrap.innerHTML = html;
       }
 
@@ -6250,20 +6431,40 @@
           }).slice(0, 6);
           sorted.forEach(function (song, i) { pvSongs.appendChild(buildCard(song, "pv" + i)); });
         } else {
-          var mine = myCreator();
-          if (!mine) return;
+          // "me" = this device's own creator profile; "bp:<device_id>"
+          // = a shared creator profile from the backend. Both show the
+          // creator's own numbers: totals across their approved
+          // Community Posts, matched by the name the posts were
+          // submitted under.
+          var prof = null;
+          if (which === "me") {
+            prof = myCreator();
+          } else if (which.indexOf("bp:") === 0) {
+            var did = which.slice(3);
+            for (var pi = 0; pi < sbState.profiles.length; pi++) {
+              if (sbState.profiles[pi].device_id === did) { prof = sbState.profiles[pi]; break; }
+            }
+          }
+          if (!prof) return;
           pvCover.innerHTML = "";
           pvAvatar.style.backgroundImage = "";
           pvAvatar.style.background = "";
           pvAvatar.style.borderRadius = "";
           pvAvatar.style.border = "";
           pvAvatar.style.overflow = "";
-          pvAvatar.textContent = initials(mine.name);
-          pvName.textContent = mine.name;
-          pvBio.textContent = mine.bio || "A Sur Shoroni creator.";
-          pvStats.textContent = "Creator profile · saved on this device · Main category: " + (mine.category || "Music") + (mine.deals !== false ? " · Open to Brand Deals" : "") + " · 0 songs published yet";
+          pvAvatar.textContent = initials(prof.name);
+          pvName.textContent = prof.name;
+          pvBio.textContent = prof.bio || "A Sur Shoroni creator.";
+          var totals = creatorTotals(prof.name);
+          pvStats.textContent = "Creator profile · Main category: " + (prof.category || "Music") + (prof.deals !== false ? " · Open to Brand Deals" : "") + " · " + totalsLine(prof.name);
           pvFollow.classList.add("hidden");
-          pvNoSongs.classList.remove("hidden");
+          if (totals.posts) {
+            pvNoSongs.classList.add("hidden");
+            totals.songs.forEach(function (song, i) { pvSongs.appendChild(buildCard(song, "cp" + i)); });
+            refreshAllStats();
+          } else {
+            pvNoSongs.classList.remove("hidden");
+          }
         }
         profileView.classList.remove("hidden");
         profileView.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -6328,7 +6529,8 @@
         }
         creatorError.classList.add("hidden");
         lsSet("surshoroni-creator-profile", { name: name, bio: crBio.value.trim(), category: crCategory.value, deals: crDeals.checked });
-        creatorOk.textContent = "Creator profile saved on this device. Now upload your song from the Upload section — after the owner approves it, it will be published under your profile.";
+        upsertMyProfile(name, crCategory.value, crBio.value.trim());
+        creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song from the Upload section; after the owner approves it, it is published under your profile and its views, likes and comments count on your profile.";
         creatorOk.classList.remove("hidden");
         renderCreators();
       });
@@ -6344,8 +6546,16 @@
         document.getElementById("deal-form").scrollIntoView({ behavior: "smooth", block: "center" });
       }
       document.getElementById("pv-business").addEventListener("click", function () {
+        if (pvCurrent === "surshoroni") { openDealForm("Sur Shoroni"); return; }
+        if (pvCurrent && pvCurrent.indexOf("bp:") === 0) {
+          var did = pvCurrent.slice(3);
+          for (var pi = 0; pi < sbState.profiles.length; pi++) {
+            if (sbState.profiles[pi].device_id === did) { openDealForm(sbState.profiles[pi].name); return; }
+          }
+          return;
+        }
         var mine = myCreator();
-        openDealForm(pvCurrent === "surshoroni" ? "Sur Shoroni" : (mine ? mine.name : ""));
+        openDealForm(mine ? mine.name : "");
       });
       document.getElementById("deal-form").addEventListener("submit", function (ev) {
         ev.preventDefault();

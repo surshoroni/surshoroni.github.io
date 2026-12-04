@@ -5618,12 +5618,11 @@
           <h3 id="verdict-title"></h3>
           <ul id="verdict-reasons"></ul>
           <p class="fb-note" id="verdict-send-status" role="status" style="font-weight:600; color:var(--text);"></p>
-          <div class="btn-row hidden" id="verdict-actions" style="justify-content:flex-start;">
-            <a class="pill pill-outline" id="send-email" href="#">Send by Email</a>
-          </div>
           <p class="fb-note hidden" id="verdict-send-note">
-            There is nothing else you need to do. If you also want to email the
-            song details — for example to attach your audio file — use Send by Email.
+            There is nothing else you need to do — your song has been sent to
+            Sur Shoroni through this website for the owner's review. If the
+            owner needs your audio file, they will contact you using the
+            details you gave above.
           </p>
 
           <div class="post-helper hidden" id="post-helper">
@@ -5847,8 +5846,9 @@
             <h3 style="font-size:1.05rem;">Your request is ready to send</h3>
             <div class="btn-row" style="justify-content:flex-start;">
               <a class="pill pill-gold" id="deal-wa" href="#" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
-              <a class="pill pill-outline" id="deal-mail" href="#">Send by Email</a>
+              <button type="button" class="pill pill-outline" id="deal-send">Send a message to Sur Shoroni</button>
             </div>
+            <p class="fb-note hidden" id="deal-send-note" style="margin-top:0.5rem;"></p>
           </div>
         </form>
       </section>
@@ -7576,10 +7576,8 @@
       var verdictBox = document.getElementById("verdict");
       var verdictTitle = document.getElementById("verdict-title");
       var verdictReasons = document.getElementById("verdict-reasons");
-      var verdictActions = document.getElementById("verdict-actions");
       var verdictNote = document.getElementById("verdict-send-note");
       var verdictSendStatus = document.getElementById("verdict-send-status");
-      var sendEmail = document.getElementById("send-email");
       var guardProgress = document.getElementById("guard-progress");
       var guardSubmit = document.getElementById("guard-submit");
       var postHelper = document.getElementById("post-helper");
@@ -7837,32 +7835,12 @@
         });
 
         if (status === "block") {
-          verdictActions.classList.add("hidden");
           verdictNote.classList.add("hidden");
           postHelper.classList.add("hidden");
         } else {
-          var lines = [
-            "New song submission for Surshoroni",
-            "Song title: " + title,
-            "Singer / artist: " + artist,
-            "Category: " + category,
-            "Sent by: " + name,
-            "Mobile / email: " + contact
-          ];
-          if (link) lines.push("Song link: " + link);
-          if (chosenFile) {
-            var fl = "Audio file: " + chosenFile.name + " (" + chosenFile.sizeText;
-            if (chosenFile.durationText) fl += ", " + chosenFile.durationText;
-            fl += ") — I will attach the file to this message.";
-            lines.push(fl);
-          }
-          lines.push("AI Copyright Guard result: " + statusLabel);
-          lines.push("Declaration: I confirm this is my own song or I have full rights to release it on Surshoroni.");
-          var msg = lines.join("\n");
-          sendEmail.href = "mailto:mdrabiulislam786rr@gmail.com?subject=" +
-            encodeURIComponent("Song submission: " + title) + "&body=" + encodeURIComponent(msg);
-          verdictActions.classList.remove("hidden");
-          verdictNote.textContent = "There is nothing else you need to do. If you also want to email the song details — for example to attach your audio file — use Send by Email.";
+          // The song itself is delivered to the owner through this
+          // website (the shared pending list below) — no email
+          // address is shown or needed for a submission.
           verdictNote.classList.remove("hidden");
 
           // AI Post Helper: ready-to-copy title, description, hashtags
@@ -7923,7 +7901,7 @@
           if (!verdictSendStatus) return;
           if (sendState === "sending") verdictSendStatus.textContent = "Sending your song to Surshoroni\u2026";
           else if (sendState === "sent") verdictSendStatus.textContent = "Delivered \u2713 \u2014 your song is now waiting in the owner's pending review list.";
-          else if (sendState === "failed") verdictSendStatus.textContent = "The check is complete, but sending failed (connection problem). Your song is recorded in your profile's status list on this device \u2014 use Send by Email below to deliver it to the owner now.";
+          else if (sendState === "failed") verdictSendStatus.textContent = "The check is complete, but sending failed (connection problem). Your song is recorded in your profile's status list on this device \u2014 check your connection and upload it again so it can reach the owner.";
           else verdictSendStatus.textContent = "";
         }
         if (status !== "block") {
@@ -8540,15 +8518,24 @@
       // The badge is Sur Shoroni's own blue tick. A profile counts
       // as verified when its shared row (or the device creator
       // record) carries verified: true — set only when the owner
-      // approves a paid verification — or when it is the owner
-      // himself: Md Rabiul Islam, the voice behind Sur Shoroni,
-      // whose official profile is verified without any payment.
-      var VERIFIED_OFFICIAL = { "sur shoroni": true, "md rabiul islam": true, "md rabiul": true, "mdrabiulislam786rr": true };
-      var OWNER_EMAIL = "mdrabiulislam786rr@gmail.com";
+      // approves a paid verification — or when it is the official
+      // Sur Shoroni profile itself, which is verified without any
+      // payment. No personal email address is stored anywhere in
+      // this page: the official profile is recognised by its public
+      // name only. Login codes are sent by the separate auth system
+      // from the official "Sur Shoroni" sender — unchanged.
+      var VERIFIED_OFFICIAL = { "sur shoroni": true };
       var OWNER_BIO = "Sur Shoroni — a home for heartfelt Bengali songs. From soulful Baul melodies to songs of love, pain and longing, every track is made to touch the heart. New songs are released regularly on YouTube and Facebook. Listen, feel the music, and stay connected with Sur Shoroni.";
       function isOwnerAccount() {
+        var names = [];
         var p = loadProfile();
-        return !!p && String(p.contact || "").trim().toLowerCase() === OWNER_EMAIL;
+        if (p) { names.push(p.name); names.push(p.displayName); }
+        var mc = myCreator();
+        if (mc) names.push(mc.name);
+        for (var oi = 0; oi < names.length; oi++) {
+          if (String(names[oi] || "").trim().toLowerCase() === "sur shoroni") return true;
+        }
+        return false;
       }
       function verifiedTickHtml() {
         return '<span class="vbadge" role="img" aria-label="Verified" title="Verified by Sur Shoroni"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1e6fd9"/><path d="M8 12.6l2.7 2.7L16.4 9.4" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
@@ -8633,10 +8620,9 @@
         sbState.profiles.forEach(function (p) {
           if (!p || !p.name || p.device_id === deviceId) return;
           if (String(p.device_id || "").indexOf("::page::") !== -1) return;
-          // The owner's own earlier profile rows (from his first
-          // sign-ups) are presented as the one official Md Rabiul
-          // Islam / Sur Shoroni profile above — never as separate,
-          // confusing duplicate cards. The rows themselves are kept.
+          // Any row carrying the official Sur Shoroni name is
+          // presented as the one official profile above — never as
+          // a separate, confusing duplicate card.
           if (VERIFIED_OFFICIAL[String(p.name || "").trim().toLowerCase()] && String(p.name || "").trim().toLowerCase() !== "sur shoroni") return;
           html += '<article class="creator-card">' +
             '<div class="creator-cover"></div>' +
@@ -9034,11 +9020,43 @@
         if (message) lines.push("Message: " + message);
         var msg = lines.join("\n");
         document.getElementById("deal-wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
-        document.getElementById("deal-mail").href = "mailto:mdrabiulislam786rr@gmail.com?subject=" +
-          encodeURIComponent(type + " request for " + creator) + "&body=" + encodeURIComponent(msg);
+        var dsn0 = document.getElementById("deal-send-note");
+        if (dsn0) { dsn0.classList.add("hidden"); dsn0.textContent = ""; }
         var result = document.getElementById("deal-result");
         result.classList.remove("hidden");
         result.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+      // Brand-deal requests can also reach the owner as a message
+      // through this website (saved to the owner's review list) —
+      // no email address is shown for it.
+      document.getElementById("deal-send").addEventListener("click", function () {
+        var note = document.getElementById("deal-send-note");
+        var name = document.getElementById("deal-name").value.trim();
+        var who = document.getElementById("deal-who").value;
+        var type = document.getElementById("deal-type").value;
+        var creator = document.getElementById("deal-creator").value.trim();
+        var budget = document.getElementById("deal-budget").value.trim();
+        var message = document.getElementById("deal-message").value.trim();
+        if (!name || !creator) {
+          note.textContent = "Please fill in your name and the creator this request is for first.";
+          note.classList.remove("hidden");
+          return;
+        }
+        var lines = [
+          type + " request via Surshoroni",
+          "From: " + name + " (" + who + ")",
+          "Request type: " + type,
+          "Creator: " + creator
+        ];
+        if (budget) lines.push("Budget: " + budget);
+        if (message) lines.push("Message: " + message);
+        note.textContent = "Sending your message to Sur Shoroni…";
+        note.classList.remove("hidden");
+        sendOwnerMessage(type + " request for " + creator, name, "", lines.join("\n")).then(function () {
+          note.textContent = "Message sent ✓ — the owner of Sur Shoroni has your request in the review list on this website.";
+        }, function () {
+          note.textContent = "Your message is saved on this device, but sending failed (connection problem) — please try again when you are back online, or use Send on WhatsApp above.";
+        });
       });
 
 
@@ -9447,6 +9465,72 @@
         if (logoutBtn) logoutBtn.addEventListener("click", function () { doLogout(); });
         pvPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
+      // ---- Contact the owner through the site ----
+      // The owner's personal email address is never printed on this
+      // site. A message for the owner is saved to the same shared
+      // pending list the owner already reviews for song submissions,
+      // so it reaches the owner through Sur Shoroni itself; a copy is
+      // also kept on this device. Login codes are a separate system:
+      // they keep arriving from the official "Sur Shoroni" sender via
+      // the auth setup, which this page does not change.
+      function sendOwnerMessage(topic, name, contact, message) {
+        try {
+          var savedMsgs = lsGet("surshoroni-owner-messages", []);
+          savedMsgs.unshift({ topic: topic, name: name || "", contact: contact || "", message: message || "", when: new Date().toISOString() });
+          lsSet("surshoroni-owner-messages", savedMsgs.slice(0, 30));
+        } catch (e) {}
+        var detail = String(message || "").slice(0, 400);
+        return sbFetch("posts", { method: "POST", body: {
+          title: "[Message] " + topic + (detail ? " — " + detail : ""),
+          singer: "Sur Shoroni",
+          category: "Other",
+          link: "",
+          submitter_name: name || "Website visitor",
+          contact: contact || "",
+          status: "pending"
+        } });
+      }
+      function openContactPanel(topic) {
+        var lp2 = loadProfile();
+        var mine2 = myCreator();
+        var preName = mine2 ? mine2.name : lp2 ? lp2.name || "" : "";
+        var preContact = lp2 ? lp2.contact || "" : "";
+        openPvPanel("Contact Sur Shoroni",
+          '<p class="body" style="margin:0 0 0.85rem;">Send a message to the owner of Sur Shoroni through this website about <b>' + esc(topic) + "</b>. The owner replies using the contact details you give here.</p>" +
+          '<div class="form-grid">' +
+          '<div class="field"><label for="ct-name">Your name *</label><input id="ct-name" type="text" value="' + esc(preName) + '" /></div>' +
+          '<div class="field"><label for="ct-contact">Your email or mobile *</label><input id="ct-contact" type="text" value="' + esc(preContact) + '" placeholder="So the owner can reply" /></div></div>' +
+          '<div class="field" style="margin-top:0.75rem;"><label for="ct-msg">Your message *</label><textarea id="ct-msg" rows="4" placeholder="Write your message for Sur Shoroni"></textarea></div>' +
+          '<p class="fb-note hidden" id="ct-note" style="margin-top:0.75rem;"></p>' +
+          '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap; margin-top:0.75rem;">' +
+          '<button type="button" class="pill pill-gold" id="ct-send">Send message</button>' +
+          '<button type="button" class="pill pill-outline" id="ct-back">Back to Settings</button></div>');
+        document.getElementById("ct-back").addEventListener("click", openSettingsPanel);
+        document.getElementById("ct-send").addEventListener("click", function () {
+          var nm = document.getElementById("ct-name").value.trim();
+          var ct = document.getElementById("ct-contact").value.trim();
+          var ms = document.getElementById("ct-msg").value.trim();
+          var note = document.getElementById("ct-note");
+          if (!nm || !ct || !ms) {
+            note.textContent = "Please fill in your name, an email or mobile number, and your message.";
+            note.classList.remove("hidden");
+            return;
+          }
+          var btn = document.getElementById("ct-send");
+          btn.disabled = true;
+          btn.textContent = "Sending…";
+          sendOwnerMessage(topic, nm, ct, ms).then(function () {
+            note.textContent = "Message sent ✓ — the owner of Sur Shoroni has it in the review list and will reply using the contact details you gave.";
+            note.classList.remove("hidden");
+            btn.textContent = "Sent ✓";
+          }, function () {
+            note.textContent = "Your message is saved on this device, but sending failed (connection problem) — please try again when you are back online.";
+            note.classList.remove("hidden");
+            btn.disabled = false;
+            btn.textContent = "Send message";
+          });
+        });
+      }
       function openVerifyPanel() {
         var mine = myCreator();
         var lp = loadProfile();
@@ -9465,7 +9549,7 @@
           '<div id="vf-send" class="hidden"><p class="body" style="margin-top:0.75rem;">Your request is ready — send it to the owner one of these ways:</p>' +
           '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap; margin-top:0.5rem;">' +
           '<a class="pill pill-gold" id="vf-wa" href="#" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>' +
-          '<a class="pill pill-ghost" id="vf-mail" href="#">Send by email</a>' +
+          '<button type="button" class="pill pill-ghost" id="vf-send-site">Send a message to Sur Shoroni</button>' +
           '<button type="button" class="pill pill-outline" id="vf-back">Back to Settings</button></div></div>' +
           '<div class="btn-row" style="justify-content:flex-start; margin-top:1rem;" id="vf-actions">' +
           '<button type="button" class="pill pill-gold" id="vf-submit">Submit request</button>' +
@@ -9483,11 +9567,19 @@
           lsSet("surshoroni-verify-request", { name: nm, contact: ct, when: new Date().toISOString().slice(0, 10) });
           var msg = ["Verified Badge request via Sur Shoroni", "Creator name: " + nm, "Contact: " + ct, "I want the paid Verified Badge for my Sur Shoroni profile. Please tell me the price and how to pay."].join("\n");
           document.getElementById("vf-wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
-          document.getElementById("vf-mail").href = "mailto:mdrabiulislam786rr@gmail.com?subject=" + encodeURIComponent("Verified Badge request — " + nm) + "&body=" + encodeURIComponent(msg);
           document.getElementById("vf-actions").classList.add("hidden");
           document.getElementById("vf-send").classList.remove("hidden");
-          note.textContent = "Request saved on this device. After you send it, the owner reviews it and contacts you about the payment — the badge is granted only after the owner approves it.";
+          note.textContent = "Request saved on this device. Send it to the owner with one of the buttons above — the owner reviews it and contacts you about the payment, and the badge is granted only after the owner approves it.";
           note.classList.remove("hidden");
+          document.getElementById("vf-send-site").addEventListener("click", function () {
+            note.textContent = "Sending your request to Sur Shoroni…";
+            note.classList.remove("hidden");
+            sendOwnerMessage("Verified Badge request", nm, ct, msg).then(function () {
+              note.textContent = "Request sent ✓ — the owner of Sur Shoroni has it in the review list and will contact you about the payment. The badge is granted only after the owner approves it.";
+            }, function () {
+              note.textContent = "Your request is saved on this device, but sending failed (connection problem) — please try again when you are back online, or use Send on WhatsApp above.";
+            });
+          });
           document.getElementById("vf-back").addEventListener("click", openSettingsPanel);
         });
       }
@@ -9513,7 +9605,7 @@
           return "To create a Page: open your profile, tap the three-dot menu, and choose Create a Page. Your Page is public — it shows your released songs, views, likes and comments to everyone.";
         if (has("profile", "photo", "bio", "edit"))
           return "Your profile opens any time from the gold My Profile button at the top. To change your photo, name, bio or category, open your profile and use the camera buttons, or the three-dot menu → Edit profile.";
-        return "I can help with login codes, uploading songs, the AI Copyright Guard, monetization, Pages, profiles and the Verified Badge — ask me about any of those. For anything else, email Sur Shoroni at mdrabiulislam786rr@gmail.com.";
+        return "I can help with login codes, uploading songs, the AI Copyright Guard, monetization, Pages, profiles and the Verified Badge — ask me about any of those. For anything else, use Contact Sur Shoroni at the bottom of this Help Center to send the owner a message through this website.";
       }
       function openHelpPanel() {
         openPvPanel("Help Center",
@@ -9527,13 +9619,14 @@
           "<li><b>How views are counted:</b> a view is counted on this website when a song starts playing. How long listeners keep listening is shown to the channel owner in YouTube Studio.</li>" +
           "<li><b>Copyright questions:</b> only upload songs that are fully yours. The full rules are under Settings → Policies → Copyright Policy.</li>" +
           "</ul>" +
-          '<p class="body" style="margin-top:0.85rem;">Still need help? Sur Shoroni contact email: <b>mdrabiulislam786rr@gmail.com</b> — write to us any time.</p>' +
+          '<p class="body" style="margin-top:0.85rem;">Still need help? Send a message to Sur Shoroni through this website — the owner replies using the contact details on your profile.</p>' +
           '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap; margin-top:0.5rem;">' +
-          '<a class="pill pill-gold" href="mailto:mdrabiulislam786rr@gmail.com">Email Sur Shoroni</a>' +
+          '<button type="button" class="pill pill-gold" id="pv-help-contact">Contact Sur Shoroni</button>' +
           '<a class="pill pill-ghost" href="https://facebook.com/surshoroni" target="_blank" rel="noopener noreferrer">Facebook Page</a>' +
           '<a class="pill pill-ghost" href="https://youtube.com/@surshoroni?si=4Wevjan5AsKQPtnP" target="_blank" rel="noopener noreferrer">YouTube channel</a>' +
           '<button type="button" class="pill pill-outline" id="pv-help-back">Back to Settings</button></div>');
         document.getElementById("pv-help-back").addEventListener("click", openSettingsPanel);
+        document.getElementById("pv-help-contact").addEventListener("click", function () { openContactPanel("Help Center question"); });
         document.getElementById("pv-ai-ask").addEventListener("click", function () {
           var ans = document.getElementById("pv-ai-answer");
           ans.textContent = aiHelpAnswer(document.getElementById("pv-ai-q").value);
@@ -9565,13 +9658,14 @@
         openPvPanel("Monetization",
           '<p class="body" style="margin:0 0 0.85rem; font-weight:700; color:var(--accent); font-size:1.05rem;">All earnings are paid in Indian Rupees (₹ INR).</p>' +
           '<ul class="pv-status-list">' + items + "</ul>" +
-          '<p class="body" style="margin-top:0.85rem;">Questions about your monetization? Email Sur Shoroni at <b>mdrabiulislam786rr@gmail.com</b>.</p>' +
+          '<p class="body" style="margin-top:0.85rem;">Questions about your monetization? Send a message to Sur Shoroni through this website — the owner replies using the contact details on your profile.</p>' +
           '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap; margin-top:0.5rem;">' +
-          '<a class="pill pill-gold" href="mailto:mdrabiulislam786rr@gmail.com?subject=' + encodeURIComponent("Monetization question") + '">Email about monetization</a>' +
+          '<button type="button" class="pill pill-gold" id="pv-monet-contact">Contact Sur Shoroni</button>' +
           '<a class="pill pill-ghost" href="#earn">Full Monetization Policy &amp; earnings calculator</a>' +
           '<button type="button" class="pill pill-outline" id="pv-monet-back">Back to Settings</button></div>');
         wirePanelLinks();
         document.getElementById("pv-monet-back").addEventListener("click", openSettingsPanel);
+        document.getElementById("pv-monet-contact").addEventListener("click", function () { openContactPanel("Monetization question"); });
       }
 
       // ---- Pages: created from a profile, shared online through

@@ -3394,6 +3394,11 @@
       .profile-view { margin-top: 1.25rem; overflow: hidden; border-radius: 1rem; border: 1px solid var(--accent); background: var(--surface); }
       .profile-view .creator-cover { height: 8rem; }
       .profile-view .creator-avatar { width: 5.5rem; height: 5.5rem; margin-top: -2.75rem; font-size: 2rem; }
+      .photo-row { display: flex; gap: 1rem; align-items: center; }
+      .photo-row > div { flex: 1; min-width: 0; }
+      .photo-preview { width: 4.5rem; height: 4.5rem; border-radius: 9999px; object-fit: cover; border: 3px solid var(--accent); background: var(--surface-2); flex-shrink: 0; }
+      .photo-placeholder { width: 4.5rem; height: 4.5rem; border-radius: 9999px; border: 3px dashed var(--accent); background: var(--surface-2); color: var(--accent); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 1.375rem; flex-shrink: 0; }
+
       .calc-out { display: grid; gap: 0.5rem; margin-top: 1rem; }
       @media (min-width: 640px) { .calc-out { grid-template-columns: 1fr 1fr; } }
       .calc-box { border-radius: 0.75rem; border: 1px solid var(--border); background: var(--bg); padding: 0.875rem 1rem; }
@@ -3502,10 +3507,13 @@
         </div>
         <h2 id="login-heading">Listener Login</h2>
         <p class="lead small">
-          Log in with your email address: we email you a one-time code,
-          you type it here, then you set a 4-digit PIN for quick logins
-          on this device. When you are logged in, your name and contact
-          are filled in for you when you upload a song.
+          Create your profile the way you do on Facebook or YouTube:
+          enter your name and email, we email you a one-time code, you
+          type it here — then set a 4-digit PIN and finish your
+          profile with your photo, display name, bio and category.
+          The PIN gives you quick logins on this device. When you are
+          logged in, your name and contact are filled in for you when
+          you upload a song.
         </p>
         <div class="chips" id="login-methods" role="group" aria-label="Choose a login method" style="margin-top:1rem;">
           <button type="button" class="pill pill-sm pill-chip" data-method="email" aria-pressed="true">Email code</button>
@@ -3517,10 +3525,13 @@
           <p class="body" id="otp-note-body">
             Step 1: enter your name and email address and tap “Email me
             my code”. Step 2: a real one-time code arrives in your email
-            inbox — type it here to prove the email is yours. Step 3: set
-            a 4-digit PIN. Your profile is then created and shared, and
-            from then on this device logs in with PIN Login — no code
-            needed. On a new device, use the email code once again.
+            inbox — type it here to prove the email is yours. Step 3:
+            set a 4-digit PIN. Step 4: create your profile — add your
+            photo, display name, bio and category, just like a Facebook
+            or YouTube profile. Your profile is then created and
+            shared, and from then on this device logs in with PIN
+            Login — no code needed. On a new device, use the email
+            code once again.
           </p>
         </div>
 
@@ -3547,7 +3558,7 @@
           </div>
 
           <div id="li-step-code" class="hidden">
-            <p class="lead small" style="margin-top:1rem;">We emailed a one-time code to <strong id="li-code-sent-to"></strong>. Open your email inbox, find the Surshoroni code, and type it here. The code can take a minute to arrive — check your spam folder too.</p>
+            <p class="lead small" style="margin-top:1rem;">We emailed a one-time code to <strong id="li-code-sent-to"></strong>. Open your email inbox, find the Surshoroni code, and type it here. The code can take a minute to arrive — if it is not in your inbox, check the Spam and Promotions folders. If you find it in Spam, open it and tap “Not spam” so future codes reach your inbox.</p>
             <div class="form-grid" style="margin-top:0.75rem;">
               <div class="field">
                 <label for="li-code">Enter the code from your email *</label>
@@ -3559,6 +3570,58 @@
               <button class="pill pill-ghost" type="button" id="li-resend-code">Resend code</button>
             </div>
             <p class="fb-note hidden" id="li-resend-note" style="font-size:0.875rem;"></p>
+          </div>
+
+          <div id="li-step-profile" class="hidden">
+            <p class="lead small" style="margin-top:1rem;">Last step — create your profile, just like on Facebook or YouTube. This is the profile listeners see in the Creators list.</p>
+            <div class="form-grid" style="margin-top:0.75rem;">
+              <div class="field field-full">
+                <label>Add a profile photo</label>
+                <div class="photo-row">
+                  <img id="li-photo-img" class="photo-preview hidden" alt="Your profile photo" />
+                  <div id="li-photo-ph" class="photo-placeholder" aria-hidden="true">?</div>
+                  <div>
+                    <input id="li-photo" type="file" accept="image/*" />
+                    <span class="hint">Optional — you can skip it and add one later. The photo is cropped to a small square and kept with your profile.</span>
+                    <div class="btn-row hidden" id="li-photo-remove-row" style="justify-content:flex-start; margin-top:0.5rem;">
+                      <button class="pill pill-ghost" type="button" id="li-photo-remove">Remove photo</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="field field-full">
+                <label for="li-dispname">Display name *</label>
+                <input id="li-dispname" type="text" placeholder="The name listeners will see" autocomplete="name" />
+              </div>
+              <div class="field field-full">
+                <label for="li-bio">Bio</label>
+                <textarea id="li-bio" rows="3" maxlength="300" placeholder="Tell listeners about your music…"></textarea>
+                <span class="hint">Shown on your profile in the Creators list, on every phone.</span>
+              </div>
+              <div class="field">
+                <label for="li-category">Main category</label>
+                <select id="li-category">
+                  <option>Music</option>
+                  <option>Folk Songs</option>
+                  <option>Romantic Songs</option>
+                  <option>Sad Songs</option>
+                  <option>Devotional</option>
+                  <option>Baul Songs</option>
+                  <option>Dance</option>
+                  <option>Live Performance</option>
+                  <option>Vlogs</option>
+                  <option>Comedy</option>
+                  <option>Entertainment</option>
+                  <option>Education</option>
+                  <option>News</option>
+                  <option>Other</option>
+                </select>
+                <span class="hint">The kind of content you mainly release — shown on your profile.</span>
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content:flex-start; margin-top:1.25rem;">
+              <button class="pill pill-gold" type="submit" id="li-finish">Create my profile</button>
+            </div>
           </div>
 
           <div id="li-step-pin" class="hidden">
@@ -3577,8 +3640,9 @@
           </div>
         </form>
         <div class="verdict verdict-ok hidden" id="profile-box">
+          <img id="profile-photo" class="photo-preview hidden" alt="Your profile photo" style="margin-bottom:0.75rem;" />
           <h3 id="profile-title"></h3>
-          <ul><li id="profile-detail"></li></ul>
+          <ul><li id="profile-detail"></li><li id="profile-bio" class="hidden"></li></ul>
           <div class="btn-row" style="justify-content:flex-start;">
             <button class="pill pill-outline" id="profile-logout" type="button">Logout</button>
           </div>
@@ -4015,10 +4079,10 @@
         <p class="lead small">
           Singers who release songs on Surshoroni get a creator profile
           like the ones above. You are signed in with your profile, so
-          you can create yours right here: fill in your name, category
-          and a line about you below, and your profile is created and
-          shared straight away — then upload your
-          songs from the Upload section.
+          you can create yours right here: fill in your name, add your
+          profile photo, pick your category and write a line about you
+          below, and your profile is created and shared straight
+          away — then upload your songs from the Upload section.
         </p>
         <form class="upload-form" id="creator-form" novalidate>
           <div class="form-grid">
@@ -4049,6 +4113,20 @@
                 <option>Other</option>
               </select>
               <span class="hint">The kind of content you mainly release — shown on your creator profile.</span>
+            </div>
+            <div class="field field-full">
+              <label>Add a profile photo</label>
+              <div class="photo-row">
+                <img id="cr-photo-img" class="photo-preview hidden" alt="Your profile photo" />
+                <div id="cr-photo-ph" class="photo-placeholder" aria-hidden="true">?</div>
+                <div>
+                  <input id="cr-photo" type="file" accept="image/*" />
+                  <span class="hint">Optional. The photo is cropped to a small square and shown as your round profile picture.</span>
+                  <div class="btn-row hidden" id="cr-photo-remove-row" style="justify-content:flex-start; margin-top:0.5rem;">
+                    <button class="pill pill-ghost" type="button" id="cr-photo-remove">Remove photo</button>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="field field-full">
               <label style="display:flex; gap:0.625rem; align-items:flex-start; font-weight:400; line-height:1.55; cursor:pointer;">
@@ -4994,13 +5072,19 @@
       // row per device, so a profile created on one phone appears in
       // the Creators list on every phone.
       function loadSharedProfiles() {
-        sbFetch("profiles?select=device_id,name,category,bio,created_at&order=created_at.desc&limit=100").then(function (rows) {
+        function useRows(rows) {
           if (!Array.isArray(rows)) throw new Error("Unexpected answer");
           sbState.profiles = rows;
           sbState.profilesLoaded = true;
           updateSiteTotals();
           if (typeof renderCreators === "function") renderCreators();
-        }).catch(function () {});
+        }
+        // Ask for the photo column too; if the shared table does not
+        // have it yet, that request fails and we retry without it, so
+        // profiles keep loading either way.
+        sbFetch("profiles?select=device_id,name,category,bio,photo,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
+          sbFetch("profiles?select=device_id,name,category,bio,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {});
+        });
       }
       // Returns a promise that resolves true when the backend has
       // confirmed the save, false when it failed — callers must show
@@ -5008,19 +5092,27 @@
       // The on_conflict parameter is required: without it the backend
       // answers a repeat save with a duplicate-key error (409) and
       // the profile silently never updates.
-      function upsertMyProfile(name, category, bio) {
+      function upsertMyProfile(name, category, bio, photo) {
         var now = new Date().toISOString();
-        return sbFetch("profiles?on_conflict=device_id", {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: { device_id: deviceId, name: name, category: category, bio: bio, updated_at: now }
-        }).then(function () {
+        function attempt(withPhoto) {
+          var body = { device_id: deviceId, name: name, category: category, bio: bio, updated_at: now };
+          if (withPhoto && photo) body.photo = photo;
+          return sbFetch("profiles?on_conflict=device_id", {
+            method: "POST",
+            headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+            body: body
+          });
+        }
+        // The shared table may not have the photo column yet: if the
+        // save with the photo fails, retry the same save without it,
+        // so profile saving never breaks.
+        return attempt(true).catch(function () { return attempt(false); }).then(function () {
           var found = false;
           sbState.profiles = sbState.profiles.map(function (p) {
-            if (p.device_id === deviceId) { found = true; return { device_id: deviceId, name: name, category: category, bio: bio, created_at: p.created_at }; }
+            if (p.device_id === deviceId) { found = true; return { device_id: deviceId, name: name, category: category, bio: bio, photo: photo || p.photo || "", created_at: p.created_at }; }
             return p;
           });
-          if (!found) sbState.profiles.unshift({ device_id: deviceId, name: name, category: category, bio: bio, created_at: now });
+          if (!found) sbState.profiles.unshift({ device_id: deviceId, name: name, category: category, bio: bio, photo: photo || "", created_at: now });
           sbState.profilesLoaded = true;
           updateSiteTotals();
           // Resync from the backend, the source of truth, so the
@@ -6340,6 +6432,16 @@
       var liResendNote = document.getElementById("li-resend-note");
       var liStepPin = document.getElementById("li-step-pin");
       var liSubmitRow = document.getElementById("li-submit-row");
+      var liStepProfile = document.getElementById("li-step-profile");
+      var liDispName = document.getElementById("li-dispname");
+      var liBio = document.getElementById("li-bio");
+      var liCategory = document.getElementById("li-category");
+      var liPhoto = document.getElementById("li-photo");
+      var liPhotoImg = document.getElementById("li-photo-img");
+      var liPhotoPh = document.getElementById("li-photo-ph");
+      var liPhotoRemoveRow = document.getElementById("li-photo-remove-row");
+      var pendingPhoto = ""; // compressed profile-photo data URL chosen in the profile step
+      var pendingPinHash = ""; // set when the PIN step is submitted; sign-up finishes in the profile step
       var pendingSignup = null; // { name, email, mobile, uid } after the code verifies
       var resendReadyAt = 0;
       var resendTimer = null;
@@ -6429,7 +6531,7 @@
           liStepCode.classList.add("hidden");
           liStepPin.classList.remove("hidden");
           liSubmitRow.classList.remove("hidden");
-          loginSubmit.textContent = "Create my profile & log in";
+          loginSubmit.textContent = "Continue to create my profile";
           liStepPin.scrollIntoView({ block: "nearest", behavior: "smooth" });
           liPin.focus();
         }).catch(function (err) {
@@ -6437,6 +6539,64 @@
           liVerifyCode.textContent = "Verify code";
           loginFail("That code is wrong or has expired (" + err.message + "). Check the newest code in your email and type it again, or resend a new code.");
         });
+      });
+
+      // Shrink a chosen picture to a small square profile photo:
+      // center-crop, 256×256, JPEG — small enough to keep with the
+      // profile. Calls back with a data URL ("" when unreadable).
+      function compressProfilePhoto(file, cb) {
+        if (!file) { cb(""); return; }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var side = Math.min(img.width, img.height);
+          if (!side) { cb(""); return; }
+          var canvas = document.createElement("canvas");
+          canvas.width = 256; canvas.height = 256;
+          canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+          try { cb(canvas.toDataURL("image/jpeg", 0.72)); } catch (e) { cb(""); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); cb(""); };
+        img.src = url;
+      }
+      // Show (or clear) a picked photo in a photo-row picker: round
+      // preview image when a photo exists, initials disc otherwise,
+      // and the Remove button only while a photo is chosen.
+      function showPickedPhoto(imgEl, phEl, removeRow, dataUrl, nameForInitials) {
+        if (dataUrl) {
+          imgEl.src = dataUrl;
+          imgEl.classList.remove("hidden");
+          phEl.classList.add("hidden");
+          removeRow.classList.remove("hidden");
+        } else {
+          imgEl.classList.add("hidden");
+          imgEl.removeAttribute("src");
+          phEl.textContent = initials(nameForInitials || "") || "?";
+          phEl.classList.remove("hidden");
+          removeRow.classList.add("hidden");
+        }
+      }
+      liPhoto.addEventListener("change", function () {
+        var f = liPhoto.files && liPhoto.files[0];
+        if (!f) return;
+        compressProfilePhoto(f, function (d) {
+          if (!d) { loginFail("That photo could not be read — please try another picture."); return; }
+          pendingPhoto = d;
+          loginError.classList.add("hidden");
+          showPickedPhoto(liPhotoImg, liPhotoPh, liPhotoRemoveRow, d, liDispName.value);
+        });
+      });
+      document.getElementById("li-photo-remove").addEventListener("click", function () {
+        pendingPhoto = "";
+        liPhoto.value = "";
+        showPickedPhoto(liPhotoImg, liPhotoPh, liPhotoRemoveRow, "", liDispName.value);
+      });
+      liName.addEventListener("input", function () {
+        if (!pendingPhoto) liPhotoPh.textContent = initials(liName.value) || "?";
+      });
+      liDispName.addEventListener("input", function () {
+        if (!pendingPhoto) liPhotoPh.textContent = initials(liDispName.value) || "?";
       });
 
       function hashPin(pin) {
@@ -6484,6 +6644,8 @@
           liMobileField.classList.add("hidden");
           liSendCode.classList.add("hidden");
           liStepPin.classList.remove("hidden");
+          liStepProfile.classList.add("hidden");
+          pendingPinHash = "";
           liSubmitRow.classList.remove("hidden");
           liContactLabel.textContent = "Email address *";
           liContact.type = "email";
@@ -6496,14 +6658,16 @@
           liMobileField.classList.remove("hidden");
           liSendCode.classList.remove("hidden");
           liStepPin.classList.add("hidden");
+          liStepProfile.classList.add("hidden");
+          pendingPinHash = "";
           liSubmitRow.classList.add("hidden");
           otpNoteTitle.textContent = "How email code login works";
-          otpNoteBody.textContent = "Step 1: enter your name and email address and tap “Email me my code”. Step 2: a real one-time code arrives in your email inbox — type it here to prove the email is yours. Step 3: set a 4-digit PIN. Your profile is then created and shared, and from then on this device logs in with PIN Login — no code needed. On a new device, use the email code once again.";
+          otpNoteBody.textContent = "Step 1: enter your name and email address and tap “Email me my code”. Step 2: a real one-time code arrives in your email inbox — type it here to prove the email is yours. Step 3: set a 4-digit PIN. Step 4: create your profile — photo, display name, bio and category, like a Facebook or YouTube profile. Your profile is then created and shared, and from then on this device logs in with PIN Login — no code needed. On a new device, use the email code once again.";
           liContactLabel.textContent = "Email address *";
           liContact.type = "email";
           liContact.placeholder = "Your email address";
           liPinLabel.textContent = "Set a 4-digit PIN *";
-          loginSubmit.textContent = "Create my profile & log in";
+          loginSubmit.textContent = "Continue to create my profile";
         }
       }
       document.querySelectorAll("#login-methods [data-method]").forEach(function (b) {
@@ -6528,6 +6692,18 @@
           otpNote.classList.add("hidden");
           profileBox.classList.remove("hidden");
           profileTitle.textContent = "Logged in as " + (p.name || "listener");
+          var profPhotoEl = document.getElementById("profile-photo");
+          var profBioEl = document.getElementById("profile-bio");
+          var myC = (typeof myCreator === "function") ? myCreator() : null;
+          var shownPhoto = p.photo || (myC && myC.photo) || "";
+          if (shownPhoto) { profPhotoEl.src = shownPhoto; profPhotoEl.classList.remove("hidden"); }
+          else { profPhotoEl.classList.add("hidden"); profPhotoEl.removeAttribute("src"); }
+          var bioText = p.bio || (myC && myC.bio) || "";
+          var catText = p.category || (myC && myC.category) || "";
+          if (bioText || catText) {
+            profBioEl.textContent = (bioText ? "Bio: " + bioText : "") + (catText ? (bioText ? " · " : "") + "Category: " + catText : "");
+            profBioEl.classList.remove("hidden");
+          } else { profBioEl.classList.add("hidden"); }
           profileDetail.textContent = "Email: " + (p.contact || "") + (p.mobile ? " · Mobile: " + p.mobile : "") + " — verified by email code. PIN Login is saved on this device only; your creator profile is shared on every phone.";
           loginPanel.classList.add("hidden");
           applyProfileToUpload();
@@ -6557,6 +6733,14 @@
 
       loginForm.addEventListener("submit", function (ev) {
         ev.preventDefault();
+        // Final sign-up step: the email code has verified and the PIN
+        // is set, so the visitor is on "Create your profile". Finish
+        // the sign-up with the display name, bio, category and photo
+        // chosen there.
+        if (loginMethod === "email" && pendingPinHash && pendingSignup && pendingSignup.uid && !liStepProfile.classList.contains("hidden")) {
+          finishSignup();
+          return;
+        }
         var contact = liContact.value.trim().toLowerCase();
         var pin = liPin.value.trim();
         if (!/^\d{4}$/.test(pin)) { loginFail("Please enter a 4-digit PIN (numbers only)."); return; }
@@ -6572,40 +6756,57 @@
           renderAuth();
           return;
         }
-        // Email-code sign-up finishes here, only after the code from
-        // the visitor's inbox has verified.
+        // Email code verified: the PIN is accepted, but sign-up does
+        // not finish yet — move on to "Create your profile" (photo,
+        // display name, bio, category), whose button finishes it.
         if (!pendingSignup || !pendingSignup.uid) {
           loginFail("First tap “Email me my code”, open your email inbox, and enter the code — your profile is created only after the code checks out.");
           return;
         }
         loginError.classList.add("hidden");
+        pendingPinHash = hashPin(pin);
+        liPin.value = "";
+        liDispName.value = liName.value.trim() || pendingSignup.name || "";
+        if (!pendingPhoto) liPhotoPh.textContent = initials(liDispName.value) || "?";
+        liStepPin.classList.add("hidden");
+        liSubmitRow.classList.add("hidden");
+        liStepProfile.classList.remove("hidden");
+        liStepProfile.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        liDispName.focus();
+      });
+
+      // Finish sign-up from the "Create your profile" step: save the
+      // device listener profile (display name as the profile name),
+      // the local creator profile — which always keeps the photo, so
+      // this phone shows it straight away — and the shared profiles
+      // row, then log in and open the gate exactly as a completed
+      // sign-up always has.
+      function finishSignup() {
+        var dispName = liDispName.value.trim();
+        if (!dispName) { loginFail("Please enter your display name — the name listeners will see on your profile."); liDispName.focus(); return; }
+        loginError.classList.add("hidden");
+        var bio = liBio.value.trim();
+        var category = liCategory.value || "Music";
         var newProfile = {
-          name: liName.value.trim() || pendingSignup.name, type: "email", contact: pendingSignup.email,
-          mobile: pendingSignup.mobile || "", pinHash: hashPin(pin), uid: pendingSignup.uid
+          name: dispName, type: "email", contact: pendingSignup.email,
+          mobile: pendingSignup.mobile || "", pinHash: pendingPinHash, uid: pendingSignup.uid,
+          photo: pendingPhoto || "", bio: bio, category: category
         };
         saveProfile(newProfile);
-        liPin.value = "";
         setSession(true);
-        // Share the profile: keep an existing creator row's category
-        // and bio, otherwise start with Music. If the share fails the
-        // visitor is told, and can re-save from the Creators section.
-        var existing = null;
-        for (var i = 0; i < sbState.profiles.length; i++) {
-          if (sbState.profiles[i].device_id === deviceId) { existing = sbState.profiles[i]; break; }
-        }
-        if (!myCreator()) {
-          lsSet("surshoroni-creator-profile", { name: newProfile.name, bio: existing ? (existing.bio || "") : "", category: existing ? (existing.category || "Music") : "Music", deals: true });
-        }
+        var prevCreator = myCreator();
+        lsSet("surshoroni-creator-profile", { name: dispName, bio: bio, category: category, deals: prevCreator ? (prevCreator.deals !== false) : true, photo: pendingPhoto || "" });
+        pendingPinHash = "";
         renderAuth();
         renderCreators();
-        upsertMyProfile(newProfile.name, existing ? (existing.category || "Music") : "Music", existing ? (existing.bio || "") : "").then(function (saved) {
+        upsertMyProfile(dispName, category, bio, pendingPhoto || "").then(function (saved) {
           renderCreators();
           if (!saved) {
             loginPanel.classList.remove("hidden");
             profileDetail.textContent += " Note: your creator profile could not be shared just now — open the Creators section and save it there to try again.";
           }
         });
-      });
+      }
 
       // Magic-link return: if the visitor tapped the link in the
       // email instead of typing the code, Supabase sends them back
@@ -6644,10 +6845,10 @@
         liStepCode.classList.add("hidden");
         liStepPin.classList.remove("hidden");
         liSubmitRow.classList.remove("hidden");
-        loginSubmit.textContent = "Create my profile & log in";
+        loginSubmit.textContent = "Continue to create my profile";
         otpNote.classList.remove("hidden");
         otpNoteTitle.textContent = "Email verified ✓";
-        otpNoteBody.textContent = "Your email (" + email + ") is verified. Now set your 4-digit PIN below and tap “Create my profile & log in” to finish — your profile is created and the songs open.";
+        otpNoteBody.textContent = "Your email (" + email + ") is verified. Now set your 4-digit PIN below and tap “Continue to create my profile” — then finish your profile with your photo, display name, bio and category, and the songs open.";
         liStepPin.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
 
@@ -6746,7 +6947,7 @@
           html += '<article class="creator-card">' +
             '<div class="creator-cover"></div>' +
             '<div class="creator-body">' +
-              '<div class="creator-avatar" aria-hidden="true">' + esc(initials(mine.name)) + "</div>" +
+              (mine.photo ? '<img class="creator-avatar" src="' + esc(mine.photo) + '" alt="' + esc(mine.name) + ' profile photo" />' : '<div class="creator-avatar" aria-hidden="true">' + esc(initials(mine.name)) + "</div>") +
               '<p class="creator-name">' + esc(mine.name) + "</p>" +
               '<p class="creator-stats">Creator profile · shared on every phone · Main category: ' + esc(mine.category || "Music") + "</p>" +
               (mine.deals !== false ? '<p style="margin-top:0.625rem;"><span class="cat-label">Open to Brand Deals</span></p>' : "") +
@@ -6775,7 +6976,7 @@
           html += '<article class="creator-card">' +
             '<div class="creator-cover"></div>' +
             '<div class="creator-body">' +
-              '<div class="creator-avatar" aria-hidden="true">' + esc(initials(p.name)) + "</div>" +
+              (p.photo ? '<img class="creator-avatar" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' profile photo" />' : '<div class="creator-avatar" aria-hidden="true">' + esc(initials(p.name)) + "</div>") +
               '<p class="creator-name">' + esc(p.name) + "</p>" +
               '<p class="creator-stats">Creator profile · Main category: ' + esc(p.category || "Music") + "</p>" +
               '<p class="creator-bio">' + esc(p.bio || "A Sur Shoroni creator.") + "</p>" +
@@ -6832,7 +7033,11 @@
           pvAvatar.style.borderRadius = "";
           pvAvatar.style.border = "";
           pvAvatar.style.overflow = "";
-          pvAvatar.textContent = initials(prof.name);
+          if (prof.photo) {
+            pvAvatar.innerHTML = '<img src="' + esc(prof.photo) + '" alt="' + esc(prof.name) + ' profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;display:block;" />';
+          } else {
+            pvAvatar.textContent = initials(prof.name);
+          }
           pvName.textContent = prof.name;
           pvBio.textContent = prof.bio || "A Sur Shoroni creator.";
           var totals = creatorTotals(prof.name);
@@ -6883,6 +7088,11 @@
       var crDeals = document.getElementById("cr-deals");
       var creatorError = document.getElementById("creator-error");
       var creatorOk = document.getElementById("creator-ok");
+      var crPhoto = document.getElementById("cr-photo");
+      var crPhotoImg = document.getElementById("cr-photo-img");
+      var crPhotoPh = document.getElementById("cr-photo-ph");
+      var crPhotoRemoveRow = document.getElementById("cr-photo-remove-row");
+      var crPhotoData = ""; // compressed profile-photo data URL for this form
       (function prefillCreator() {
         var mine = myCreator();
         if (mine) {
@@ -6890,9 +7100,42 @@
           crBio.value = mine.bio || "";
           if (mine.category) crCategory.value = mine.category;
           crDeals.checked = mine.deals !== false;
+          crPhotoData = mine.photo || "";
+          showPickedPhoto(crPhotoImg, crPhotoPh, crPhotoRemoveRow, crPhotoData, mine.name);
         }
-        else if (isLoggedIn()) { var p = loadProfile(); if (p) crName.value = p.name || ""; }
+        else if (isLoggedIn()) {
+          var p = loadProfile();
+          if (p) {
+            crName.value = p.name || "";
+            if (p.bio) crBio.value = p.bio;
+            if (p.category) crCategory.value = p.category;
+            crPhotoData = p.photo || "";
+            showPickedPhoto(crPhotoImg, crPhotoPh, crPhotoRemoveRow, crPhotoData, p.name);
+          }
+        }
       })();
+      crPhoto.addEventListener("change", function () {
+        var f = crPhoto.files && crPhoto.files[0];
+        if (!f) return;
+        compressProfilePhoto(f, function (d) {
+          if (!d) {
+            creatorError.textContent = "That photo could not be read — please try another picture.";
+            creatorError.classList.remove("hidden");
+            return;
+          }
+          crPhotoData = d;
+          creatorError.classList.add("hidden");
+          showPickedPhoto(crPhotoImg, crPhotoPh, crPhotoRemoveRow, d, crName.value);
+        });
+      });
+      document.getElementById("cr-photo-remove").addEventListener("click", function () {
+        crPhotoData = "";
+        crPhoto.value = "";
+        showPickedPhoto(crPhotoImg, crPhotoPh, crPhotoRemoveRow, "", crName.value);
+      });
+      crName.addEventListener("input", function () {
+        if (!crPhotoData) crPhotoPh.textContent = initials(crName.value) || "?";
+      });
       var creatorSubmitBtn = creatorForm.querySelector('button[type="submit"]');
       creatorForm.addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -6905,13 +7148,16 @@
           return;
         }
         creatorError.classList.add("hidden");
-        lsSet("surshoroni-creator-profile", { name: name, bio: crBio.value.trim(), category: crCategory.value, deals: crDeals.checked });
+        lsSet("surshoroni-creator-profile", { name: name, bio: crBio.value.trim(), category: crCategory.value, deals: crDeals.checked, photo: crPhotoData || "" });
+        // Keep the device listener profile's photo in step too.
+        var lp = loadProfile();
+        if (lp && isLoggedIn()) { lp.photo = crPhotoData || ""; lp.bio = crBio.value.trim(); lp.category = crCategory.value; saveProfile(lp); }
         renderCreators();
         // The success message is shown only when the shared backend
         // confirms the save; a failed save shows a clear error here
         // instead of pretending the profile was shared.
         if (creatorSubmitBtn) { creatorSubmitBtn.disabled = true; creatorSubmitBtn.textContent = "Saving your profile…"; }
-        upsertMyProfile(name, crCategory.value, crBio.value.trim()).then(function (saved) {
+        upsertMyProfile(name, crCategory.value, crBio.value.trim(), crPhotoData || "").then(function (saved) {
           if (creatorSubmitBtn) { creatorSubmitBtn.disabled = false; creatorSubmitBtn.textContent = "Create / update my creator profile"; }
           if (saved) {
             creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song from the Upload section; after the owner approves it, it is published under your profile and its views, likes and comments count on your profile.";

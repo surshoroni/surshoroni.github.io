@@ -4574,6 +4574,14 @@
       body.locked .gate-line { color: var(--dim); font-size: 0.9375rem; line-height: 1.55; max-width: 26rem; margin: 0 auto; }
       body.locked main > *:not(#login-panel) { display: none !important; }
       body.locked .header-links { display: none !important; }
+      /* Sur Shoroni runs online: when the connection drops, this bar
+         stays on screen until the visitor is back online. */
+      .offline-bar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+        background: #6d1a1a; color: #ffe9e4; text-align: center;
+        padding: 0.7rem 1rem; font-size: 0.9rem; line-height: 1.5;
+        border-top: 2px solid var(--accent);
+      }
       .sr-only {
         position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
         overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -4593,6 +4601,7 @@
     </style>
   </head>
   <body>
+    <div class="offline-bar hidden" id="offline-bar" role="alert">You are offline. Sur Shoroni runs online — the songs play through YouTube and Facebook, and profiles, Pages and posts are shared online, so please reconnect to the internet to keep listening.</div>
     <header class="site">
       <div class="header-in">
         <a class="brand" href="#top" aria-label="Surshoroni home">
@@ -5824,6 +5833,48 @@
           These checks help protect the Surshoroni channel and Page, but they
           cannot catch everything: the final legal responsibility for a song
           always stays with the person who uploaded it.
+        </p>
+      </section>
+
+      <section aria-labelledby="creator-policy-heading" id="creator-policy">
+        <h2 id="creator-policy-heading">Sur Shoroni Creator Policy</h2>
+        <p class="lead">
+          A creator profile on Sur Shoroni is yours: use your real name or
+          your stage name, your own photo and your own words. One creator,
+          one profile — do not copy another singer's name, photo or bio, and
+          do not pretend to be someone else.
+        </p>
+        <p class="lead">
+          Upload only songs that are fully yours — your own composition,
+          your own recording, or a song you are licensed to publish. Every
+          upload passes the AI Copyright Guard before the owner reviews it.
+          An upload that matches someone else's copyrighted song is blocked
+          and counts as one copyright strike on your profile; at three
+          strikes, upload rights are removed, as the Copyright Policy above
+          explains.
+        </p>
+        <p class="lead">
+          You can see your standing at any time: open your profile, tap the
+          three-dot menu and choose “Profile status &amp; problems”. It
+          shows your policy standing, every strike, held or waiting upload
+          with its reason, and anything missing from your profile — each
+          problem says what went wrong and how to fix it, and the same menu
+          opens your profile settings.
+        </p>
+        <p class="lead">
+          From your profile you can also create a Page, the way profiles
+          create Pages on other platforms. A Page is public: everyone can
+          see its photo, bio and category, and exactly how many songs were
+          released under the Page name, with their views, likes and
+          comments.
+        </p>
+        <p class="lead">
+          Approved creators earn under the Sur Shoroni Monetization Policy:
+          50% of their songs' revenue to the creator and 50% to Sur
+          Shoroni, paid in Indian Rupees (₹), once the eligibility
+          requirements in the Earn section are met. Fake plays, bought
+          views or likes, and re-uploading another creator's song to earn
+          from it are not allowed and end a creator's earning rights.
         </p>
       </section>
 
@@ -8841,7 +8892,7 @@
         var h = '<p class="pv-menu-label">Sur Shoroni policies</p>' +
           '<a href="#policy">Copyright Policy</a>' +
           '<a href="#earn">Monetization Policy</a>' +
-          '<a href="#creators">Creator Policy</a>';
+          '<a href="#creator-policy">Creator Policy</a>';
         if (own) {
           h += '<p class="pv-menu-label">' + (pvCurrent === "me" ? "Your profile" : "Your Page") + "</p>" +
             '<button type="button" data-pv-act="status">Profile status &amp; problems</button>' +
@@ -8939,7 +8990,20 @@
           }
         });
         if (!subs.length) items.push("Songs you upload from this device are tracked here automatically — waiting, held and blocked uploads will show with their reasons.");
-        openPvPanel("Profile status & problems", '<ul class="pv-status-list">' + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>");
+        var strikes = 0;
+        subs.forEach(function (s3) { if (s3.status === "block") strikes++; });
+        var problemCount = strikes + (!mine.photo ? 1 : 0) + (!mine.bio ? 1 : 0) + (!mine.lives ? 1 : 0);
+        var standing;
+        if (strikes >= 3) {
+          standing = "Policy standing: upload rights removed — " + strikes + " copyright strikes. If you believe a block was a mistake, contact the owner with proof that the song is yours, as the Copyright Policy explains.";
+        } else if (problemCount === 0) {
+          standing = "Policy standing: good standing — no problems found. Your profile follows the Sur Shoroni Creator Policy and Copyright Policy.";
+        } else {
+          standing = "Policy standing: " + problemCount + (problemCount === 1 ? " problem" : " problems") + " to fix below" +
+            (strikes ? " — including " + strikes + " copyright strike" + (strikes === 1 ? "" : "s") + " (at 3 strikes, upload rights are removed)" : "") +
+            ". Every problem below says what went wrong and how to fix it.";
+        }
+        openPvPanel("Profile status & problems", '<p class="body" style="margin:0 0 0.85rem; font-weight:600;">' + standing + '</p><ul class="pv-status-list">' + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>");
       }
       function openSettingsPanel() {
         var mine = myCreator();
@@ -9197,6 +9261,23 @@
         img.onerror = function () { URL.revokeObjectURL(url); };
         img.src = url;
       });
+
+      // ---- Online only: Sur Shoroni runs on the internet. Songs
+      // play through YouTube / Facebook, and profiles, Pages and
+      // posts are shared online through the backend — so when the
+      // connection drops, a clear notice stays on screen, and when
+      // it comes back the shared profiles and posts reload. ----
+      var offlineBar = document.getElementById("offline-bar");
+      function syncOfflineBar() {
+        if (offlineBar) offlineBar.classList.toggle("hidden", navigator.onLine);
+      }
+      window.addEventListener("offline", syncOfflineBar);
+      window.addEventListener("online", function () {
+        syncOfflineBar();
+        loadSharedProfiles();
+        loadCommunityPosts();
+      });
+      syncOfflineBar();
 
       renderCreators();
     </script>

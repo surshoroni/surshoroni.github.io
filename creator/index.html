@@ -1365,10 +1365,10 @@ function commentHtml(c, idx, repliesOf, isAnswered){
   return html;
 }
 function postCreatorReply(songKey, parentId, text, done){
-  var base = { song_key: songKey, name: creatorReplyName() + " (Creator)", text: text };
+  var base = { song_key: songKey, name: creatorReplyName() + " (Creator)", text: text, is_creator: true };
   function plain(){ rest("comments", { method:"POST", headers:{ "Prefer":"return=representation" }, body: base }).then(function(r){ done(r.ok); }).catch(function(){ done(false); }); }
   if (!inboxThreaded) { plain(); return; }
-  var withParent = { song_key: songKey, name: base.name, text: text, parent_id: parentId };
+  var withParent = { song_key: songKey, name: base.name, text: text, parent_id: parentId, is_creator: true };
   rest("comments", { method:"POST", headers:{ "Prefer":"return=representation" }, body: withParent }).then(function(r){
     if (r.ok) done(true); else plain();
   }).catch(function(){ plain(); });

@@ -358,6 +358,10 @@ body.locked .miniplayer{display:none !important}
   <div class="grid two step1" id="loginGrid">
     <div class="card" id="loginCard">
       <h3 style="font-size:19px">Step 1 · Email code</h3>
+      <div style="margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-gold btn-sm" id="installBtnLogin" type="button">Install App</button>
+        <span class="note" style="margin:0">You can install the app right here, before signing in — it opens full-screen with its own icon.</span>
+      </div>
       <div id="loginFormWrap">
       <label class="f" for="loginEmail">Your email</label>
       <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
@@ -1123,15 +1127,15 @@ function applyTick(row){
   var t = $("profTick"); if (t) t.style.display = on ? "" : "none";
 }
 function findExistingProfile(){
-  var email = signedInEmail();
-  var cols = "id,name,category,bio,location,home,email,interests";
+  /* Only ask the library for columns it actually has — naming a missing
+     column (email, location, home, interests) makes the whole read fail,
+     which used to hide an existing profile and trap a returning creator
+     on Step 2 forever. Profiles are keyed by this device, so the
+     device_id lookup is the match. */
+  var cols = "id,name,category,bio,photo";
   function pick(r){ return (r.ok && Array.isArray(r.json) && r.json.length) ? r.json[0] : null; }
   return rest("profiles?select=" + cols + "&device_id=eq." + encodeURIComponent(deviceId) + "&limit=1")
-    .then(pick).catch(function(){ return null; })
-    .then(function(row){
-      if (row || !email) return row;
-      return rest("profiles?select=" + cols + "&email=eq." + encodeURIComponent(email) + "&limit=1").then(pick).catch(function(){ return null; });
-    });
+    .then(pick).catch(function(){ return null; });
 }
 $("pinBtn").addEventListener("click", function(){
   var pin = $("loginPin").value.trim(); var st = $("loginStatus"); st.className = "status";
@@ -1201,15 +1205,39 @@ $("saveProfileBtn").addEventListener("click", function(){
   applyTick(myProfile);
   $("profAvatar").textContent = name.slice(0,1).toUpperCase();
   st.textContent = "Saving your creator profile…";
-  rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: row })
-    .then(function(r){
-      if (r.ok) { st.textContent = "Creator profile saved. It is the profile listeners see when they open your artist page."; toast("Creator profile saved"); profileSavedUnlock(); return; }
-      rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: baseRow })
-        .then(function(r2){
-          if (r2.ok) { st.textContent = "Creator profile saved. Your featured song and links show on this screen — the library does not have fields for them yet, so they are not published to your public profile yet."; toast("Creator profile saved"); profileSavedUnlock(); }
-          else { st.textContent = "Profile kept on this screen — the library could not save it just now. Please try again."; st.classList.add("err"); }
-        }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
-    }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
+  /* The shared library's profiles table does not carry every field this
+     form collects (it has no email, location, home, interests,
+     featured_song or link columns — a POST naming one is refused with
+     PGRST204 and nothing is saved at all). So save in a way that always
+     lands: send the full row, and whenever the server names a column it
+     does not have, drop just that field and send again, until the core
+     profile (device, name, category, bio) is stored. Fields the library
+     cannot hold stay visible on this screen, exactly as before. */
+  var dropped = [];
+  function attemptSave(payload){
+    return rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: payload })
+      .then(function(r){
+        if (r.ok) return { ok:true, dropped:dropped };
+        var msg = (r.json && r.json.message) || "";
+        var m = /Could not find the '([A-Za-z0-9_]+)' column/.exec(msg);
+        if (m && Object.prototype.hasOwnProperty.call(payload, m[1])) {
+          var next = {}; for (var k in payload) if (k !== m[1]) next[k] = payload[k];
+          dropped.push(m[1]);
+          return attemptSave(next);
+        }
+        return { ok:false, reason: srvReason(r) };
+      });
+  }
+  attemptSave(row).then(function(res){
+    if (res.ok) {
+      if (res.dropped.length) st.textContent = "Creator profile saved. Some details (such as location, links and interests) show on this screen — the library does not have fields for them yet, so they are not published to your public profile yet.";
+      else st.textContent = "Creator profile saved. It is the profile listeners see when they open your artist page.";
+      toast("Creator profile saved"); profileSavedUnlock();
+    } else {
+      st.textContent = "Profile kept on this screen — the library refused the save: " + res.reason + ". Please try again.";
+      st.classList.add("err");
+    }
+  }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
 });
 $("switchAccountBtn").addEventListener("click", function(){
   session = null;
@@ -2185,7 +2213,7 @@ function isStandalone(){ try { return window.matchMedia("(display-mode: standalo
 function markInstalled(){
   window.__surshoroniCreatorInstalled = true;
   var d=$("installDialog"); if(d) d.classList.remove("open");
-  ["installBtnTop","installBtn2"].forEach(function(id){ var b=$(id); if(b){ b.textContent="App installed"; b.disabled=true; } });
+  ["installBtnTop","installBtn2","installBtnLogin"].forEach(function(id){ var b=$(id); if(b){ b.textContent="App installed"; b.disabled=true; } });
 }
 function checkInstalled(){
   if (isStandalone() || window.__surshoroniCreatorInstalled) { markInstalled(); return; }
@@ -2208,7 +2236,7 @@ function waitForPrompt(ms){
   });
 }
 function setInstallBusy(busy){
-  ["installBtnTop","installBtn2"].forEach(function(id){ var b=$(id); if(!b) return; if(busy){ if(!b.dataset.label) b.dataset.label=b.textContent; b.textContent="Preparing install…"; b.disabled=true; } else { b.textContent=b.dataset.label||"Install App"; b.disabled=false; } });
+  ["installBtnTop","installBtn2","installBtnLogin"].forEach(function(id){ var b=$(id); if(!b) return; if(busy){ if(!b.dataset.label) b.dataset.label=b.textContent; b.textContent="Preparing install…"; b.disabled=true; } else { b.textContent=b.dataset.label||"Install App"; b.disabled=false; } });
 }
 /* One install attempt with a captured prompt. ALWAYS ends in something
    visible: the native prompt, the "App installed" state, or the manual
@@ -2315,6 +2343,7 @@ try {
 } catch(e){}
 $("installBtnTop").addEventListener("click", doInstall);
 $("installBtn2").addEventListener("click", doInstall);
+if ($("installBtnLogin")) $("installBtnLogin").addEventListener("click", doInstall);
 checkInstalled();
 
 window.addEventListener("offline", function(){

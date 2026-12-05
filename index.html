@@ -3998,6 +3998,14 @@
 
       function doLogout() {
         setSession(false);
+        // Close whatever profile surface the logout was tapped
+        // from (Settings panel, three-dot menu, profile view) so
+        // the visitor lands on the login-only first screen and
+        // nowhere else.
+        if (typeof hidePvMenu === "function") hidePvMenu();
+        if (typeof closePvPanel === "function") closePvPanel();
+        var pvEl = document.getElementById("creator-profile-view");
+        if (pvEl) pvEl.classList.add("hidden");
         renderAuth();
         loginPanel.scrollIntoView({ block: "start", behavior: "smooth" });
       }
@@ -4826,9 +4834,9 @@
       }
       function buildPvMenu() {
         // Facebook-style: the three-dot menu stays short — Edit,
-        // Settings, Create a Page. Policies, Help Center and
-        // Login/Logout all live INSIDE Settings, never scattered
-        // as separate items out here.
+        // Settings, Create a Page. On your OWN profile it also
+        // carries Log out, so signing out is one obvious tap from
+        // the profile itself (it is at the top of Settings too).
         var own = pvIsOwn();
         var h = "";
         if (own) {
@@ -4836,6 +4844,7 @@
         }
         h += '<button type="button" data-pv-act="settings">Settings</button>';
         if (pvCurrent === "me") h += '<button type="button" data-pv-act="page">Create a Page</button>';
+        if (pvCurrent === "me" && isLoggedIn()) h += '<button type="button" data-pv-act="logout">Log out</button>';
         pvMenu.innerHTML = h;
       }
       pvDots.addEventListener("click", function () {
@@ -4864,6 +4873,7 @@
         }
         else if (act === "settings") openSettingsPanel();
         else if (act === "page") openPageForm(null);
+        else if (act === "logout") doLogout();
       });
       function openPvPanel(title, bodyHtml) {
         pvPanelTitle.textContent = title;
@@ -4940,10 +4950,10 @@
         openPvPanel("Profile status & problems", '<p class="body" style="margin:0 0 0.85rem; font-weight:600;">' + standing + '</p><ul class="pv-status-list">' + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>");
       }
       // ---- Settings: ONE tidy screen, grouped the way the
-      // Facebook app groups it. Policies (including your policy
-      // status & problems), Help Center and Login/Logout live
-      // here and only here — the profile surface and the
-      // three-dot menu stay clean. ----
+      // Facebook app groups it. Account (with Log out) sits at
+      // the very top; Policies (including your policy status &
+      // problems) and Help Center live here too. Log out is also
+      // one tap away in your own profile's three-dot menu. ----
       function wirePanelLinks() {
         pvPanelBody.querySelectorAll('a[href^="#"]').forEach(function (a) {
           a.addEventListener("click", function () { closePvPanel(); });
@@ -4955,6 +4965,16 @@
         var ownMe = pvCurrent === "me";
         var ownPage = !!(pvCurrent && pvCurrent.indexOf("page:") === 0 && localPageByRow(pvCurrent.slice(5)));
         var h = "";
+        // Account first, at the very top of Settings: who you are
+        // logged in as and the Log out button — big, gold and
+        // full-width, impossible to miss (it used to sit at the
+        // very bottom of this panel and the owner could not find
+        // any logout in the app at all).
+        h += '<p class="pv-menu-label">Account</p>' +
+          (lp && isLoggedIn()
+            ? '<p class="body" style="margin:0 0 0.5rem;">Logged in as <b>' + esc(lp.name || "") + "</b>" + (lp.contact ? " · " + esc(lp.contact) : "") + '</p>' +
+              '<button type="button" class="pill pill-gold" id="pv-set-logout" style="width:100%;">Log out</button>'
+            : '<p class="body" style="margin:0;">You are not logged in on this device.</p>');
         h += '<p class="pv-menu-label">Policies</p>' +
           '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap;">' +
           (ownMe || ownPage ? '<button type="button" class="pill pill-ghost" id="pv-set-status">' + (ownPage ? "Page status" : "Profile status &amp; problems") + "</button>" : "") +
@@ -4968,11 +4988,6 @@
           (appInstalled
             ? '<p class="body" style="margin:0;">The Sur Shoroni app is installed on this device — open it from your home screen any time.</p>'
             : '<div class="btn-row" style="justify-content:flex-start;"><button type="button" class="pill pill-ghost" id="pv-set-install">Install App</button></div>');
-        h += '<p class="pv-menu-label">Account</p>' +
-          (lp && isLoggedIn()
-            ? '<p class="body" style="margin:0 0 0.5rem;">Logged in as <b>' + esc(lp.name || "") + "</b>" + (lp.contact ? " · " + esc(lp.contact) : "") + '</p>' +
-              '<div class="btn-row" style="justify-content:flex-start;"><button type="button" class="pill pill-outline" id="pv-set-logout">Log out</button></div>'
-            : '<p class="body" style="margin:0;">You are not logged in on this device.</p>');
         openPvPanel("Settings", h);
         wirePanelLinks();
         var saveBtn = document.getElementById("pv-set-save");

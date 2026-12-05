@@ -373,7 +373,7 @@
       .field input[type="file"] { padding: 0.5rem 0.875rem; font-size: 0.875rem; }
       .field-full { grid-column: 1 / -1; }
       .upload-form audio { width: 100%; margin-top: 0.75rem; }
-      #upload-form { scroll-margin-top: 5rem; }
+      #upload { scroll-margin-top: 5rem; }
       .post-helper { margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; }
       .post-helper .field { margin-top: 0.875rem; }
       .post-helper textarea {
@@ -1177,15 +1177,16 @@
       <section aria-labelledby="community-heading" id="community">
         <h2 id="community-heading">Community Posts</h2>
         <p class="lead small">
-          Songs posted by listeners and creators through the Upload form
-          below and approved by the owner. Approved posts appear here for
-          everyone, on every phone — tap a cover to play it.
+          Songs published by creators in the Sur Shoroni Creator app
+          appear here for everyone, on every phone — tap a cover to play
+          it. A song goes public the moment its creator taps Publish,
+          after it passes the AI Copyright Guard.
         </p>
         <p class="count-line hidden" id="community-count" role="status"></p>
         <ul class="song-grid" id="community-grid"></ul>
         <div class="empty-box hidden" id="community-empty">
           <p style="font-weight:500;">No community songs yet.</p>
-          <p class="body">Songs shared by creators appear here after the owner approves them.</p>
+          <p class="body">Songs shared by creators appear here as soon as they publish them in the Sur Shoroni Creator app.</p>
         </div>
       </section>
 
@@ -1220,8 +1221,9 @@
           Surshoroni shares original Bengali songs with its listeners.
           Every song in this app is audio uploaded by Sur Shoroni and its
           creators, and plays right here in the app — no other platform
-          in between. New uploads appear as soon as the owner approves
-          them.
+          in between. A new song appears here as soon as its creator
+          publishes it in the Sur Shoroni Creator app: the AI Copyright
+          Guard checks every upload and gives the permission.
         </p>
       </section>
 
@@ -1331,7 +1333,7 @@
             </div>
             <ul class="song-grid" id="pv-songs"></ul>
             <div class="pv-photos hidden" id="pv-photos"></div>
-            <p class="lead small hidden" id="pv-nosongs">No songs published yet. <a href="#upload-form" style="color:var(--accent);">Upload the first song</a></p>
+            <p class="lead small hidden" id="pv-nosongs">No songs published yet. <a href="#upload" style="color:var(--accent);">Upload the first song</a></p>
             <input type="file" id="pv-photo-file" accept="image/*" class="hidden" />
             <input type="file" id="pv-cover-file" accept="image/*" class="hidden" />
           </div>
@@ -1344,7 +1346,7 @@
           you can create yours right here: fill in your name, add your
           profile photo, pick your category and write a line about you
           below, and your profile is created and shared straight
-          away — then upload your songs from the Upload section.
+          away — then upload your songs in the Sur Shoroni Creator app.
         </p>
         <form class="upload-form" id="creator-form" novalidate>
           <div class="form-grid">
@@ -1414,168 +1416,58 @@
       <section aria-labelledby="upload-heading" id="upload">
         <h2 id="upload-heading">Upload Your Song</h2>
         <p class="lead">
-          Are you a singer? Release your song on Surshoroni. This upload is
-          open to everyone — any visitor can send their own song here, in
-          three simple steps:
+          Are you a singer? Release your song on Surshoroni. Uploading
+          happens in the Sur Shoroni Creator app — this app is where
+          everyone listens. The Creator app works like a studio: upload,
+          add the details, pass the AI check, then publish. It works the
+          same way for every creator, in three steps:
         </p>
         <div class="steps">
           <div class="step">
-            <p style="font-weight:500;">Step 1 — Fill in the form and choose your audio file</p>
-            <p class="body">Write the song title, the singer's name, and your mobile number or email so the owner can reply to you.</p>
+            <p style="font-weight:500;">Step 1 — Upload in the Sur Shoroni Creator app</p>
+            <p class="body">Open the Creator app, choose your audio file and fill in the song title, singer, category and the other details. Until you publish it, your song stays a private draft that only you can see in the Creator app.</p>
           </div>
           <div class="step">
             <p style="font-weight:500;">Step 2 — The AI Copyright Guard checks your song</p>
             <p class="body">
-              The guard compares your title with every song already on this
-              site and with well-known copyrighted songs. You get one of
-              three results: <b>Blocked</b> — the song matches a copyrighted
-              or already-published song, so it cannot be sent.
-              <b>Held for owner review</b> — the title is similar to another
-              song, or something needs a closer look, so the owner checks it
-              himself. <b>Ready to send</b> — no match was found.
+              The guard compares your song with every song already on this
+              site and with well-known copyrighted songs, and it decides —
+              no person approves routine uploads. You get one of three
+              results: <b>Blocked</b> — the song matches a copyrighted
+              song; you are shown the matched song and the upload cannot
+              be published. <b>Held</b> — the guard suspects a copyright
+              problem, so the song stays unpublished and the owner is
+              notified; you can appeal, and only the owner's Release can
+              publish a held song (or Keep Blocked leaves it unpublished).
+              <b>Passed</b> — no match was found, so the AI gives the
+              permission.
             </p>
           </div>
           <div class="step">
-            <p style="font-weight:500;">Step 3 — It is sent, and the owner reviews it</p>
+            <p style="font-weight:500;">Step 3 — Tap Publish in the Creator app</p>
             <p class="body">
-              If your song is Ready or Held, this page sends it straight to
-              Surshoroni — fast, with the progress percentage shown as it
-              goes. Nothing from the public is published automatically —
-              the owner listens, reviews, and publishes approved songs
-              here in the app, where every play counts.
+              When the guard passes your song, tap Publish in the Creator
+              app and it becomes public in this app straight away, under
+              your creator profile, where every play, like and comment
+              counts on your profile.
             </p>
           </div>
         </div>
-        <form class="upload-form" id="upload-form" novalidate>
-          <p style="margin:0 0 1rem; font-family:var(--serif); font-size:1.125rem; color:var(--accent);">AI Copyright Guard</p>
-          <div class="form-grid">
-            <div class="field">
-              <label for="up-title">Song title *</label>
-              <input id="up-title" type="text" placeholder="e.g. Amar Notun Gaan" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="up-artist">Singer / artist name *</label>
-              <input id="up-artist" type="text" placeholder="Who sings this song?" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="up-category">Category *</label>
-              <select id="up-category">
-                <option value="">Choose a category…</option>
-                <option>Music</option>
-                <option>Folk Songs</option>
-                <option>Romantic Songs</option>
-                <option>Sad Songs</option>
-                <option>Devotional</option>
-                <option>Baul Songs</option>
-                <option>Dance</option>
-                <option>Live Performance</option>
-                <option>Vlogs</option>
-                <option>Comedy</option>
-                <option>Entertainment</option>
-                <option>Education</option>
-                <option>News</option>
-                <option>Other</option>
-              </select>
-              <span class="hint">Like YouTube categories: music releases choose Music, vloggers choose Vlogs — the category puts your song in front of the right listeners.</span>
-            </div>
-            <div class="field">
-              <label for="up-name">Your name *</label>
-              <input id="up-name" type="text" placeholder="Your full name" autocomplete="name" />
-            </div>
-            <div class="field">
-              <label for="up-contact">Mobile number or email *</label>
-              <input id="up-contact" type="text" placeholder="So the owner can reply to you" autocomplete="off" />
-            </div>
-            <div class="field field-full">
-              <label for="up-link">Direct audio link for this song (optional)</label>
-              <input id="up-link" type="url" placeholder="https://…" autocomplete="off" />
-              <span class="hint">Only if your audio file is already hosted online: paste its direct audio link here. Songs in this app are uploaded audio only — YouTube and Facebook links are not used.</span>
-            </div>
-            <div class="field field-full">
-              <label for="up-file">Audio file</label>
-              <input id="up-file" type="file" accept="audio/*" />
-              <span class="hint" id="file-info">The file stays on your device — this page only reads its name, size, and length to check it. If you have no audio file to attach, the owner will contact you after reviewing your submission.</span>
-              <audio id="up-preview" class="hidden" controls preload="metadata"></audio>
-            </div>
-            <div class="field field-full">
-              <label style="display:flex; gap:0.625rem; align-items:flex-start; font-weight:400; line-height:1.55; cursor:pointer;">
-                <input id="up-rights" type="checkbox" style="width:1.25rem; height:1.25rem; margin-top:0.15rem; flex-shrink:0; accent-color:var(--accent);" />
-                <span>I confirm this is my own song or I have full rights to release it on Surshoroni *</span>
-              </label>
-            </div>
-          </div>
-          <p class="fb-note hidden" id="upload-error" role="alert" style="color:#ef8a80; font-size:0.875rem;"></p>
-          <div class="btn-row" style="justify-content:flex-start; margin-top:1.25rem;">
-            <button class="pill pill-gold" type="submit" id="guard-submit">Post Your Song — fast AI copyright check</button>
-          </div>
-          <div class="hidden" id="guard-progress" role="status" aria-live="polite" style="margin-top:1rem;">
-            <div class="up-progress-head">
-              <span class="up-progress-pct" id="up-pct">0%</span>
-              <span class="up-progress-stage" id="up-stage">Starting…</span>
-            </div>
-            <div class="up-progress-track"><div class="up-progress-fill" id="up-fill"></div></div>
-            <ul style="margin:0.5rem 0 0; padding-left:1.25rem; color:var(--dim); font-size:0.875rem; line-height:1.8;">
-              <li class="hidden" data-gstep="0">Reading song details</li>
-              <li class="hidden" data-gstep="1">Matching against the songs uploaded here</li>
-              <li class="hidden" data-gstep="2">Checking copyright blocklist</li>
-              <li class="hidden" data-gstep="3">Reviewing singer name and audio file name</li>
-              <li class="hidden" data-gstep="4">Sending your song to Surshoroni</li>
-            </ul>
-          </div>
-        </form>
-
-        <div class="verdict hidden" id="verdict" role="status">
-          <h3 id="verdict-title"></h3>
-          <ul id="verdict-reasons"></ul>
-          <p class="fb-note" id="verdict-send-status" role="status" style="font-weight:600; color:var(--text);"></p>
-          <p class="fb-note hidden" id="verdict-send-note">
-            There is nothing else you need to do — your song has been sent to
-            Sur Shoroni through this website for the owner's review. If the
-            owner needs your audio file, they will contact you using the
-            details you gave above.
-          </p>
-
-          <div class="post-helper hidden" id="post-helper">
-            <h3 style="font-size:1.05rem;">AI Post Helper — your post text is ready</h3>
-            <p class="fb-note" style="margin-top:0.375rem;">
-              The AI has written the post for this song. Copy the title,
-              description, hashtags and tags, then paste them when the song
-              is posted on Facebook or YouTube. Nothing is posted
-              automatically — you stay in control.
-            </p>
-            <div class="field">
-              <label for="ph-title">Post title</label>
-              <textarea id="ph-title" rows="2" readonly></textarea>
-              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-title">Copy title</button></div>
-            </div>
-            <div class="field">
-              <label for="ph-desc">Description</label>
-              <textarea id="ph-desc" rows="6" readonly></textarea>
-              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-desc">Copy description</button></div>
-            </div>
-            <div class="field">
-              <label for="ph-tags-hash">Hashtags (for Facebook)</label>
-              <textarea id="ph-tags-hash" rows="2" readonly></textarea>
-              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-tags-hash">Copy hashtags</button></div>
-            </div>
-            <div class="field">
-              <label for="ph-tags-yt">Tags (for YouTube)</label>
-              <textarea id="ph-tags-yt" rows="2" readonly></textarea>
-              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-tags-yt">Copy tags</button></div>
-            </div>
-            <p class="fb-note hidden" id="ph-status" role="status" style="color:#7ed492; margin-top:0.5rem;"></p>
-          </div>
+        <div class="btn-row" style="justify-content:flex-start; margin-top:1.25rem;">
+          <a class="pill pill-gold" href="https://surshoroni.github.io/creator/" target="_blank" rel="noopener noreferrer">Open the Sur Shoroni Creator app to upload</a>
         </div>
-
+        <p class="fb-note" style="margin-top:0.75rem;">Use the same email in the Creator app as your profile here — your published songs then appear under your own creator profile in this app.</p>
         <div class="steps" style="margin-top:1.25rem;">
           <div class="step">
             <p style="font-weight:500;">Sur Shoroni Copyright Policy for uploads</p>
             <p class="body">
               Only your own songs, or songs you have full rights to release,
-              may be sent. Songs that match copyrighted material are blocked
-              by the guard and cannot be submitted. Songs the guard holds are
-              reviewed by the site owner before anything is published, and
-              nothing goes public without his approval. Anyone who repeatedly
+              may be uploaded. Songs that match copyrighted material are
+              blocked by the AI Copyright Guard, and the uploader is shown
+              the matched song. A song the guard suspects is held
+              unpublished: the owner is notified, the uploader may appeal,
+              and only the owner's Release publishes a held song — with
+              Keep Blocked it stays unpublished. Anyone who repeatedly
               tries to upload other people's copyrighted songs will be refused.
             </p>
           </div>
@@ -1602,13 +1494,14 @@
         </p>
         <p class="lead">
           A song that matches copyrighted material is blocked, and the uploader
-          is shown the reason. Doubtful cases are held for the site owner's own
-          review — the owner can approve or reject them.
+          is shown the matched song. A song the guard suspects is held
+          unpublished: the owner is notified, and only the owner's Release can
+          publish a held song — with Keep Blocked it stays unpublished.
         </p>
         <p class="lead">
-          If you believe your song was blocked or held by mistake, contact the
-          site owner with proof that the song is yours or licensed; the owner
-          can review the case and approve it.
+          If you believe your song was blocked or held by mistake, you may
+          appeal with proof that the song is yours or licensed. For a held
+          song, the owner then chooses Release or Keep Blocked.
         </p>
         <p class="lead">
           Anyone who repeatedly uploads other people's copyrighted songs loses
@@ -1795,6 +1688,10 @@
         var headers = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY };
         if (opts.headers) { for (var hk in opts.headers) headers[hk] = opts.headers[hk]; }
         var init = { method: opts.method || "GET", headers: headers };
+        // Reads always go to the network: a song published a moment
+        // ago must show on the very next read, never from a stale
+        // cached response.
+        if (init.method === "GET") init.cache = "no-store";
         if (opts.body) {
           headers["Content-Type"] = "application/json";
           init.body = JSON.stringify(opts.body);
@@ -2079,8 +1976,16 @@
         var lpU = (typeof loadProfile === "function") ? loadProfile() : null;
         if (lpU && lpU.contact && !extras.email) extras.email = String(lpU.contact).trim().toLowerCase();
         var hasExtras = Object.keys(extras).length > 0;
+        // One person, one profile row: the row belongs to the
+        // sign-in email, not to this phone. If a row already
+        // carries this email (created on another phone, or the
+        // one the Creator app matched), this save updates THAT
+        // row in place — a second row for the same email is
+        // never created. The lookup asks only for the row's
+        // device_id; the email itself is never read back.
+        var rowDeviceId = deviceId;
         function attempt(withPhoto, withExtras) {
-          var body = { device_id: deviceId, name: name, category: category, bio: bio, updated_at: now };
+          var body = { device_id: rowDeviceId, name: name, category: category, bio: bio, updated_at: now };
           if (withPhoto && photo) body.photo = photo;
           if (withExtras) { for (var ek in extras) body[ek] = extras[ek]; }
           return sbFetch("profiles?on_conflict=device_id", {
@@ -2105,7 +2010,12 @@
           if (i >= steps.length) return Promise.reject(lastErr || new Error("the shared profiles list could not be reached"));
           return attempt(steps[i][0], steps[i][1]).then(function () { won = steps[i]; }, function (err) { lastErr = err; return tryStep(i + 1); });
         }
-        return tryStep(0).then(function () {
+        var rowReady = extras.email
+          ? sbFetch("profiles?select=device_id&email=eq." + encodeURIComponent(extras.email) + "&limit=1").then(function (rows) {
+              if (Array.isArray(rows) && rows.length && rows[0] && rows[0].device_id) rowDeviceId = String(rows[0].device_id);
+            }).catch(function () {})
+          : Promise.resolve();
+        return rowReady.then(function () { return tryStep(0); }).then(function () {
           sbState.profileSaveError = "";
           var partial = [];
           if (won && !won[0] && photo) partial.push("profile photo");
@@ -2117,7 +2027,7 @@
           var extrasSaved = !!(won && won[1]);
           var found = false;
           sbState.profiles = sbState.profiles.map(function (p) {
-            if (p.device_id === deviceId) {
+            if (p.device_id === rowDeviceId) {
               found = true;
               var merged = {};
               for (var mk in p) merged[mk] = p[mk];
@@ -2131,7 +2041,7 @@
             return p;
           });
           if (!found) {
-            var newRow = { device_id: deviceId, name: name, category: category, bio: bio, photo: photo || "", created_at: now };
+            var newRow = { device_id: rowDeviceId, name: name, category: category, bio: bio, photo: photo || "", created_at: now };
             if (extrasSaved) { for (var nk in extras) newRow[nk] = extras[nk]; }
             sbState.profiles.unshift(newRow);
           }
@@ -2230,7 +2140,9 @@
         sbState.communityPosts.forEach(function (cp) { have[cp.key] = 1; });
         var changed = false;
         Promise.all(ids.map(function (idv) {
-          return sbFetch("posts?select=title,singer,category,audio_url,cover_url,submitter_name,created_at&status=eq.approved&contact=eq." + encodeURIComponent(idv) + "&limit=200").then(function (rows) {
+          var richQ = "posts?select=title,singer,category,audio_url,cover_url,submitter_name,created_at,description,tags,hashtags&status=eq.approved&contact=eq." + encodeURIComponent(idv) + "&limit=200";
+          var basicQ = "posts?select=title,singer,category,audio_url,cover_url,submitter_name,created_at&status=eq.approved&contact=eq." + encodeURIComponent(idv) + "&limit=200";
+          return sbFetch(richQ).catch(function () { return sbFetch(basicQ); }).then(function (rows) {
             if (!Array.isArray(rows)) return;
             rows.forEach(function (row) {
               if (!row.audio_url) return;
@@ -2243,6 +2155,8 @@
                 au: row.audio_url
               };
               if (row.cover_url) song.cover = row.cover_url;
+              song.desc = row.description || "";
+              song.tagsText = [row.tags || "", row.hashtags || ""].join(" ").replace(/#/g, " ").replace(/\s+/g, " ").trim();
               var key = songKeyOf(song);
               sbState.myPostKeys[key] = 1;
               if (!have[key]) {
@@ -2486,13 +2400,15 @@
         renderComments(card);
         sbFetch("comments", { method: "POST", body: { song_key: key, name: name, text: text, parent_id: parentId } }).catch(function () {});
       });
-      // ---- Community Posts: submissions the owner has approved ----
+      // ---- Community Posts: songs creators published (status "approved") ----
       // Row-level security returns only status "approved" rows, newest
       // first. Each becomes a normal playable song card.
       function loadCommunityPosts() {
         var section = document.getElementById("community");
         if (!section) return;
-        sbFetch("posts?select=title,singer,category,audio_url,cover_url,submitter_name,created_at&status=eq.approved&order=created_at.desc&limit=60").then(function (rows) {
+        var richQ = "posts?select=title,singer,category,audio_url,cover_url,submitter_name,created_at,description,tags,hashtags&status=eq.approved&order=created_at.desc&limit=60";
+        var basicQ = "posts?select=title,singer,category,audio_url,cover_url,submitter_name,created_at&status=eq.approved&order=created_at.desc&limit=60";
+        sbFetch(richQ).catch(function () { return sbFetch(basicQ); }).then(function (rows) {
           if (!Array.isArray(rows)) throw new Error("Unexpected answer");
           var gridEl = document.getElementById("community-grid");
           var emptyEl = document.getElementById("community-empty");
@@ -2515,6 +2431,8 @@
             if (!row.audio_url) return;
             song.au = row.audio_url;
             if (row.cover_url) song.cover = row.cover_url;
+            song.desc = row.description || "";
+            song.tagsText = [row.tags || "", row.hashtags || ""].join(" ").replace(/#/g, " ").replace(/\s+/g, " ").trim();
             sbState.communityPosts.push({ key: songKeyOf(song), submitter: row.submitter_name || "", song: song });
             gridEl.appendChild(buildCard(song, "cm" + i));
           });
@@ -3315,13 +3233,13 @@
       });
 
       // ---- Upload a Song + AI Copyright Guard ----
-      // The guard check runs on the visitor's own device: it compares
-      // the entered title (and the audio file's name) against this
-      // site's own uploaded-songs catalog and a blocklist of well-known
-      // copyrighted songs. A song that passes (Ready or Held) is then
-      // sent straight to Surshoroni's shared submissions list, where
-      // it waits as "pending" until the owner reviews and approves
-      // it. Blocked songs are never sent.
+      // Uploading now happens only in the Sur Shoroni Creator app:
+      // the AI Copyright Guard checks the song there, a unique song
+      // goes public when its creator taps Publish, a copyrighted song
+      // is blocked, and a suspected song is held unpublished with the
+      // owner notified (Release / Keep Blocked). This listener app no
+      // longer carries its own upload form, so the lookups below find
+      // no elements and the old handlers stay inert.
       var upForm = document.getElementById("upload-form");
       var upTitle = document.getElementById("up-title");
       var upArtist = document.getElementById("up-artist");
@@ -3349,7 +3267,7 @@
       var phStatus = document.getElementById("ph-status");
       var chosenFile = null; // { name, sizeText, durationText }
 
-      var FILE_HINT = "The file stays on your device — this page only reads its name, size, and length to check it. If you have no audio file to attach, the owner will contact you after reviewing your submission.";
+      var FILE_HINT = "The file stays on your device — this page only reads its name, size, and length to check it.";
 
       function formatBytes(bytes) {
         if (bytes < 1024) return bytes + " bytes";
@@ -3368,7 +3286,7 @@
         txt += ". " + FILE_HINT;
         fileInfo.textContent = txt;
       }
-      upFile.addEventListener("change", function () {
+      if (upFile) upFile.addEventListener("change", function () {
         var f = upFile.files && upFile.files[0];
         if (upPreview._objUrl) { URL.revokeObjectURL(upPreview._objUrl); upPreview._objUrl = null; }
         if (!f) { chosenFile = null; upPreview.classList.add("hidden"); upPreview.removeAttribute("src"); showFileInfo(); return; }
@@ -3413,7 +3331,7 @@
         "kesariya", "jai ho", "apna time aayega", "munni badnaam hui"
       ];
       // Famous recording artists: a song credited to one of them is held
-      // for the owner's own review rather than waved through.
+      // by the guard (owner notified) rather than waved through.
       var FAMOUS_ARTISTS = [
         "kumar sanu", "alka yagnik", "arijit singh", "shreya ghoshal",
         "sonu nigam", "udit narayan", "lata mangeshkar", "kishore kumar",
@@ -3438,7 +3356,7 @@
           }
         }
         if (!block.length && bestSimilar && bestScore >= 0.5) {
-          hold.push("Your title is very similar to “" + bestSimilar.t + "”, which is already on this site. The owner will listen and check before deciding.");
+          hold.push("Your title is very similar to “" + bestSimilar.t + "”, which is already on this site. The AI Copyright Guard holds songs like this: the song stays unpublished and the owner is notified.");
         }
         BLOCKLIST.forEach(function (b) {
           if (nt && (nt === b || nt.indexOf(b) !== -1)) {
@@ -3463,11 +3381,11 @@
         var na = normText(artist);
         FAMOUS_ARTISTS.forEach(function (a) {
           if (na && na.indexOf(a) !== -1) {
-            hold.push("The singer name matches a famous recording artist (“" + artist + "”). The owner will verify that this recording is really yours before publishing.");
+            hold.push("The singer name matches a famous recording artist (“" + artist + "”). The AI Copyright Guard holds songs like this: the song stays unpublished and the owner is notified, so you can appeal with proof the recording is yours.");
           }
         });
         if (!chosenFile) {
-          hold.push("No audio file was chosen. You can still send your details, but the owner will ask you for the audio file before anything can be published.");
+          hold.push("No audio file was chosen. An audio file is required before the AI Copyright Guard can check your song and it can be published.");
         }
         return { block: block, hold: hold };
       }
@@ -3476,7 +3394,7 @@
       // The copyright guard runs synchronously on this device, so the
       // percentage counts the CHECK itself: 0% to 100% through the
       // guard's stages in about a second and a half, and the guard's
-      // verdict (Allow / Hold for owner review / Block) is shown the
+      // verdict (Allow / Held — owner notified / Block) is shown the
       // moment the count completes. The delivery request to
       // Surshoroni's shared posts list runs alongside the check —
       // never instead of the verdict: on a slow or blocked connection
@@ -3522,7 +3440,7 @@
         }, 30);
       }
 
-      upForm.addEventListener("submit", function (ev) {
+      if (upForm) upForm.addEventListener("submit", function (ev) {
         ev.preventDefault();
         var title = upTitle.value.trim();
         var artist = upArtist.value.trim();
@@ -3553,7 +3471,7 @@
         var result = runGuard(title, artist, link, chosenFile ? chosenFile.name : "");
         var status, statusLabel;
         if (result.block.length) { status = "block"; statusLabel = "Blocked"; }
-        else if (result.hold.length) { status = "hold"; statusLabel = "Held for owner review"; }
+        else if (result.hold.length) { status = "hold"; statusLabel = "Held — owner notified"; }
         else { status = "ok"; statusLabel = "Ready to send"; }
 
         function showVerdict() {
@@ -3572,21 +3490,21 @@
         verdictBox.classList.add(status === "ok" ? "verdict-ok" : status === "hold" ? "verdict-hold" : "verdict-block");
         verdictTitle.textContent =
           status === "block" ? "AI Copyright Guard verdict: Blocked \u2014 copyright match found" :
-          status === "hold" ? "AI Copyright Guard verdict: Hold for owner review" :
+          status === "hold" ? "AI Copyright Guard verdict: Held — unpublished, owner notified" :
           "AI Copyright Guard verdict: Allow \u2014 no copyright match";
 
         var reasons = [];
         if (status === "ok") {
           reasons.push("No copyright match found: your title does not match any of the " + SONGS.length + " songs on this site or any well-known copyrighted song on the guard's blocklist.");
-          reasons.push("You confirmed the song is your own or fully rights-cleared. The owner still reviews every song before publishing — nothing goes public automatically.");
+          reasons.push("You confirmed the song is your own or fully rights-cleared. The AI Copyright Guard decides routine permission — a song that passes goes public when you tap Publish in the Sur Shoroni Creator app.");
         }
         result.block.forEach(function (r) { reasons.push(r); });
         result.hold.forEach(function (r) { reasons.push(r); });
         if (status === "block") {
-          reasons.push("If you believe this is a mistake and the song is truly yours, contact the site owner with proof that the song is yours or licensed, and he can review your case.");
+          reasons.push("If you believe this is a mistake and the song is truly yours, you can appeal with proof that the song is yours or licensed.");
         }
         if (status !== "block") {
-          reasons.unshift("Your song goes into the owner's pending review list — nothing is published until the owner approves it. When he approves it, it will appear on this page in Community Posts and on the Surshoroni channel and Page.");
+          reasons.unshift("The AI Copyright Guard has decided. A passed song becomes public here in Community Posts and on the Surshoroni channel and Page when you tap Publish in the Sur Shoroni Creator app; a held song stays unpublished while the owner is notified.");
         }
         verdictReasons.innerHTML = "";
         reasons.forEach(function (r) {
@@ -3599,9 +3517,10 @@
           verdictNote.classList.add("hidden");
           postHelper.classList.add("hidden");
         } else {
-          // The song itself is delivered to the owner through this
-          // website (the shared pending list below) — no email
-          // address is shown or needed for a submission.
+          // Legacy in-app submit (inert — the upload form no longer
+          // exists in this app): the song was recorded on the shared
+          // posts list through this website; no email address was
+          // shown or needed for a submission.
           verdictNote.classList.remove("hidden");
 
           // AI Post Helper: ready-to-copy title, description, hashtags
@@ -3654,15 +3573,16 @@
         });
         guardSubmit.disabled = true;
         guardSubmit.textContent = "Posting\u2026";
-        // One fast request sends a passing submission to Surshoroni's
-        // shared posts list as "pending" for the owner's review.
-        // Blocked songs are never sent.
+        // Legacy in-app submit (the upload form no longer exists in
+        // this app, so this never runs): it recorded a passing
+        // submission on Surshoroni's shared posts list. Blocked songs
+        // were never sent.
         var sendState = status === "block" ? "blocked" : "sending";
         function paintSendStatus() {
           if (!verdictSendStatus) return;
           if (sendState === "sending") verdictSendStatus.textContent = "Sending your song to Surshoroni\u2026";
-          else if (sendState === "sent") verdictSendStatus.textContent = "Delivered \u2713 \u2014 your song is now waiting in the owner's pending review list.";
-          else if (sendState === "failed") verdictSendStatus.textContent = "The check is complete, but sending failed (connection problem). Your song is recorded in your profile's status list on this device \u2014 check your connection and upload it again so it can reach the owner.";
+          else if (sendState === "sent") verdictSendStatus.textContent = "Delivered \u2713 \u2014 now tap Publish in the Sur Shoroni Creator app to make your song public here.";
+          else if (sendState === "failed") verdictSendStatus.textContent = "The check is complete, but sending failed (connection problem). Your song is recorded in your profile's status list on this device \u2014 check your connection and try again in the Sur Shoroni Creator app.";
           else verdictSendStatus.textContent = "";
         }
         if (status !== "block") {
@@ -3957,6 +3877,7 @@
       }
 
       function applyProfileToUpload() {
+        if (!upName || !upContact) return;
         if (!isLoggedIn()) return;
         var p = loadProfile();
         if (!p) return;
@@ -4120,6 +4041,7 @@
           renderAuth();
           renderCreators();
           loadOwnPostKeys();
+          if (typeof window.refreshAudioPosts === "function") window.refreshAudioPosts();
           // Land the listener on their own profile, so logging in
           // visibly takes them to the profile they created.
           openProfile("me");
@@ -4174,6 +4096,7 @@
         renderAuth();
         renderCreators();
         loadOwnPostKeys();
+        if (typeof window.refreshAudioPosts === "function") window.refreshAudioPosts();
         // Show the new profile straight away: the sign-up ends on
         // the Facebook-style profile itself — cover, round photo,
         // name, stats, Dashboard / Create buttons and tabs — so the
@@ -4697,7 +4620,7 @@
         }).then(function (saved) {
           if (creatorSubmitBtn) { creatorSubmitBtn.disabled = false; creatorSubmitBtn.textContent = "Create / update my creator profile"; }
           if (saved) {
-            creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song from the Upload section; after the owner approves it, it is published under your profile and its views, likes and comments count on your profile." +
+            creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song in the Sur Shoroni Creator app; when it passes the AI Copyright Guard and you tap Publish, it is published under your profile and its views, likes and comments count on your profile." +
               (resCr.kept ? " The profile ID @" + handleOfName(name) + " is already used by " + resCr.takenBy + ", so your profile ID stays @" + resCr.handle + "." : "") +
               (sbState.profileSavePartial ? " One part could not be shared yet: " + sbState.profileSavePartial + " — it is saved on this device; save again to share it." : "");
             creatorOk.classList.remove("hidden");
@@ -4791,7 +4714,7 @@
         if (prof.from) rows.push({ icon: "home", text: "From " + prof.from });
         var joined = prof.created_at ? joinedText(prof.created_at) : "";
         if (joined) rows.push({ icon: "cal", text: joined });
-        rows.push({ icon: "star", text: isPage ? "Songs are released on this Page after the owner approves them" : "Songs are published after the owner approves them" });
+        rows.push({ icon: "star", text: isPage ? "Songs are released on this Page when the creator publishes them in the Creator app, after the AI Copyright Guard check" : "Songs go public when you publish them in the Creator app, after the AI Copyright Guard check" });
         return rows;
       }
       var PV_ICONS = {
@@ -4872,7 +4795,7 @@
         if (!list.length) {
           pvNoSongs.classList.remove("hidden");
           pvNoSongs.innerHTML = pvTab === "all"
-            ? 'No songs published yet. <a href="#upload-form" style="color:var(--accent);">Upload the first song</a>'
+            ? 'No songs published yet. <a href="#upload" style="color:var(--accent);">Upload the first song</a>'
             : "Nothing here yet.";
         } else {
           pvNoSongs.classList.add("hidden");
@@ -4972,7 +4895,7 @@
           var t0 = creatorTotals(row ? row.name : "");
           openPvPanel("Page status", '<ul class="pv-status-list">' +
             "<li>Released: " + t0.posts + " songs & videos under this Page (" + t0.views + " views · " + t0.likes + " likes · " + t0.comments + " comments).</li>" +
-            "<li>New uploads are reviewed by the owner first; approved songs released under this Page name appear here automatically.</li></ul>");
+            "<li>Songs released under this Page name appear here as soon as their creator publishes them in the Creator app, after the AI Copyright Guard check.</li></ul>");
           return;
         }
         var mine = myCreator();
@@ -4995,7 +4918,7 @@
           if (sub.status === "block") {
             items.push("Blocked by the AI Copyright Guard: “" + esc(sub.title) + "” — " + (reason || "it matched a copyrighted or already-published song.") + " Fix: only upload songs that are fully yours, under your own title.");
           } else if (sub.sent && !approved[normText(sub.title)]) {
-            items.push((sub.status === "hold" ? "Held for owner review: “" : "Waiting for owner review: “") + esc(sub.title) + "” (sent " + esc(sub.when) + ")." + (sub.status === "hold" && reason ? " Reason: " + reason : ""));
+            items.push((sub.status === "hold" ? "Held by the AI Copyright Guard — unpublished, owner notified: “" : "Not published yet — publish it from the Creator app: “") + esc(sub.title) + "” (sent " + esc(sub.when) + ")." + (sub.status === "hold" && reason ? " Reason: " + reason : ""));
           } else if (!sub.sent && sub.status !== "block") {
             items.push("Not sent: “" + esc(sub.title) + "” could not reach Surshoroni — check your connection and upload it again.");
           }
@@ -5080,9 +5003,9 @@
       }
       // ---- Contact the owner through the site ----
       // The owner's personal email address is never printed on this
-      // site. A message for the owner is saved to the same shared
-      // pending list the owner already reviews for song submissions,
-      // so it reaches the owner through Sur Shoroni itself; a copy is
+      // site. A message for the owner is saved to the shared messages
+      // list the owner reads inside Sur Shoroni, so it reaches the
+      // owner through Sur Shoroni itself; a copy is
       // also kept on this device. Login codes are a separate system:
       // they keep arriving from the official "Sur Shoroni" sender via
       // the auth setup, which this page does not change.
@@ -5153,7 +5076,7 @@
         if (has("code", "otp", "login", "log in", "pin", "password", "email", "sign"))
           return "For login: tap “Email me my code”, then check your inbox — and the Spam and Promotions folders (if the code is in Spam, open it and tap “Not spam”). Type the code, set your 4-digit PIN, and finish your profile. After that, this device logs in with PIN Login — no code needed. You can resend a new code after 60 seconds.";
         if (has("upload", "post", "publish", "release", "submit"))
-          return "New songs are added by creators and appear here in the listener app automatically once the owner approves them — you never need to upload anything to listen. Use Search or the category chips to find any song, and tap it to play.";
+          return "New songs are added by creators in the Sur Shoroni Creator app and appear here in the listener app as soon as they tap Publish, after the AI Copyright Guard check — you never need to upload anything to listen. Use Search or the category chips to find any song, and tap it to play.";
         if (has("copyright", "block", "guard", "strike", "copy"))
           return "The AI Copyright Guard checks every upload against the Sur Shoroni catalog and blocklist. If a song matches a copyrighted or already-published song, it is blocked from the app. Only songs that are fully the uploader's own are ever published here. Full rules: Settings → Policies → Copyright Policy.";
         if (has("verif", "badge", "tick"))
@@ -5174,7 +5097,7 @@
           '<div class="step hidden" id="pv-ai-a" style="margin-top:0.75rem;"><p style="font-weight:500;">AI answer</p><p class="body" id="pv-ai-answer"></p></div>' +
           '<ul class="pv-status-list">' +
           "<li><b>Login code not in your inbox?</b> Check the Spam and Promotions folders — if it is in Spam, open it and tap “Not spam” so the next code reaches your inbox. You can resend a new code after 60 seconds.</li>" +
-          "<li><b>Uploaded a song and it is not live yet?</b> Every upload passes the AI Copyright Guard and is then reviewed by the owner. See exactly where yours stands under Settings → Policies → Profile status &amp; problems.</li>" +
+          "<li><b>Uploaded a song and it is not live yet?</b> A song goes public only when its creator taps Publish in the Creator app, after the AI Copyright Guard check. If the guard holds a song, it stays unpublished, the owner is notified, and the creator can appeal. See exactly where yours stands under Settings → Policies → Profile status &amp; problems.</li>" +
           "<li><b>How views are counted:</b> a view is counted on this website when a song starts playing. How long listeners keep listening is shown to the owner in the app's song stats.</li>" +
           "<li><b>Copyright questions:</b> only upload songs that are fully yours. The full rules are under Settings → Policies → Copyright Policy.</li>" +
           "</ul>" +
@@ -5256,7 +5179,7 @@
           '<button type="button" class="pill pill-gold" id="pg-save">' + (existing ? "Save Page" : "Create Page") + "</button>" +
           (existing ? '<button type="button" class="pill pill-ghost" id="pg-delete">Delete Page</button>' : "") +
           "</div>" +
-          '<p class="fb-note" style="margin-top:0.75rem;">Your Page is public on Sur Shoroni: it appears in the Creators list on every phone, with its own released songs, views, likes and comments. Songs released under the Page name appear on the Page once the owner approves them.</p>');
+          '<p class="fb-note" style="margin-top:0.75rem;">Your Page is public on Sur Shoroni: it appears in the Creators list on every phone, with its own released songs, views, likes and comments. Songs released under the Page name appear on the Page as soon as their creator publishes them in the Creator app.</p>');
         showPickedPhoto(document.getElementById("pg-photo-img"), document.getElementById("pg-photo-ph"), document.createElement("div"), pgPhotoData, existing ? existing.name : "");
         document.getElementById("pg-photo").addEventListener("change", function () {
           var f = this.files && this.files[0];
@@ -5825,7 +5748,7 @@
             // Best effort launch: opening the app's start address
             // hands over to the installed app where the browser
             // supports it; the home-screen icon always works.
-            try { window.location.href = new URL(".", window.location.href).href; } catch (e) {}
+            try { window.location.assign("https://surshoroni.github.io/"); } catch (e) {}
             return;
           }
           var p = getPrompt();
@@ -6680,12 +6603,18 @@
         }
         function loadAudioPosts() {
           if (typeof sbFetch !== "function") return;
+          // (Exposed on window below so the login flow can ask for a
+          // fresh list the moment a listener signs in.)
           var rich = "posts?select=title,singer,category,submitter_name,created_at,description,tags,hashtags,mood,audio_url,cover_url&status=eq.approved&order=created_at.desc&limit=60";
           var basic = "posts?select=title,singer,category,submitter_name,created_at,audio_url,cover_url&status=eq.approved&order=created_at.desc&limit=60";
           sbFetch(rich).then(ingestAudioRows).catch(function () {
             sbFetch(basic).then(ingestAudioRows).catch(function () {});
           });
         }
+        // The login flow lives in an earlier script: it calls this
+        // the moment a listener signs in, so a song published while
+        // they were on the login screen is already in the list.
+        window.refreshAudioPosts = loadAudioPosts;
         function partInfo(title) {
           var m = /^(.*?)[\s\-\u2013\u2014]*\(?\bpart\s*(\d+)\b(?:\s*of\s*\d+)?\)?\s*$/i.exec(title || "");
           if (!m) return null;
@@ -6835,7 +6764,7 @@
           }
           if (song.tagsText) song.tagsText.split(/\s+/).forEach(push);
           if (typeof songCategory === "function") push(songCategory(song).replace(/\s+/g, ""));
-          if (song.m) String(song.m).split(",").forEach(function (m) { push(m.trim().replace(/\s+/g, "")); });
+          if (song.m) String(song.m).split(",").forEach(function (m) { if (!/^posted\b/i.test(m.trim())) push(m.trim().replace(/\s+/g, "")); });
           var sg = singerOf(song);
           if (sg && sg !== "Sur Shoroni") push(sg.replace(/\s+/g, ""));
           return tags.slice(0, 8);
@@ -8143,7 +8072,7 @@
           var html =
             '<p class="pv-menu-label">Sur Shoroni Website</p>' +
             '<p class="body" style="margin:0 0 0.4rem;">Sur Shoroni Website \u2014 <a href="https://surshoroni.github.io/" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">surshoroni.github.io</a> \u2014 the same app and the same login in your browser.</p>' +
-            '<div class="btn-row" style="justify-content:flex-start;"><button type="button" class="pill pill-ghost" id="my-copy-site">Copy Website Link</button><button type="button" class="pill pill-ghost" id="my-share-site">Share Website</button></div>' +
+            '<div class="btn-row" style="justify-content:flex-start;"><button type="button" class="pill pill-ghost" id="my-share-site">Share Website</button></div>' +
             '<p class="pv-menu-label">Contact Sur Shoroni</p>' +
             '<p class="body" style="margin:0 0 0.4rem;">Email us: <a href="mailto:surshoroni@gmail.com" style="color:var(--accent); font-weight:700;">surshoroni@gmail.com</a></p>' +
             '<div class="btn-row" style="justify-content:flex-start;"><button type="button" class="pill pill-ghost" id="my-copy-email">Copy Email</button></div>' +
@@ -8160,12 +8089,6 @@
           if (email) html += '<p class="pv-menu-label">My Messages</p><div id="my-msg-list"><p class="body">Loading your messages\u2026</p></div>';
           d.innerHTML = html;
           pvBody.appendChild(d);
-          $("my-copy-site").addEventListener("click", function () {
-            var btn = this;
-            function done() { btn.textContent = "Copied \u2713"; setTimeout(function () { btn.textContent = "Copy Website Link"; }, 1600); }
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("https://surshoroni.github.io/").then(done, done);
-            else done();
-          });
           $("my-share-site").addEventListener("click", function () {
             openShareSheet({ title: "Sur Shoroni", sub: "Songs, audio only", link: "https://surshoroni.github.io/", text: "Listen to Sur Shoroni \u2014 Bengali songs as audio, free for everyone: https://surshoroni.github.io/" });
           });

@@ -314,6 +314,8 @@ body.locked .miniplayer{display:none !important}
 .install-hero-btn{width:100%;min-height:58px;font-size:19px;padding:15px 20px;border-radius:12px;letter-spacing:.01em}
 .install-hero-note{margin:10px 2px 0;color:#dbe4f7;font-size:13.5px;line-height:1.5;text-align:center}
 .install-hero-note b{color:#fff}
+.install-hero-installed{margin:4px 2px;color:#fff;font-size:16px;font-weight:600;line-height:1.5;text-align:center}
+.install-hero-installed .tick{color:var(--gold-bright);font-weight:800;margin-right:6px}
 </style>
 </head>
 <body>
@@ -364,7 +366,8 @@ body.locked .miniplayer{display:none !important}
 <section class="block" id="login">
   <div class="install-hero">
     <button class="btn btn-gold install-hero-btn" id="installBtnLogin" type="button">Install App</button>
-    <p class="install-hero-note"><b>Install the Creator app on your phone</b> — right here, before signing in. It opens full-screen with its own icon on your home screen.</p>
+    <p class="install-hero-note" id="installHeroNote"><b>Install the Creator app on your phone</b> — right here, before signing in. It opens full-screen with its own icon on your home screen.</p>
+    <p class="install-hero-installed" id="installHeroInstalled" hidden><span class="tick" aria-hidden="true">&#10003;</span>You are using the installed Creator app.</p>
   </div>
   <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Sign in with your email code and PIN — your creator profile is matched automatically from the main Sur Shoroni app by the same email. There is no profile form to fill in here.</span></div>
   <ol class="steps3" id="steps3">
@@ -793,6 +796,9 @@ body.locked .miniplayer{display:none !important}
         <a class="btn btn-ghost btn-sm" href="#songs">My songs</a>
         <a class="btn btn-ghost btn-sm" href="#settings">Settings</a>
       </div>
+      <div style="margin-top:14px">
+        <button class="btn btn-ghost" id="logoutBtnProfile" type="button">Log out</button>
+      </div>
       <p class="status" id="pageStatus" role="status"></p>
       <div id="pageBox" style="display:none;margin-top:12px;background:var(--surface2);border-radius:11px;padding:14px;text-align:left">
         <h4 style="margin:0 0 4px;font-size:16px">Your Page</h4>
@@ -814,6 +820,11 @@ body.locked .miniplayer{display:none !important}
 <!-- SETTINGS -->
 <section class="block" id="settings">
   <div class="sec-head"><h2>Settings</h2><span class="hint">Everything lives here — policies, help and sign-in — kept off the public profile.</span></div>
+  <div style="margin:0 0 16px">
+    <p style="margin:0 0 8px">Signed in as a creator on this device.</p>
+    <button class="btn btn-ghost" id="logoutBtnSettings" type="button">Log out</button>
+    <p class="status" id="logoutStatusSettings" role="status"></p>
+  </div>
   <details>
     <summary>Sur Shoroni Creator Policy</summary>
     <p>Upload only songs you own or have the right to release. The AI Copyright Guard checks every upload — the owner's uploads too — and the AI's decision is what publishes a song, not the owner's permission. A song that matches a copyrighted song is BLOCKED: the uploader sees exactly which song it matched, no entry is created, and it never reaches the listener app. An uncertain match is treated as copyright: the song is HELD and not published; the owner is notified in the Held list, the uploader may appeal, and only the owner's release can publish a held song. Only a clear song proceeds — automatically. Honest limit: matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service, planned for the final version. Repeated violations can pause a creator profile.</p>
@@ -2697,18 +2708,59 @@ function loadMyThreads(){
     }); });
   }).catch(function(){ box.innerHTML = '<p class="note">Your messages could not load just now.</p>'; });
 }
-$("logoutBtn").addEventListener("click", function(){ session = null; $("logoutStatus").textContent = "You are logged out on this device. Sign in again with your email code and PIN."; toast("Logged out"); resetLoginUI(); loadMessages(); loadMyThreads(); loadHeld(); /* Lock every Studio screen again and return to sign-in. */ if (window.sscSetSignedIn) window.sscSetSignedIn(false); try { history.replaceState(null, "", "#login"); } catch(e){} });
+/* One shared sign-out for every Log out button (Help, Profile, Settings):
+   clears the session, locks every Studio screen again and returns to the
+   Creator sign-in screen. */
+function doLogout(statusId){
+  session = null;
+  var msg = "You are logged out on this device. Sign in again with your email code and PIN.";
+  if (statusId && $(statusId)) $(statusId).textContent = msg;
+  if ($("logoutStatus")) $("logoutStatus").textContent = msg;
+  toast("Logged out");
+  resetLoginUI(); loadMessages(); loadMyThreads(); loadHeld();
+  if (window.sscSetSignedIn) window.sscSetSignedIn(false);
+  try { history.replaceState(null, "", "#login"); } catch(e){}
+  var lg = $("login"); if (lg && lg.scrollIntoView) { try { lg.scrollIntoView(); } catch(e){} }
+}
+$("logoutBtn").addEventListener("click", function(){ doLogout("logoutStatus"); });
+if ($("logoutBtnProfile")) $("logoutBtnProfile").addEventListener("click", function(){ doLogout("logoutStatus"); });
+if ($("logoutBtnSettings")) $("logoutBtnSettings").addEventListener("click", function(){ doLogout("logoutStatusSettings"); });
 
 /* ---------- Install (PWA) ---------- */
 function isStandalone(){ try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch(e){ return false; } }
-function markInstalled(){
-  window.__surshoroniCreatorInstalled = true;
+/* The installed state is trusted ONLY from live signals: the page is
+   actually running as the installed app (standalone display mode), an
+   install genuinely completed (appinstalled event / a related app the
+   browser itself reports). It is NEVER shown as a greyed-out dead
+   button: the install buttons and the "install on your phone" note are
+   hidden completely and one plain line takes their place. And in a
+   normal browser tab with no completed install, any leftover flag is
+   cleared and the working Install App button comes back — the state
+   can never get stuck. */
+var installCompleted = false;
+function showInstalledState(){
   var d=$("installDialog"); if(d) d.classList.remove("open");
-  ["installBtnTop","installBtn2","installBtnLogin"].forEach(function(id){ var b=$(id); if(b){ b.textContent="App installed"; b.disabled=true; } });
+  ["installBtnTop","installBtn2","installBtnLogin"].forEach(function(id){ var b=$(id); if(b){ b.style.display="none"; } });
+  var note=$("installHeroNote"); if(note) note.style.display="none";
+  var line=$("installHeroInstalled"); if(line) line.hidden=false;
+}
+function showInstallButton(){
+  ["installBtnTop","installBtn2","installBtnLogin"].forEach(function(id){ var b=$(id); if(b){ b.style.display=""; b.disabled=false; b.textContent="Install App"; delete b.dataset.label; } });
+  var note=$("installHeroNote"); if(note) note.style.display="";
+  var line=$("installHeroInstalled"); if(line) line.hidden=true;
+}
+function markInstalled(){
+  installCompleted = true;
+  window.__surshoroniCreatorInstalled = true;
+  showInstalledState();
 }
 function checkInstalled(){
-  if (isStandalone() || window.__surshoroniCreatorInstalled) { markInstalled(); return; }
+  if (window.__surshoroniCreatorInstalled) installCompleted = true;
+  if (isStandalone() || installCompleted) { showInstalledState(); return; }
   if (navigator.getInstalledRelatedApps) { navigator.getInstalledRelatedApps().then(function(apps){ if (apps && apps.length) markInstalled(); }).catch(function(){}); }
+  /* Normal browser tab, no install completed: clear any stale flag and
+     make sure the working Install App button is what shows. */
+  if (!isStandalone() && !installCompleted) { window.__surshoroniCreatorInstalled = false; showInstallButton(); }
 }
 window.addEventListener("surshoroni-creator-appinstalled", markInstalled);
 window.addEventListener("appinstalled", markInstalled);
@@ -2730,7 +2782,7 @@ function setInstallBusy(busy){
   ["installBtnTop","installBtn2","installBtnLogin"].forEach(function(id){ var b=$(id); if(!b) return; if(busy){ if(!b.dataset.label) b.dataset.label=b.textContent; b.textContent="Preparing install…"; b.disabled=true; } else { b.textContent=b.dataset.label||"Install App"; b.disabled=false; } });
 }
 /* One install attempt with a captured prompt. ALWAYS ends in something
-   visible: the native prompt, the "App installed" state, or the manual
+   visible: the native prompt, the installed state, or the manual
    ⋮-steps dialog. A stored beforeinstallprompt event can be stale —
    already used once, or suppressed by Chrome after an earlier dismissal —
    in which case showing it throws or userChoice never settles; both are
@@ -2753,7 +2805,7 @@ function tryPrompt(p, done){
   setTimeout(function(){ finish(false); }, 6000);
 }
 function doInstall(){
-  if (isStandalone() || window.__surshoroniCreatorInstalled) { markInstalled(); toast("App installed — open Sur Shoroni Creator from your home screen."); return; }
+  if (isStandalone() || installCompleted || window.__surshoroniCreatorInstalled) { markInstalled(); return; }
   /* Instant visible feedback on every tap, before anything async. */
   setInstallBusy(true);
   toast("Preparing install…");

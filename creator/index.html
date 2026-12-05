@@ -292,6 +292,15 @@ body.locked .appnav,body.locked .navscrim{display:none !important}
 body.locked .miniplayer{display:none !important}
 @media (max-width:1023px){ body.locked{padding-bottom:0} }
 @media (min-width:1024px){ body.locked{padding-left:0} }
+
+/* ===== Strict 3-step entry: 1 sign in only, 2 create profile, 3 Studio ===== */
+.steps3{list-style:none;display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:0}
+.steps3 li{flex:1;min-width:150px;border:1.5px solid var(--line);border-radius:11px;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--muted);background:var(--surface)}
+.steps3 li small{display:block;font-weight:600;font-size:12px;color:var(--muted);margin-top:2px}
+.steps3 li.on{border-color:var(--gold);color:var(--ink);background:var(--surface2)}
+.steps3 li.done{color:var(--good);border-color:var(--good)}
+#loginGrid.step1,#loginGrid.step2{grid-template-columns:1fr}
+#loginGrid.step1 #loginCard,#loginGrid.step2 #profileCard{max-width:660px;width:100%}
 </style>
 </head>
 <body>
@@ -306,8 +315,8 @@ body.locked .miniplayer{display:none !important}
       <button type="button" id="moreBtn" class="iconbtn" aria-label="Open menu">&#9776;</button>
       <button class="btn btn-gold btn-sm" id="installBtnTop" type="button">Install App</button>
       <a class="iconbtn" data-nav="settings" href="#settings" aria-label="Settings">&#9881;&#65038;</a>
-      <span class="topname" id="topName">Sur Shoroni</span>
-      <a class="topavatar" data-nav="profile" href="#profile" id="topAvatar" aria-label="Your creator profile">S</a>
+      <span class="topname" id="topName">Creator</span>
+      <a class="topavatar" data-nav="profile" href="#profile" id="topAvatar" aria-label="Your creator profile">C</a>
     </div>
   </div>
 </header>
@@ -340,11 +349,16 @@ body.locked .miniplayer{display:none !important}
 
 <!-- LOGIN / PROFILE -->
 <section class="block" id="login">
-  <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Email code first, then your 4-digit PIN — the same flow as the listener app.</span></div>
-  <div style="background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:13px 16px;margin-bottom:16px;font-size:14.5px"><b>Step one — sign in.</b> Nothing in the Studio works before this. The dashboard, analytics, uploads, comments, messages, playlists and your profile all stay locked until you sign in with your email code and PIN and create your creator ID below. Sign in once, and everything opens.</div>
-  <div class="grid two">
-    <div class="card">
+  <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Three steps, in order — sign in, create your profile, then the Studio opens.</span></div>
+  <ol class="steps3" id="steps3">
+    <li data-step="1" class="on">Step 1 · Sign in<small>Email code, then PIN verification</small></li>
+    <li data-step="2">Step 2 · Create profile<small>Your name, Creator ID, photo and bio</small></li>
+    <li data-step="3">Step 3 · Studio opens<small>Dashboard, upload, comments and more</small></li>
+  </ol>
+  <div class="grid two step1" id="loginGrid">
+    <div class="card" id="loginCard">
       <h3 style="font-size:19px">Step 1 · Email code</h3>
+      <div id="loginFormWrap">
       <label class="f" for="loginEmail">Your email</label>
       <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
@@ -358,16 +372,21 @@ body.locked .miniplayer{display:none !important}
       <div id="pinStep" style="display:none">
         <label class="f" for="loginPin">Set or enter your 4-digit PIN</label>
         <input type="password" id="loginPin" inputmode="numeric" maxlength="4" placeholder="••••" />
-        <div style="margin-top:12px"><button class="btn btn-gold" id="pinBtn" type="button">Continue to Creator</button></div>
+        <div style="margin-top:12px"><button class="btn btn-gold" id="pinBtn" type="button">Verify PIN</button></div>
+      </div>
+      </div>
+      <div id="loginDoneNote" style="display:none">
+        <p style="margin:4px 0 0;font-size:14.5px">You are signed in and your creator profile is created. You can update it any time in the profile form here; sign out from Settings.</p>
       </div>
       <p class="status" id="loginStatus" role="status"></p>
       <p class="note">Your code is sent by the official Sur Shoroni email service. No password is ever shown to anyone — not even to the owner.</p>
     </div>
-    <div class="card">
-      <h3 style="font-size:19px">Step 2 · Your creator profile</h3>
+    <div class="card" id="profileCard" style="display:none">
+      <h3 style="font-size:19px">Step 2 · Create your creator profile</h3>
+      <p class="note" style="margin:0 0 4px">This step appears only after your email code and PIN are verified. Nothing is pre-made or pre-filled for anyone — your name, Creator ID, photo and bio are exactly what you choose and save here. The Studio opens the moment your profile is saved.</p>
       <label class="f" for="pName">Creator / artist name</label>
       <input type="text" id="pName" placeholder="e.g. Sur Shoroni" />
-      <p class="note" id="idPreview" style="margin-top:6px">Your Creator ID: <b>@sur-shoroni</b> &mdash; created from your name the moment you save. It becomes your @handle on your profile and in the top bar.</p>
+      <p class="note" id="idPreview" style="margin-top:6px">Your Creator ID: <b>@your-handle</b> &mdash; created from your name the moment you save. It becomes your @handle on your profile and in the top bar.</p>
       <label class="f" for="pCategory">Category</label>
       <select id="pCategory">
         <option>Music</option><option>Sad Songs</option><option>Romantic Songs</option><option>Baul Songs</option><option>Folk</option><option>Devotional</option><option>Modern Song</option><option>Vlogs</option><option>Other</option>
@@ -398,6 +417,7 @@ body.locked .miniplayer{display:none !important}
       </div>
       <button class="btn btn-navy" id="saveProfileBtn" type="button">Save creator profile</button>
       <p class="status" id="profileStatus" role="status"></p>
+      <p class="note" style="margin-top:10px">Signed in with the wrong email? <button class="btn btn-ghost btn-sm" id="switchAccountBtn" type="button">Use a different email</button></p>
     </div>
   </div>
 </section>
@@ -642,14 +662,14 @@ body.locked .miniplayer{display:none !important}
 
 <!-- PROFILE & PAGE -->
 <section class="block" id="profile">
-  <div class="sec-head"><h2>Creator profile &amp; Page</h2><span class="hint">The official Sur Shoroni owner profile is shown here as the public example. Save your own profile above and this card becomes yours — this is how the public sees a creator in the listener app.</span></div>
+  <div class="sec-head"><h2>Creator profile &amp; Page</h2><span class="hint">This card shows the profile you created yourself in Step 2 — your own name, handle, photo and bio, exactly as the public sees them in the listener app. Nothing here is pre-made for anyone.</span></div>
   <div class="card profile-card jio-profile">
     <div class="cover" id="profCover" aria-hidden="true"></div>
     <div class="profile-body">
-      <p class="handle" id="profId">@sur-shoroni</p>
-      <div class="avatar" id="profAvatar" aria-hidden="true">SS</div>
-      <h3 class="name"><span id="profName">Sur Shoroni</span><span class="tick" id="profTick" title="Verified official profile" aria-label="Verified">✓</span></h3>
-      <p class="bio" id="profBio">Official creator home of Sur Shoroni songs. New audio songs are released here first and play in the Sur Shoroni listener app.</p>
+      <p class="handle" id="profId">@your-handle</p>
+      <div class="avatar" id="profAvatar" aria-hidden="true">C</div>
+      <h3 class="name"><span id="profName">Creator</span><span class="tick" id="profTick" style="display:none" title="Verified profile" aria-label="Verified">✓</span></h3>
+      <p class="bio" id="profBio">Your bio appears here once you create your creator profile in Step 2. Until then this page stays empty — no profile is pre-made or pre-filled for anyone, the owner included.</p>
       <p class="bio" id="profFeatured" style="display:none"></p>
       <p class="bio" id="profLinks" style="display:none"></p>
       <div class="jio-stats">
@@ -781,23 +801,35 @@ body.locked .miniplayer{display:none !important}
   var nav = document.getElementById("appNav");
   var scrim = document.getElementById("navScrim");
   function closeSheet(){ if (nav) nav.classList.remove("open"); if (scrim) scrim.classList.remove("show"); }
-  /* Sign-in comes FIRST: until the creator signs in (email code -> PIN ->
-     creator ID), the sign-in screen is the only screen there is. Every
-     other screen — dashboard, analytics, upload, comments, messages,
-     playlists, notifications, profile — stays locked, and any tap or link
-     that points at one lands back on sign-in. The main script flips this
-     flag through window.sscSetSignedIn() once the PIN step completes, and
-     clears it again on logout. */
+  /* Strict 3-step entry. Step 1: sign-in ONLY (email code -> PIN) — the
+     sign-in screen is the only screen there is: no navigation, no profile
+     form, no features. Step 2: create the creator profile — still on the
+     sign-in screen, still locked. Step 3: only when BOTH sign-in and a
+     created profile exist does the gate open and every Studio screen
+     unlock. The main script flips these flags through
+     window.sscSetSignedIn() (PIN verified) and window.sscSetProfileDone()
+     (existing profile found, or new profile saved); logout clears both. */
   window.__sscSignedIn = false;
+  window.__sscProfileDone = false;
+  function gateOpen(){ return window.__sscSignedIn && window.__sscProfileDone; }
+  window.sscGateOpen = gateOpen;
   if (document.body) document.body.classList.add("locked");
+  function applyGate(){
+    if (document.body) document.body.classList.toggle("locked", !gateOpen());
+    if (!gateOpen()) show("login");
+  }
   window.sscSetSignedIn = function(v){
     window.__sscSignedIn = !!v;
-    if (document.body) document.body.classList.toggle("locked", !window.__sscSignedIn);
-    if (!window.__sscSignedIn) show("login");
+    if (!window.__sscSignedIn) window.__sscProfileDone = false;
+    applyGate();
+  };
+  window.sscSetProfileDone = function(v){
+    window.__sscProfileDone = !!v;
+    applyGate();
   };
   function show(id){
     if (SCREENS.indexOf(id) === -1) { if (current) { closeSheet(); return; } id = "login"; }
-    if (id !== "login" && !window.__sscSignedIn) {
+    if (id !== "login" && !gateOpen()) {
       id = "login";
       try { history.replaceState(null, "", "#login"); } catch(e){}
     }
@@ -1035,29 +1067,114 @@ $("verifyCodeBtn").addEventListener("click", function(){
       else { st.textContent = "That code did not match. Please check it and try again."; st.classList.add("err"); }
     }).catch(function(){ st.textContent = "Network problem while checking the code. Please try again."; st.classList.add("err"); });
 });
+/* ---------- Step gate helpers: profile must exist before the Studio opens ---------- */
+var pinVerified = false;
+function setStep(n){
+  var items = document.querySelectorAll("#steps3 li");
+  for (var i = 0; i < items.length; i++) {
+    var s = parseInt(items[i].getAttribute("data-step"), 10);
+    items[i].classList.toggle("on", s === n);
+    items[i].classList.toggle("done", s < n);
+  }
+  var g = $("loginGrid");
+  if (g) { g.classList.toggle("step1", n === 1); g.classList.toggle("step2", n === 2); }
+}
+function renderLoginStage(){
+  var open = window.sscGateOpen ? window.sscGateOpen() : false;
+  var lc = $("loginCard"), pc = $("profileCard");
+  if (!lc || !pc) return;
+  if (!pinVerified) {
+    lc.style.display = ""; pc.style.display = "none"; setStep(1);
+  } else if (!open) {
+    lc.style.display = "none"; pc.style.display = ""; setStep(2);
+  } else {
+    lc.style.display = ""; pc.style.display = "";
+    $("loginFormWrap").style.display = "none";
+    $("loginDoneNote").style.display = "";
+    setStep(3);
+  }
+}
+function openStudioLoads(){
+  loadPlaylists(); loadMyThreads(); loadMessages(); loadHeld(); loadNotifications(); loadAnalytics(); loadDashExtras();
+}
+function profileSavedUnlock(){
+  if (!pinVerified) return;
+  if (window.sscGateOpen && window.sscGateOpen()) return;
+  if (window.sscSetProfileDone) window.sscSetProfileDone(true);
+  toast("Creator profile created — the Studio is open");
+  openStudioLoads();
+  renderLoginStage();
+  location.hash = "dashboard";
+}
+function resetLoginUI(){
+  pinVerified = false;
+  $("codeStep").style.display = "none"; $("pinStep").style.display = "none";
+  $("loginCode").value = ""; $("loginPin").value = "";
+  $("loginFormWrap").style.display = ""; $("loginDoneNote").style.display = "none";
+  $("loginStatus").textContent = "";
+  renderLoginStage();
+}
+/* Blue tick (verified badge): the mechanism is built in — a profile shows
+   the tick only when its own saved profile carries verified = true. It is
+   switched on for NO profile right now, and never follows from the name
+   alone: a tick is applied to a profile only when the owner asks for it. */
+function applyTick(row){
+  var on = !!(row && row.verified === true);
+  var t = $("profTick"); if (t) t.style.display = on ? "" : "none";
+}
+function findExistingProfile(){
+  var email = signedInEmail();
+  var cols = "id,name,category,bio,location,home,email,interests";
+  function pick(r){ return (r.ok && Array.isArray(r.json) && r.json.length) ? r.json[0] : null; }
+  return rest("profiles?select=" + cols + "&device_id=eq." + encodeURIComponent(deviceId) + "&limit=1")
+    .then(pick).catch(function(){ return null; })
+    .then(function(row){
+      if (row || !email) return row;
+      return rest("profiles?select=" + cols + "&email=eq." + encodeURIComponent(email) + "&limit=1").then(pick).catch(function(){ return null; });
+    });
+}
 $("pinBtn").addEventListener("click", function(){
   var pin = $("loginPin").value.trim(); var st = $("loginStatus"); st.className = "status";
   if (!/^\d{4}$/.test(pin)) { st.textContent = "Your PIN must be exactly 4 digits."; st.classList.add("err"); return; }
-  st.textContent = "Welcome to Sur Shoroni Creator. Complete your creator profile on the right — the official Sur Shoroni profile is already set up for the owner.";
-  /* Sign-in is complete (email code + PIN): unlock every Studio screen. */
+  /* Step 1 is complete (email code + PIN verified) — but the Studio does
+     NOT open yet. Step 2 comes next: the creator profile. A returning
+     creator whose profile already exists goes straight to Step 3;
+     everyone else — the owner included — creates their own profile first.
+     No profile is pre-made or pre-filled for anyone. Owner powers (held
+     review, messages inbox, owner stats) attach to the official owner
+     login itself, not to any ready-made profile. */
+  pinVerified = true;
   if (window.sscSetSignedIn) window.sscSetSignedIn(true);
-  toast("Signed in to Sur Shoroni Creator");
-  loadPlaylists();
-  loadMyThreads();
-  loadMessages();
-  loadHeld();
-  loadNotifications();
-  loadAnalytics();
-  loadDashExtras();
-  if (isOwnerEmail()) {
-    myProfile = { name: "Sur Shoroni" };
-    $("pName").value = "Sur Shoroni";
-    $("profName").textContent = "Sur Shoroni";
-    $("profTick").style.display = "";
-    $("profAvatar").textContent = "SS";
-    st.textContent = "Welcome, owner. You signed in with the official Sur Shoroni email, so this is the official Sur Shoroni owner profile — the verified profile listeners see. Update your creator details on the right any time.";
+  st.textContent = "PIN verified. Checking whether you already have a creator profile…";
+  function openStudio(){
+    if (window.sscSetProfileDone) window.sscSetProfileDone(true);
+    toast("Signed in to Sur Shoroni Creator");
+    openStudioLoads();
+    renderLoginStage();
+    location.hash = "dashboard";
   }
-  location.hash = "dashboard";
+  findExistingProfile().then(function(row){
+    if (row) {
+      myProfile = row;
+      if (row.name) {
+        $("pName").value = row.name;
+        $("profName").textContent = row.name;
+        $("profAvatar").textContent = row.name.slice(0, 1).toUpperCase();
+      }
+      if (row.category) $("pCategory").value = row.category;
+      if (row.bio) { $("pBio").value = row.bio; $("profBio").textContent = row.bio; }
+      if (row.location) $("pLocation").value = row.location;
+      if (row.home) $("pHome").value = row.home;
+      applyTick(row);
+      st.textContent = "Welcome back — your creator profile was found, so the Studio is open.";
+      openStudio();
+    } else {
+      $("profileStatus").textContent = "Signed in and verified. Now create your own creator profile — Step 2 of 3. The Studio opens as soon as you save it.";
+      st.textContent = "Verified — you are signed in. Step 2: create your own creator profile.";
+      renderLoginStage();
+      toast("Verified — now create your creator profile");
+    }
+  });
 });
 
 /* ---------- Profile save ---------- */
@@ -1081,18 +1198,24 @@ $("saveProfileBtn").addEventListener("click", function(){
   if (row.youtube_link) links.push('<a href="' + esc(row.youtube_link.indexOf("http") === 0 ? row.youtube_link : "https://" + row.youtube_link) + '" target="_blank" rel="noopener">YouTube</a>');
   if (row.facebook_link) links.push('<a href="' + esc(row.facebook_link.indexOf("http") === 0 ? row.facebook_link : "https://" + row.facebook_link) + '" target="_blank" rel="noopener">Facebook</a>');
   if (links.length) { $("profLinks").style.display = ""; $("profLinks").innerHTML = "Links: " + links.join(" · "); } else { $("profLinks").style.display = "none"; }
-  $("profTick").style.display = (name.toLowerCase() === "sur shoroni") ? "" : "none";
+  applyTick(myProfile);
   $("profAvatar").textContent = name.slice(0,1).toUpperCase();
   st.textContent = "Saving your creator profile…";
   rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: row })
     .then(function(r){
-      if (r.ok) { st.textContent = "Creator profile saved. It is the profile listeners see when they open your artist page."; toast("Creator profile saved"); return; }
+      if (r.ok) { st.textContent = "Creator profile saved. It is the profile listeners see when they open your artist page."; toast("Creator profile saved"); profileSavedUnlock(); return; }
       rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: baseRow })
         .then(function(r2){
-          if (r2.ok) { st.textContent = "Creator profile saved. Your featured song and links show on this screen — the library does not have fields for them yet, so they are not published to your public profile yet."; toast("Creator profile saved"); }
+          if (r2.ok) { st.textContent = "Creator profile saved. Your featured song and links show on this screen — the library does not have fields for them yet, so they are not published to your public profile yet."; toast("Creator profile saved"); profileSavedUnlock(); }
           else { st.textContent = "Profile kept on this screen — the library could not save it just now. Please try again."; st.classList.add("err"); }
         }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
     }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
+});
+$("switchAccountBtn").addEventListener("click", function(){
+  session = null;
+  resetLoginUI();
+  if (window.sscSetSignedIn) window.sscSetSignedIn(false);
+  toast("Signed out — sign in with a different email");
 });
 $("editProfileBtn").addEventListener("click", function(){ location.hash = "login"; });
 $("copyProfileLinkBtn").addEventListener("click", function(){
@@ -2055,7 +2178,7 @@ function loadMyThreads(){
     }); });
   }).catch(function(){ box.innerHTML = '<p class="note">Your messages could not load just now.</p>'; });
 }
-$("logoutBtn").addEventListener("click", function(){ session = null; $("logoutStatus").textContent = "You are logged out on this device. Sign in again with your email code and PIN."; toast("Logged out"); loadMessages(); loadMyThreads(); loadHeld(); /* Lock every Studio screen again and return to sign-in. */ if (window.sscSetSignedIn) window.sscSetSignedIn(false); try { history.replaceState(null, "", "#login"); } catch(e){} });
+$("logoutBtn").addEventListener("click", function(){ session = null; $("logoutStatus").textContent = "You are logged out on this device. Sign in again with your email code and PIN."; toast("Logged out"); resetLoginUI(); loadMessages(); loadMyThreads(); loadHeld(); /* Lock every Studio screen again and return to sign-in. */ if (window.sscSetSignedIn) window.sscSetSignedIn(false); try { history.replaceState(null, "", "#login"); } catch(e){} });
 
 /* ---------- Install (PWA) ---------- */
 function isStandalone(){ try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch(e){ return false; } }
@@ -2205,6 +2328,7 @@ window.addEventListener("online", function(){
   loadDashboard();
 });
 if (!navigator.onLine) $("offlineBar").style.display = "block";
+renderLoginStage();
 loadDashboard();
 loadStorage();
 loadReviewQueue();

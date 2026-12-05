@@ -1769,6 +1769,7 @@ $("logoutBtn").addEventListener("click", function(){ session = null; $("logoutSt
 function isStandalone(){ try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch(e){ return false; } }
 function markInstalled(){
   window.__surshoroniCreatorInstalled = true;
+  var d=$("installDialog"); if(d) d.classList.remove("open");
   ["installBtnTop","installBtn2"].forEach(function(id){ var b=$(id); if(b){ b.textContent="App installed"; b.disabled=true; } });
 }
 function checkInstalled(){
@@ -1794,29 +1795,109 @@ function waitForPrompt(ms){
 function setInstallBusy(busy){
   ["installBtnTop","installBtn2"].forEach(function(id){ var b=$(id); if(!b) return; if(busy){ if(!b.dataset.label) b.dataset.label=b.textContent; b.textContent="Preparing install…"; b.disabled=true; } else { b.textContent=b.dataset.label||"Install App"; b.disabled=false; } });
 }
+/* One install attempt with a captured prompt. ALWAYS ends in something
+   visible: the native prompt, the "App installed" state, or the manual
+   ⋮-steps dialog. A stored beforeinstallprompt event can be stale —
+   already used once, or suppressed by Chrome after an earlier dismissal —
+   in which case showing it throws or userChoice never settles; both are
+   detected here and fall through to the dialog instead of silence. */
+function tryPrompt(p, done){
+  var settled = false;
+  function finish(accepted){
+    if (settled) return; settled = true;
+    window.__surshoroniCreatorDeferredPrompt = null;
+    done(accepted);
+  }
+  var shown = false;
+  try { var r = p['prompt'](); shown = true; if (r && r.catch) r.catch(function(){ finish(false); }); } catch(e){ shown = false; }
+  if (!shown) { finish(false); return; }
+  if (p.userChoice) {
+    p.userChoice.then(function(choice){ finish(!!(choice && choice.outcome === "accepted")); }).catch(function(){ finish(false); });
+  }
+  /* If the prompt was suppressed, userChoice may never settle — do not
+     leave the tap hanging: after 3s, fall back to the manual steps. */
+  setTimeout(function(){ finish(false); }, 6000);
+}
 function doInstall(){
   if (isStandalone() || window.__surshoroniCreatorInstalled) { markInstalled(); toast("App installed — open Sur Shoroni Creator from your home screen."); return; }
+  /* Instant visible feedback on every tap, before anything async. */
+  setInstallBusy(true);
+  toast("Preparing install…");
   var p = window.__surshoroniCreatorDeferredPrompt;
   if (p) {
-    try { p['prompt'](); } catch(e){}
-    if (p.userChoice) p.userChoice.then(function(choice){ window.__surshoroniCreatorDeferredPrompt=null; if(choice && choice.outcome==="accepted"){ markInstalled(); } }).catch(function(){});
+    tryPrompt(p, function(accepted){
+      setInstallBusy(false);
+      if (accepted) { markInstalled(); toast("Installing — the Sur Shoroni Creator icon will appear on your home screen."); }
+      else { openInstallDialog(); }
+    });
     return;
   }
-  setInstallBusy(true);
-  waitForPrompt(3000).then(function(found){
-    if (!found) return waitForPrompt(1500);
+  /* No prompt captured yet: give Chrome a brief moment to deliver it,
+     then show the manual steps — never leave the tap unanswered. */
+  waitForPrompt(1500).then(function(found){
+    if (!found) return waitForPrompt(800);
     return found;
   }).then(function(){
-    setInstallBusy(false);
     var p2 = window.__surshoroniCreatorDeferredPrompt;
     if (p2) {
-      try { p2['prompt'](); } catch(e){}
-      if (p2.userChoice) p2.userChoice.then(function(choice){ window.__surshoroniCreatorDeferredPrompt=null; if(choice && choice.outcome==="accepted"){ markInstalled(); } }).catch(function(){});
+      tryPrompt(p2, function(accepted){
+        setInstallBusy(false);
+        if (accepted) { markInstalled(); toast("Installing — the Sur Shoroni Creator icon will appear on your home screen."); }
+        else { openInstallDialog(); }
+      });
     } else {
+      setInstallBusy(false);
       openInstallDialog();
     }
   }).catch(function(){ setInstallBusy(false); openInstallDialog(); });
 }
+/* The <head> script registers the service worker and captures
+   beforeinstallprompt as early as possible. This second pass is the
+   safety net the main Sur Shoroni app uses: if the early registration
+   did not take (or an older, broken worker is still in charge), register
+   again here and ask the browser to check for the newest worker right
+   away — without an active worker Chrome never offers "Install app".
+   Re-registering the same script is harmless and returns the existing
+   registration. The prompt listener is also re-armed here in case the
+   event fired before the head listener was attached. */
+window.addEventListener("beforeinstallprompt", function(e){
+  if (!window.__surshoroniCreatorDeferredPrompt) {
+    e.preventDefault();
+    window.__surshoroniCreatorDeferredPrompt = e;
+    window.dispatchEvent(new Event("surshoroni-creator-install-ready"));
+  }
+});
+try {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    /* Stale-shell guard: if this page was already controlled by an older
+       worker and a NEW worker takes control, reload once so the newest
+       build (and its working Install button) is what actually runs.
+       The flag lives in memory only, and a fresh load starts with the
+       new worker already in control, so this cannot loop. */
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloadedForUpdate = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if (hadController && !reloadedForUpdate) { reloadedForUpdate = true; location.reload(); }
+    });
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      try { if (reg && reg.update) reg.update(); } catch(e){}
+      try {
+        if (reg && reg.waiting && navigator.serviceWorker.controller) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+        if (reg) reg.addEventListener("updatefound", function(){
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", function(){
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              try { nw.postMessage({ type: "SKIP_WAITING" }); } catch(e){}
+            }
+          });
+        });
+      } catch(e){}
+    }).catch(function(){});
+  }
+} catch(e){}
 $("installBtnTop").addEventListener("click", doInstall);
 $("installBtn2").addEventListener("click", doInstall);
 checkInstalled();

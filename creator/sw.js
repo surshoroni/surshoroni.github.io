@@ -4,7 +4,7 @@
    offline fallback. Supabase Auth/API calls and YouTube/Facebook embeds
    are NEVER cached: songs need the internet and must not appear to play
    offline. */
-var CACHE = 'sur-shoroni-creator-shell-v1';
+var CACHE = 'sur-shoroni-creator-shell-v2';
 var SHELL = [
   './',
   './index.html',
@@ -18,7 +18,12 @@ var SHELL = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(SHELL);
+      /* Cache each shell file on its own: one failed file must never
+         fail the whole service-worker install, because without an
+         active worker Chrome never offers "Install app". */
+      return Promise.all(SHELL.map(function (url) {
+        return cache.add(url).catch(function () { return null; });
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -31,6 +36,14 @@ self.addEventListener('activate', function (event) {
       }));
     }).then(function () { return self.clients.claim(); })
   );
+});
+
+/* The page asks a waiting worker to take over immediately so a stale
+   cached shell cannot keep a dead install button. */
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', function (event) {

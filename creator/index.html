@@ -301,6 +301,12 @@ body.locked .miniplayer{display:none !important}
 .steps3 li.done{color:var(--good);border-color:var(--good)}
 #loginGrid.step1,#loginGrid.step2{grid-template-columns:1fr}
 #loginGrid.step1 #loginCard,#loginGrid.step2 #profileCard{max-width:660px;width:100%}
+/* Install first: the very first thing on the sign-in screen, directly
+   under the app header — visible on a phone without any scrolling. */
+.install-hero{background:var(--navy);border:2px solid var(--gold);border-radius:14px;padding:16px;margin:0 0 18px;box-shadow:0 10px 26px rgba(10,22,51,.22)}
+.install-hero-btn{width:100%;min-height:58px;font-size:19px;padding:15px 20px;border-radius:12px;letter-spacing:.01em}
+.install-hero-note{margin:10px 2px 0;color:#dbe4f7;font-size:13.5px;line-height:1.5;text-align:center}
+.install-hero-note b{color:#fff}
 </style>
 </head>
 <body>
@@ -349,6 +355,10 @@ body.locked .miniplayer{display:none !important}
 
 <!-- LOGIN / PROFILE -->
 <section class="block" id="login">
+  <div class="install-hero">
+    <button class="btn btn-gold install-hero-btn" id="installBtnLogin" type="button">Install App</button>
+    <p class="install-hero-note"><b>Install the Creator app on your phone</b> — right here, before signing in. It opens full-screen with its own icon on your home screen.</p>
+  </div>
   <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Three steps, in order — sign in, create your profile, then the Studio opens.</span></div>
   <ol class="steps3" id="steps3">
     <li data-step="1" class="on">Step 1 · Sign in<small>Email code, then PIN verification</small></li>
@@ -358,10 +368,6 @@ body.locked .miniplayer{display:none !important}
   <div class="grid two step1" id="loginGrid">
     <div class="card" id="loginCard">
       <h3 style="font-size:19px">Step 1 · Email code</h3>
-      <div style="margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-gold btn-sm" id="installBtnLogin" type="button">Install App</button>
-        <span class="note" style="margin:0">You can install the app right here, before signing in — it opens full-screen with its own icon.</span>
-      </div>
       <div id="loginFormWrap">
       <label class="f" for="loginEmail">Your email</label>
       <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />

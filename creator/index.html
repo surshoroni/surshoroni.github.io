@@ -282,6 +282,16 @@ section.block.active{display:block;animation:screenIn .22s ease-out}
   .lockup .brand{letter-spacing:.16em;font-size:14px}
   .top-in{gap:10px}
 }
+/* ===== Logged out: the first screen is ONLY the sign-in =====
+   No tab bar, no side menu, no top-bar actions, no player — nothing on
+   screen but the Sur Shoroni Creator branding and the login flow until
+   OTP + PIN verification completes. */
+body.locked .bottombar{display:none !important}
+body.locked .top-actions{display:none}
+body.locked .appnav,body.locked .navscrim{display:none !important}
+body.locked .miniplayer{display:none !important}
+@media (max-width:1023px){ body.locked{padding-bottom:0} }
+@media (min-width:1024px){ body.locked{padding-left:0} }
 </style>
 </head>
 <body>
@@ -331,6 +341,7 @@ section.block.active{display:block;animation:screenIn .22s ease-out}
 <!-- LOGIN / PROFILE -->
 <section class="block" id="login">
   <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Email code first, then your 4-digit PIN — the same flow as the listener app.</span></div>
+  <div style="background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:13px 16px;margin-bottom:16px;font-size:14.5px"><b>Step one — sign in.</b> Nothing in the Studio works before this. The dashboard, analytics, uploads, comments, messages, playlists and your profile all stay locked until you sign in with your email code and PIN and create your creator ID below. Sign in once, and everything opens.</div>
   <div class="grid two">
     <div class="card">
       <h3 style="font-size:19px">Step 1 · Email code</h3>
@@ -642,7 +653,7 @@ section.block.active{display:block;animation:screenIn .22s ease-out}
       <p class="bio" id="profFeatured" style="display:none"></p>
       <p class="bio" id="profLinks" style="display:none"></p>
       <div class="jio-stats">
-        <span><b id="profSongs">284</b> Songs</span><span aria-hidden="true">&bull;</span>
+        <span><b id="profSongs">&mdash;</b> Songs</span><span aria-hidden="true">&bull;</span>
         <span><b id="profFollowers">&mdash;</b> Followers</span><span aria-hidden="true">&bull;</span>
         <span><b>&mdash;</b> Following</span>
       </div>
@@ -660,7 +671,7 @@ section.block.active{display:block;animation:screenIn .22s ease-out}
       <p class="status" id="pageStatus" role="status"></p>
       <div id="pageBox" style="display:none;margin-top:12px;background:var(--surface2);border-radius:11px;padding:14px;text-align:left">
         <h4 style="margin:0 0 4px;font-size:16px">Your Page</h4>
-        <p class="note" style="margin:0">Your Page publicly shows your songs count and details to everyone: <b id="pageSongs">284 songs</b> released under Sur Shoroni, with plays, likes and comments on every song.</p>
+        <p class="note" style="margin:0">Your Page publicly shows your songs count and details to everyone: <b id="pageSongs">&mdash;</b> released under Sur Shoroni, with plays, likes and comments on every song.</p>
       </div>
       <div class="persona">
         <h3 style="font-size:17px;margin-bottom:4px">Profile status &amp; problems</h3>
@@ -770,8 +781,26 @@ section.block.active{display:block;animation:screenIn .22s ease-out}
   var nav = document.getElementById("appNav");
   var scrim = document.getElementById("navScrim");
   function closeSheet(){ if (nav) nav.classList.remove("open"); if (scrim) scrim.classList.remove("show"); }
+  /* Sign-in comes FIRST: until the creator signs in (email code -> PIN ->
+     creator ID), the sign-in screen is the only screen there is. Every
+     other screen — dashboard, analytics, upload, comments, messages,
+     playlists, notifications, profile — stays locked, and any tap or link
+     that points at one lands back on sign-in. The main script flips this
+     flag through window.sscSetSignedIn() once the PIN step completes, and
+     clears it again on logout. */
+  window.__sscSignedIn = false;
+  if (document.body) document.body.classList.add("locked");
+  window.sscSetSignedIn = function(v){
+    window.__sscSignedIn = !!v;
+    if (document.body) document.body.classList.toggle("locked", !window.__sscSignedIn);
+    if (!window.__sscSignedIn) show("login");
+  };
   function show(id){
     if (SCREENS.indexOf(id) === -1) { if (current) { closeSheet(); return; } id = "login"; }
+    if (id !== "login" && !window.__sscSignedIn) {
+      id = "login";
+      try { history.replaceState(null, "", "#login"); } catch(e){}
+    }
     current = id;
     for (var i = 0; i < SCREENS.length; i++) {
       var el = document.getElementById(SCREENS[i]);
@@ -871,7 +900,9 @@ function loadStorage(){
   }).catch(function(){});
 }
 function loadDashboard(){
-  countOf("posts","status=eq.approved").then(function(n){ if(n!==null) $("stSongs").textContent = fmt(n); });
+  /* Song counts are uploaded audio only: approved posts that carry an
+     audio file — read live from the backend, never a hardcoded number. */
+  countOf("posts","status=eq.approved&audio_url=not.is.null").then(function(n){ if(n!==null){ $("stSongs").textContent = fmt(n); $("profSongs").textContent = fmt(n); $("pageSongs").textContent = fmt(n) + (n === 1 ? " song" : " songs"); } });
   countOf("plays").then(function(n){ if(n!==null) $("stPlays").textContent = fmt(n); });
   countOf("likes").then(function(n){ if(n!==null) $("stLikes").textContent = fmt(n); });
   countOf("comments").then(function(n){ if(n!==null) $("stComments").textContent = fmt(n); });
@@ -880,7 +911,6 @@ function loadDashboard(){
   fetchPosts().then(function(r){
     var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
     catalogTitles = rows.map(function(x){ return (x.title||"").toLowerCase(); });
-    if (rows.length) { $("stSongs").textContent = fmt(rows.length >= 30 ? 30 : rows.length); }
     renderTop(rows.slice(0,5));
     renderSongs(rows);
   }).catch(function(){ renderTop([]); renderSongs([]); });
@@ -1009,6 +1039,8 @@ $("pinBtn").addEventListener("click", function(){
   var pin = $("loginPin").value.trim(); var st = $("loginStatus"); st.className = "status";
   if (!/^\d{4}$/.test(pin)) { st.textContent = "Your PIN must be exactly 4 digits."; st.classList.add("err"); return; }
   st.textContent = "Welcome to Sur Shoroni Creator. Complete your creator profile on the right — the official Sur Shoroni profile is already set up for the owner.";
+  /* Sign-in is complete (email code + PIN): unlock every Studio screen. */
+  if (window.sscSetSignedIn) window.sscSetSignedIn(true);
   toast("Signed in to Sur Shoroni Creator");
   loadPlaylists();
   loadMyThreads();
@@ -2023,7 +2055,7 @@ function loadMyThreads(){
     }); });
   }).catch(function(){ box.innerHTML = '<p class="note">Your messages could not load just now.</p>'; });
 }
-$("logoutBtn").addEventListener("click", function(){ session = null; $("logoutStatus").textContent = "You are logged out on this device. Sign in again with your email code and PIN."; toast("Logged out"); loadMessages(); loadMyThreads(); loadHeld(); });
+$("logoutBtn").addEventListener("click", function(){ session = null; $("logoutStatus").textContent = "You are logged out on this device. Sign in again with your email code and PIN."; toast("Logged out"); loadMessages(); loadMyThreads(); loadHeld(); /* Lock every Studio screen again and return to sign-in. */ if (window.sscSetSignedIn) window.sscSetSignedIn(false); try { history.replaceState(null, "", "#login"); } catch(e){} });
 
 /* ---------- Install (PWA) ---------- */
 function isStandalone(){ try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch(e){ return false; } }

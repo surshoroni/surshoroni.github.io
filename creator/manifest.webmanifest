@@ -1,1 +1,46 @@
-{"background_color":"#0a1633","description":"Upload and manage your songs on Sur Shoroni.","display":"standalone","icons":[{"purpose":"any","sizes":"180x180","src":"icons/apple-touch-icon.png","type":"image/png"},{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/icon-maskable-512.png","type":"image/png"}],"id":"./","lang":"en","name":"Sur Shoroni Creator","orientation":"portrait","scope":".","short_name":"SS Creator","start_url":".","theme_color":"#0a1633"}
+{
+  "background_color": "#0a1633",
+  "description": "Upload and manage your songs on Sur Shoroni.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "180x180",
+      "src": "icons/apple-touch-icon.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "lang": "en",
+  "name": "Sur Shoroni Creator",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "SS Creator",
+  "start_url": ".",
+  "theme_color": "#0a1633",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://surshoroni.github.io/creator/manifest.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
+}

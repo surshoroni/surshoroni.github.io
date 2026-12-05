@@ -369,10 +369,10 @@ body.locked .miniplayer{display:none !important}
     <p class="install-hero-note" id="installHeroNote"><b>Install the Creator app on your phone</b> — right here, before signing in. It opens full-screen with its own icon on your home screen.</p>
     <p class="install-hero-installed" id="installHeroInstalled" hidden><span class="tick" aria-hidden="true">&#10003;</span>You are using the installed Creator app.</p>
   </div>
-  <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Sign in with your email code and PIN — your creator profile is matched automatically from the main Sur Shoroni app by the same email. There is no profile form to fill in here.</span></div>
+  <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Sign in with your email code and PIN — your creator profile is matched automatically by the same email. Profiles are created in the main Sur Shoroni app first — if no profile matches yet, Creator shows you how to create it there.</span></div>
   <ol class="steps3" id="steps3">
     <li data-step="1" class="on">Step 1 · Sign in<small>Email code, then PIN verification</small></li>
-    <li data-step="2">Step 2 · Profile matched<small>Same email as the main app — your one profile</small></li>
+    <li data-step="2">Step 2 · Profile matched<small>Same email — matched from the main app</small></li>
     <li data-step="3">Step 3 · Studio opens<small>Your Dashboard — views, songs, comments, upload</small></li>
   </ol>
   <div class="grid two step1" id="loginGrid">
@@ -403,7 +403,7 @@ body.locked .miniplayer{display:none !important}
     </div>
     <div class="card" id="profileCard" style="display:none">
       <h3 style="font-size:19px" id="profileCardTitle">Edit your creator profile</h3>
-      <p class="note" id="profileCardNote" style="margin:0 0 4px">This is your own profile — the one matched to your sign-in email from the main Sur Shoroni app. Profiles are created in the main app; here you can edit your own details, and only yours. Saving updates this same profile — no duplicate is created.</p>
+      <p class="note" id="profileCardNote" style="margin:0 0 4px">This is your own profile — the one matched to your sign-in email. Edit your own details here, and only yours. Saving updates this same profile — no duplicate is created.</p>
       <label class="f" for="pName">Creator / artist name</label>
       <input type="text" id="pName" placeholder="e.g. Sur Shoroni" />
       <p class="note" id="idPreview" style="margin-top:6px">Your Creator ID: <b>@your-handle</b> &mdash; created from your name the moment you save. It becomes your @handle on your profile and in the top bar.</p>
@@ -440,8 +440,8 @@ body.locked .miniplayer{display:none !important}
       <p class="note" style="margin-top:10px">Signed in with the wrong email? <button class="btn btn-ghost btn-sm" id="switchAccountBtn" type="button">Use a different email</button></p>
     </div>
     <div class="card" id="noProfileCard" style="display:none">
-      <h3 style="font-size:19px">No profile found for this email — you are still in the Creator Studio</h3>
-      <p class="note" style="margin:0 0 12px">You are signed in and verified, and <b>you have NOT been sent anywhere</b> — this message is shown inside Sur Shoroni Creator. The Studio Dashboard opens for the profile matched to your sign-in email, and no profile is matched to this email yet, because profiles are created once in the main Sur Shoroni app. Create yours there with <b>this same email</b>, then come back here and tap “Check again” — the same sign-in then lands straight on your Dashboard, with your views, songs and stats. The button below opens the main app <b>only when you tap it</b> — nothing opens it automatically.</p>
+      <h3 style="font-size:19px">You are signed in — your profile comes first</h3>
+      <p class="note" style="margin:0 0 12px">You are signed in and verified <b>inside Sur Shoroni Creator</b>, and you stay here — <b>nothing opens the main app by itself</b>. The Studio Dashboard opens for the profile matched to your sign-in email, and no profile is matched to this email yet. Profiles are created in the main Sur Shoroni app: tap the button below to open it (<b>only when you tap it</b>), create your profile there with <b>this same email</b>, then come back here and tap “check again” — the same sign-in then lands straight on your Dashboard.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="btn btn-gold" href="https://surshoroni.github.io/" target="_blank" rel="noopener">Open the main app to create my profile</a>
         <button class="btn btn-navy" id="recheckProfileBtn" type="button">I created it — check again</button>
@@ -770,7 +770,7 @@ body.locked .miniplayer{display:none !important}
 
 <!-- PROFILE & PAGE -->
 <section class="block" id="profile">
-  <div class="sec-head"><h2>Creator profile &amp; Page</h2><span class="hint">This card shows the profile you created yourself in Step 2 — your own name, handle, photo and bio, exactly as the public sees them in the listener app. Nothing here is pre-made for anyone.</span></div>
+  <div class="sec-head"><h2>Creator profile &amp; Page</h2><span class="hint">This card shows the profile matched from the main Sur Shoroni app by your sign-in email — your own name, handle, photo and bio, exactly as the public sees them in the listener app. Nothing here is pre-made for anyone.</span></div>
   <div class="card profile-card jio-profile">
     <div class="cover" id="profCover" aria-hidden="true"></div>
     <div class="profile-body">
@@ -891,11 +891,11 @@ body.locked .miniplayer{display:none !important}
     <div class="dots" aria-hidden="true">⋮</div>
     <h3>On Android (Chrome)</h3>
     <ol>
-      <li>Tap <b>Got it</b> to close this box.</li>
-      <li>Tap <b>⋮</b> at the very top-right of Chrome.</li>
-      <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+      <li>Tap <b>⋮</b> at the very top-right of Chrome, then tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
       <li>Tap <b>Install</b> — the Sur Shoroni Creator icon appears on your home screen.</li>
+      <li>If the menu instead shows <b>Open Sur Shoroni Creator</b>, the app is already installed on this phone — close Chrome and open it from your home screen.</li>
     </ol>
+    <p style="margin:10px 0 0;font-size:13.5px;color:#dbe4f7">Tap <b>Got it</b> below to close this box first, then use the ⋮ menu.</p>
     <h3>On iPhone (Safari)</h3>
     <ol>
       <li>Tap the <b>Share</b> button in Safari.</li>
@@ -920,9 +920,10 @@ body.locked .miniplayer{display:none !important}
   /* Strict entry. Step 1: sign-in ONLY (email code -> PIN) — the
      sign-in screen is the only screen there is: no navigation, no
      features. Step 2: the creator profile is MATCHED by the same email
-     from the main Sur Shoroni app — profiles are created there, never
-     with a form in this app. Step 3: only when BOTH sign-in and a
-     matched profile exist does the gate open and every Studio screen
+     from the main Sur Shoroni app; if no profile matches, Creator
+     directs the creator to create it in the main app first — signing
+     in never bounces anyone out automatically. Step 3: only when BOTH sign-in
+     and a matched profile exist does the gate open and every Studio screen
      unlock. The main script flips these flags through
      window.sscSetSignedIn() (PIN verified) and window.sscSetProfileDone()
      (a profile matched to the signed-in email); logout clears both. */
@@ -1255,8 +1256,10 @@ function renderLoginStage(){
     /* Step 1: sign-in only — no profile form, no no-profile screen. */
     lc.style.display = ""; pc.style.display = "none"; if (npc) npc.style.display = "none"; setStep(1);
   } else if (!open) {
-    /* Signed in, but no profile is matched to this email yet: the short
-       “create it in the main app” screen — never a creation form here. */
+    /* Signed in, but no profile is matched to this email yet. Profiles
+       are created in the main app only, so the no-profile screen
+       explains that, offers the tap-only main-app button, and a
+       check-again action. Nothing opens the main app automatically. */
     lc.style.display = "none"; pc.style.display = "none"; if (npc) npc.style.display = ""; setStep(2);
   } else {
     lc.style.display = ""; pc.style.display = ""; if (npc) npc.style.display = "none";
@@ -1277,7 +1280,7 @@ function profileSavedUnlock(){
   if (!pinVerified) return;
   if (window.sscGateOpen && window.sscGateOpen()) return;
   if (window.sscSetProfileDone) window.sscSetProfileDone(true);
-  toast("Creator profile created — the Studio is open");
+  toast("Profile matched — the Studio is open");
   openStudioLoads();
   renderLoginStage();
   location.hash = "dashboard";
@@ -1398,11 +1401,12 @@ $("pinBtn").addEventListener("click", function(){
   var pin = $("loginPin").value.trim(); var st = $("loginStatus"); st.className = "status";
   if (!/^\d{4}$/.test(pin)) { st.textContent = "Your PIN must be exactly 4 digits."; st.classList.add("err"); return; }
   /* Step 1 is complete (email code + PIN verified) — but the Studio does
-     NOT open yet. Step 2 is the match: the creator profile saved in the
-     main Sur Shoroni app for THIS SAME EMAIL is found and shared — one
-     profile across both apps. There is no profile-creation form in the
-     Creator app: with no matched profile, the short “create it in the
-     main app first” screen shows instead. Owner powers (held review,
+     NOT open yet. Step 2 is the match: the creator profile saved for
+     THIS SAME EMAIL is found and shared — one profile across both apps.
+     With no matched profile, the creator stays in this app: the
+     no-profile screen explains the profile is created in the main
+     app first and offers the tap-only main-app button plus a
+     check-again action — nobody is bounced automatically. Owner powers (held review,
      messages inbox, owner stats) attach to the official owner login
      itself, not to any ready-made profile. */
   pinVerified = true;
@@ -1422,9 +1426,9 @@ $("pinBtn").addEventListener("click", function(){
       st.textContent = "Welcome back — your profile was matched by your email, so the Studio is open.";
       openStudio();
     } else {
-      st.textContent = "Verified — you are signed in. No creator profile is matched to this email yet.";
+      st.textContent = "Verified — you are signed in. No creator profile is matched to this email yet — one step left, on the screen below.";
       renderLoginStage();
-      toast("Create your profile in the Sur Shoroni app first");
+      toast("Signed in — no profile matched to this email yet");
     }
   });
 });
@@ -1618,7 +1622,7 @@ if (recheckBtn) recheckBtn.addEventListener("click", function(){
       renderLoginStage();
       location.hash = "dashboard";
     } else {
-      st.textContent = "Still no profile matched to this email. Create it in the Sur Shoroni app with this same email, then check again.";
+      st.textContent = "Still no profile matched to this email. Create your profile in the main Sur Shoroni app with this same email first, then tap check again.";
       st.classList.add("err");
     }
   });
@@ -2804,6 +2808,23 @@ function tryPrompt(p, done){
      leave the tap hanging: after 3s, fall back to the manual steps. */
   setTimeout(function(){ finish(false); }, 6000);
 }
+/* Fallback when Chrome offers no install prompt for this tap. Before
+   showing the manual steps, ask the browser whether the Creator app is
+   ALREADY installed on this phone (the manifest declares itself in
+   related_applications, so getInstalledRelatedApps can answer): an
+   installed app never offers “Install” again, and telling the creator
+   to hunt for an Install menu entry that does not exist reads exactly
+   like a broken button. If it is installed, say so plainly and switch
+   to the installed state; only a genuinely not-installed phone gets
+   the ⋮-steps dialog. */
+function installFallback(){
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function(apps){
+      if (apps && apps.length) { markInstalled(); toast("Sur Shoroni Creator is already installed on this phone — open it from your home screen."); }
+      else openInstallDialog();
+    }).catch(function(){ openInstallDialog(); });
+  } else openInstallDialog();
+}
 function doInstall(){
   if (isStandalone() || installCompleted || window.__surshoroniCreatorInstalled) { markInstalled(); return; }
   /* Instant visible feedback on every tap, before anything async. */
@@ -2833,9 +2854,9 @@ function doInstall(){
       });
     } else {
       setInstallBusy(false);
-      openInstallDialog();
+      installFallback();
     }
-  }).catch(function(){ setInstallBusy(false); openInstallDialog(); });
+  }).catch(function(){ setInstallBusy(false); installFallback(); });
 }
 /* The <head> script registers the service worker and captures
    beforeinstallprompt as early as possible. This second pass is the

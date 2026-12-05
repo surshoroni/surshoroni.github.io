@@ -4,7 +4,7 @@
    offline fallback. Supabase Auth/API calls and YouTube/Facebook embeds
    are NEVER cached: songs need the internet and must not appear to play
    offline. */
-var CACHE = 'sur-shoroni-shell-v1';
+var CACHE = 'sur-shoroni-shell-v3';
 var SHELL = [
   './',
   './index.html',
@@ -18,7 +18,12 @@ var SHELL = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(SHELL);
+      /* Cache each shell file individually: one missing file must never
+         fail the whole install (that silently removes Chrome's
+         install offer). */
+      return Promise.all(SHELL.map(function (url) {
+        return cache.add(url).catch(function () { return null; });
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });

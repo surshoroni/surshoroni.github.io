@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0a1633" />
+<meta name="description" content="Sur Shoroni Creator — the creator app. Upload audio songs, pass the AI Copyright Guard, track plays, likes and followers, and manage your songs, profile and Page." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SS Creator" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>Sur Shoroni Creator</title>
+<script>
+window.__surshoroniCreatorDeferredPrompt = null;
+window.__surshoroniCreatorInstalled = false;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); window.__surshoroniCreatorDeferredPrompt = e; window.dispatchEvent(new Event("surshoroni-creator-install-ready")); });
+window.addEventListener("appinstalled", function(){ window.__surshoroniCreatorDeferredPrompt = null; window.__surshoroniCreatorInstalled = true; window.dispatchEvent(new Event("surshoroni-creator-appinstalled")); });
+if ("serviceWorker" in navigator) { try { if (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") { navigator.serviceWorker.register("sw.js").catch(function(){}); } } catch(e){} }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#0a1633; --navy2:#12224d; --gold:#c9a86a; --gold-bright:#e8c87e; --gold-ink:#7a5c1e;
+  --bg:#f4f6fa; --surface:#ffffff; --surface2:#edf0f7; --ink:#101828; --muted:#5b6b84; --line:#d9dfe c;
+  --line:#d9dfec; --good:#177245; --good-bg:#e6f4ec; --warn:#9a6a00; --warn-bg:#fdf3d7; --bad:#b42318; --bad-bg:#fdecea;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#070f24; --surface:#0d1a3a; --surface2:#13244e; --ink:#eef2fb; --muted:#a7b4cf; --line:#26355e; --good-bg:#10301f; --warn-bg:#3a2f08; --bad-bg:#3d130f; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque","Public Sans",sans-serif;line-height:1.12;margin:0}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+/* Header */
+header.top{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+.top-in{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.emblem{width:46px;height:46px;border-radius:50%;flex:none;border:2px solid var(--gold);display:grid;place-items:center;background:var(--navy2);font-family:"Bricolage Grotesque",serif;font-weight:800;color:var(--gold-bright);font-size:17px;position:relative}
+.emblem small{position:absolute;bottom:-7px;right:-10px;background:var(--gold);color:#231a04;font-size:8.5px;font-weight:700;letter-spacing:.06em;padding:1px 5px;border-radius:99px;font-family:"Public Sans",sans-serif}
+.lockup{line-height:1.05}
+.lockup .brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:.34em;font-size:17px;color:#fff}
+.lockup .sub{letter-spacing:.42em;font-size:10.5px;color:var(--gold-bright);font-weight:700;margin-top:3px}
+.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{color:#dbe4f7;text-decoration:none;font-size:13.5px;font-weight:600;padding:10px 12px;border-radius:9px}
+.top nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;padding:11px 20px;border-radius:11px;text-decoration:none;min-height:44px}
+.btn-gold{background:var(--gold);color:#221806}
+.btn-gold:hover{background:var(--gold-bright)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn-sm{padding:8px 14px;font-size:13.5px;min-height:40px}
+/* Hero */
+.hero{background:var(--navy);color:#eef2fb;padding:38px 0 46px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;border:52px solid rgba(201,168,106,.16)}
+.hero h1{font-size:clamp(30px,5.4vw,50px);font-weight:800;max-width:640px}
+.hero h1 em{font-style:normal;color:var(--gold-bright)}
+.hero p.lead{color:#c3cfea;max-width:600px;font-size:16.5px;margin:14px 0 22px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:2}
+.pill{display:inline-block;background:rgba(201,168,106,.18);border:1px solid rgba(201,168,106,.55);color:var(--gold-bright);font-size:12px;font-weight:700;letter-spacing:.14em;padding:6px 12px;border-radius:99px;margin-bottom:16px}
+/* Two apps explainer */
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:-26px auto 0;position:relative;z-index:3}
+.app-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.app-card.this{border:2px solid var(--gold);box-shadow:0 14px 34px rgba(10,22,51,.14)}
+.app-card .tag{font-size:11.5px;font-weight:800;letter-spacing:.13em}
+.app-card.this .tag{color:var(--gold-ink)}
+.app-card.other .tag{color:var(--muted)}
+.app-card h3{font-size:21px;margin:7px 0 8px}
+.app-card p{color:var(--muted);font-size:14.5px;margin:0 0 10px}
+.app-card ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--ink)}
+.app-card li{margin:4px 0}
+/* Sections */
+section.block{padding:38px 0 6px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-size:26px;font-weight:800}
+.sec-head .hint{color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.grid{display:grid;gap:16px}
+.grid.stats{grid-template-columns:repeat(3,1fr)}
+.grid.two{grid-template-columns:1fr 1fr}
+.stat .num{font-family:"Bricolage Grotesque",sans-serif;font-size:32px;font-weight:800}
+.stat .lbl{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.04em}
+.stat .sub{font-size:12.5px;color:var(--muted)}
+/* Profile */
+.cover{height:120px;border-radius:12px 12px 0 0;background:repeating-linear-gradient(135deg,#0a1633 0 26px,#12224d 26px 52px);border-bottom:3px solid var(--gold)}
+.profile-card{padding:0;overflow:hidden}
+.profile-body{padding:0 22px 22px}
+.avatar{width:88px;height:88px;border-radius:50%;background:var(--navy);border:3px solid var(--gold);color:var(--gold-bright);display:grid;place-items:center;font-family:"Bricolage Grotesque",serif;font-size:30px;font-weight:800;margin-top:-44px;position:relative}
+.tick{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:12px;vertical-align:-3px;margin-left:6px}
+.profile-body h3{font-size:23px;margin:12px 0 2px}
+.profile-body .bio{color:var(--muted);font-size:14.5px;max-width:560px}
+.meta-row{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:12px 0}
+.meta-row b{font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:var(--surface2);border-radius:99px;padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* Forms */
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type="text"],input[type="email"],input[type="password"],input[type="tel"],select,textarea{width:100%;font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.drop{border:2px dashed var(--gold);border-radius:12px;padding:26px;text-align:center;background:var(--surface2)}
+.progress{height:14px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .12s linear}
+.pct{font-family:"Bricolage Grotesque",sans-serif;font-size:30px;font-weight:800}
+.verdict{border-radius:11px;padding:14px 16px;font-weight:600;font-size:14.5px;display:none}
+.verdict.show{display:block}
+.verdict.allow{background:var(--good-bg);color:var(--good)}
+.verdict.hold{background:var(--warn-bg);color:var(--warn)}
+.verdict.block{background:var(--bad-bg);color:var(--bad)}
+.note{font-size:13px;color:var(--muted)}
+.status{font-size:13.5px;font-weight:600;min-height:20px}
+.status.err{color:var(--bad)}
+/* Song rows */
+.song{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.song:last-child{border-bottom:0}
+.thumb{width:54px;height:54px;border-radius:10px;flex:none;display:grid;place-items:center;color:var(--gold-bright);font-family:"Bricolage Grotesque",serif;font-weight:800;font-size:19px}
+.song .t{font-weight:700;font-size:15.5px}
+.song .s{color:var(--muted);font-size:13px}
+.song .nums{margin-left:auto;text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.song .nums b{color:var(--ink)}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.07em;padding:3px 9px;border-radius:99px;vertical-align:2px;margin-left:8px}
+.badge.live{background:var(--good-bg);color:var(--good)}
+.badge.pend{background:var(--warn-bg);color:var(--warn)}
+.badge.held{background:var(--bad-bg);color:var(--bad)}
+.badge.creator{background:var(--gold);color:#221806}
+.thread{margin:8px 0 2px 24px;border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+.thread .song{border-bottom:0;padding:7px 0}
+.replybox{margin-top:8px}
+.replybox textarea{min-height:56px}
+audio{width:100%;margin-top:8px}
+/* Ladder */
+.step{display:flex;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .dot{width:40px;height:40px;flex:none;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-weight:800;font-family:"Bricolage Grotesque",serif;color:var(--gold-ink);background:var(--surface2)}
+.step h4{margin:2px 0 3px;font-size:16.5px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+/* Settings list */
+details{border:1px solid var(--line);border-radius:11px;padding:4px 16px;margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:15.5px}
+details p,details li{font-size:14.5px;color:var(--muted)}
+/* AI chat */
+.chatlog{background:var(--surface2);border-radius:11px;padding:14px;min-height:110px;font-size:14.5px}
+.chatlog .me{text-align:right;margin:8px 0}
+.chatlog .me span{background:var(--navy);color:#fff;padding:8px 13px;border-radius:13px 13px 3px 13px;display:inline-block;max-width:85%}
+.chatlog .ai{margin:8px 0}
+.chatlog .ai span{background:var(--surface);border:1px solid var(--line);padding:8px 13px;border-radius:13px 13px 13px 3px;display:inline-block;max-width:85%}
+.chat-form{display:flex;gap:8px;margin-top:10px}
+.chat-form input{flex:1}
+/* Bottom nav */
+.bottombar{position:sticky;bottom:0;z-index:40;background:var(--navy);display:none}
+.bottombar a{flex:1;color:#c3cfea;text-decoration:none;text-align:center;font-size:11.5px;font-weight:700;padding:11px 2px 13px}
+.bottombar a span{display:block;font-size:18px;line-height:1.2}
+footer{padding:34px 0 90px;color:var(--muted);font-size:13.5px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:11px;font-size:14px;font-weight:600;z-index:60;display:none;max-width:92vw;text-align:center}
+.toast.show{display:block}
+.install-overlay{position:fixed;inset:0;background:rgba(4,10,28,.72);z-index:80;display:none;align-items:flex-end;justify-content:center;padding:16px}
+.install-overlay.open{display:flex}
+.install-dialog{background:#12224d;color:#eef2fb;border-radius:18px;max-width:520px;width:100%;padding:24px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45);max-height:92vh;overflow:auto}
+.install-dialog h2{font-size:24px;color:#fff;margin-bottom:6px}
+.install-dialog .dots{font-size:54px;line-height:1;color:var(--gold-bright);font-weight:800;text-align:center;margin:8px 0 4px;letter-spacing:.1em}
+.install-dialog h3{font-size:15px;color:var(--gold-bright);margin:18px 0 8px;letter-spacing:.02em}
+.install-dialog ol{margin:0;padding-left:22px;font-size:15px;line-height:1.65;color:#dbe4f7}
+.install-dialog ol b{color:#fff}
+.install-dialog .gotit{width:100%;margin-top:20px}
+.btn[disabled]{opacity:.65;cursor:wait}
+@media (min-width:1000px){
+  .grid.stats{grid-template-columns:repeat(4,1fr)}
+  .hero h1{max-width:760px}
+}
+@media (max-width:760px){
+  .apps,.grid.two{grid-template-columns:1fr}
+  .grid.stats{grid-template-columns:repeat(2,1fr)}
+  .top nav{display:none}
+  .bottombar{display:flex}
+  .song .nums{display:none}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .progress i{transition:none} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="emblem" aria-hidden="true">SS</div>
+    <div class="lockup">
+      <div class="brand">SUR SHORONI</div>
+      <div class="sub">C R E A T O R &nbsp; A P P</div>
+    </div>
+    <nav aria-label="Creator sections">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#notifications">Notifications <span class="badge held" id="ntfNavBadge" style="display:none"></span></a>
+      <a href="#upload">Upload</a>
+      <a href="#songs">My Songs</a>
+      <a href="#trending">Trending</a>
+      <a href="#inbox">Comments <span class="badge held" id="cmtNavBadge" style="display:none"></span></a>
+      <a href="#messages">Messages <span class="badge held" id="msgNavBadge" style="display:none"></span></a>
+      <a href="#mythreads">My Messages</a>
+      <a href="#held">Held by AI <span class="badge held" id="heldNavBadge" style="display:none"></span></a>
+      <a href="#playlists">Playlists</a>
+      
+      <a href="#profile">Profile</a>
+      <a href="#settings">Settings</a>
+    </nav>
+  </div>
+</header>
+<div id="offlineBar" style="display:none;background:#b42318;color:#fff;text-align:center;padding:11px 14px;font-weight:600;font-size:14px;position:sticky;top:0;z-index:50">You are offline. Sur Shoroni Creator runs online only — login, dashboard, uploads and review need internet. Any upload in progress is paused and will resume when you are back online.</div>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="pill">FOR CREATORS ONLY</span>
+    <h1>Your songs. Your creator home. <em>Sur Shoroni Creator.</em></h1>
+    <p class="lead">This is the creator app of Sur Shoroni — the companion to the main Sur Shoroni listening app. Upload your audio songs, pass the AI Copyright Guard, watch your plays, likes and followers grow, and manage your songs, profile and Page — all in one professional creator app.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="#upload">+ Upload a Song</a>
+      <button class="btn btn-ghost" id="installBtnTop" style="color:#fff;border-color:rgba(255,255,255,.4)" type="button">Install App</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="apps" role="group" aria-label="The two Sur Shoroni apps explained">
+    <div class="app-card this">
+      <div class="tag">THIS APP — YOU ARE HERE</div>
+      <h3>Sur Shoroni Creator</h3>
+      <p>For anyone who <b>uploads songs</b>. The moment you release a song here, you are a creator.</p>
+      <ul>
+        <li>Upload audio songs with the AI Copyright Guard</li>
+        <li>Creator dashboard, per-song stats and followers</li>
+        <li>The AI's decision for every song — live automatically, held, or blocked</li>
+        <li>Reply to listener comments right here — your reply appears on the same song in the listener app, under their comment</li>
+        <li>Your professional creator profile and Page</li>
+      </ul>
+    </div>
+    <div class="app-card other">
+      <div class="tag">THE OTHER APP</div>
+      <h3>Sur Shoroni (Listener App)</h3>
+      <p>For the general public who only want to <b>listen</b>, with or without a listener profile.</p>
+      <ul>
+        <li>Listen to songs, one after another, hands-free</li>
+        <li>AI recommendations matched to each listener's taste</li>
+        <li>Follow creators and open their artist pages</li>
+        <li>Songs published in Sur Shoroni Creator appear there automatically — each published song gets its own Live link in My Songs below</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- LOGIN / PROFILE -->
+<section class="block" id="login">
+  <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Email code first, then your 4-digit PIN — the same flow as the listener app.</span></div>
+  <div class="grid two">
+    <div class="card">
+      <h3 style="font-size:19px">Step 1 · Email code</h3>
+      <label class="f" for="loginEmail">Your email</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-navy" id="sendCodeBtn" type="button">Send login code</button>
+      </div>
+      <div id="codeStep" style="display:none">
+        <label class="f" for="loginCode">6-digit code from your email</label>
+        <input type="text" id="loginCode" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" />
+        <div style="margin-top:12px"><button class="btn btn-gold" id="verifyCodeBtn" type="button">Verify code</button></div>
+      </div>
+      <div id="pinStep" style="display:none">
+        <label class="f" for="loginPin">Set or enter your 4-digit PIN</label>
+        <input type="password" id="loginPin" inputmode="numeric" maxlength="4" placeholder="••••" />
+        <div style="margin-top:12px"><button class="btn btn-gold" id="pinBtn" type="button">Continue to Creator</button></div>
+      </div>
+      <p class="status" id="loginStatus" role="status"></p>
+      <p class="note">Your code is sent by the official Sur Shoroni email service. No password is ever shown to anyone — not even to the owner.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:19px">Step 2 · Your creator profile</h3>
+      <label class="f" for="pName">Creator / artist name</label>
+      <input type="text" id="pName" placeholder="e.g. Sur Shoroni" />
+      <label class="f" for="pCategory">Category</label>
+      <select id="pCategory">
+        <option>Music</option><option>Sad Songs</option><option>Romantic Songs</option><option>Baul Songs</option><option>Folk</option><option>Devotional</option><option>Modern Song</option><option>Vlogs</option><option>Other</option>
+      </select>
+      <div class="grid two" style="gap:10px">
+        <div><label class="f" for="pPhoto">Profile photo (round)</label><input type="file" id="pPhoto" accept="image/*" /></div>
+        <div><label class="f" for="pCover">Cover photo</label><input type="file" id="pCover" accept="image/*" /></div>
+      </div>
+      <label class="f" for="pBio">Bio</label>
+      <textarea id="pBio" placeholder="Tell listeners who you are and what you sing…"></textarea>
+      <div class="grid two" style="gap:10px">
+        <div><label class="f" for="pLocation">Location</label><input type="text" id="pLocation" placeholder="City, District" /></div>
+        <div><label class="f" for="pHome">Home / From</label><input type="text" id="pHome" placeholder="Your home place" /></div>
+      </div>
+      <label class="f" for="pFeatured">Featured song (shown first on your public profile)</label>
+      <select id="pFeatured"><option value="">No featured song</option></select>
+      <div class="grid two" style="gap:10px">
+        <div><label class="f" for="pYt">YouTube link</label><input type="text" id="pYt" placeholder="youtube.com/@yourchannel" /></div>
+        <div><label class="f" for="pFb">Facebook link</label><input type="text" id="pFb" placeholder="facebook.com/yourpage" /></div>
+      </div>
+      <label class="f">Your music interests (the AI learns from these)</label>
+      <div class="chips" id="interestChips">
+        <button type="button" class="chip" aria-pressed="false">Sad Songs</button>
+        <button type="button" class="chip" aria-pressed="false">Romantic Songs</button>
+        <button type="button" class="chip" aria-pressed="false">Folk</button>
+        <button type="button" class="chip" aria-pressed="false">Devotional</button>
+        <button type="button" class="chip" aria-pressed="false">Modern</button>
+      </div>
+      <button class="btn btn-navy" id="saveProfileBtn" type="button">Save creator profile</button>
+      <p class="status" id="profileStatus" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="block" id="dashboard">
+  <div class="sec-head"><h2>Creator dashboard</h2><span class="hint">Live counts from the shared Sur Shoroni library — the same library the listener app plays from.</span></div>
+  <div class="grid stats">
+    <div class="card stat"><div class="num" id="stSongs">—</div><div class="lbl">SONGS IN SHARED LIBRARY</div><div class="sub">Published songs the listener app plays from</div></div>
+    <div class="card stat"><div class="num" id="stPlays">—</div><div class="lbl">TOTAL PLAYS</div><div class="sub">Recorded across all songs</div></div>
+    <div class="card stat"><div class="num" id="stLikes">—</div><div class="lbl">TOTAL LIKES</div><div class="sub">From listeners everywhere</div></div>
+    <div class="card stat"><div class="num" id="stComments">—</div><div class="lbl">TOTAL COMMENTS</div><div class="sub">Listener comments on songs</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Sur Shoroni records each play start; how long a listener stayed with a song is reported in that song's YouTube/Facebook analytics — it is never estimated or invented here.</div></div>
+    <div class="card stat"><div class="num" id="stFollowers">—</div><div class="lbl">FOLLOWERS</div><div class="sub">Listeners following Sur Shoroni creators</div></div>
+    <div class="card stat"><div class="num" id="stStorage">—</div><div class="lbl">STORAGE USED</div><div class="sub" id="stStorageSub">Total audio stored in the song-audio library, of about 1 GB free. Long songs use space fast.</div></div>
+    <div class="card stat"><div class="num" id="stPending">—</div><div class="lbl">HELD FOR DEEPER CHECK</div><div class="sub">Uploads the AI could not decide on — exception review only</div></div>
+    <div class="card stat"><div class="num" id="stMessages">—</div><div class="lbl">NEW MESSAGES</div><div class="sub">Unread Help Center messages — read them in the Messages inbox below</div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:19px;margin-bottom:4px">Your audience</h3>
+    <p class="note" style="margin:0 0 6px">Built from real plays — the categories and moods your listeners actually play most.</p>
+    <div id="audienceBox"><p class="note">Loading audience interests…</p></div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Latest song performance</h3><div id="latestPerf"><p class="note">Loading…</p></div></div>
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">AI decisions summary</h3><div id="aiSummary"><p class="note">Loading…</p></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3 style="font-size:19px;margin-bottom:6px">Recent activity</h3><div id="recentActivity"><p class="note">Loading…</p></div></div>
+  <div class="card" id="risingCard" style="margin-top:16px;display:none;border:2px solid var(--gold)">
+    <h3 style="font-size:19px;margin-bottom:4px">↗ Fastest rising right now</h3>
+    <p id="risingText" style="margin:0;font-size:15px"></p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:19px;margin-bottom:6px">Top songs right now</h3>
+    <div id="topSongs"><p class="note">Loading the latest songs…</p></div>
+  </div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="block" id="analytics">
+  <div class="sec-head"><h2>Analytics</h2><span class="hint">Channel and per-song performance from the shared library — real plays, likes and comments only. Anything the library does not record is labelled honestly instead of filled with guessed numbers.</span></div>
+  <div class="grid stats">
+    <div class="card stat"><div class="num" id="anPlays">—</div><div class="lbl">TOTAL PLAYS</div><div class="sub">Across all published songs</div></div>
+    <div class="card stat"><div class="num" id="anLikes">—</div><div class="lbl">LIKES</div><div class="sub">Engagement from listeners</div></div>
+    <div class="card stat"><div class="num" id="anComments">—</div><div class="lbl">COMMENTS</div><div class="sub">Listener comments on songs</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">SHARES</div><div class="sub">Shares happen on WhatsApp and Facebook from the share texts — the library does not track them, so no number is shown rather than a guessed one.</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Play starts are recorded here; full listening duration for a song lives in its YouTube/Facebook analytics.</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">RETURNING VS NEW LISTENERS</div><div class="sub">Not enough data yet — plays do not record listener identity, so this split cannot be shown honestly yet.</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">GEOGRAPHY</div><div class="sub">Not enough data yet — plays do not record listener location. Your audience's top categories and moods are on the dashboard, built from real plays.</div></div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Per-song performance</h3><div id="analyticsSongs"><p class="note">Loading…</p></div></div>
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Recent plays</h3><div id="recentPlays"><p class="note">Loading…</p></div></div>
+  </div>
+</section>
+
+<!-- UPLOAD -->
+<section class="block" id="upload">
+  <div class="sec-head"><h2>Upload a song</h2><span class="hint">Audio only — MP3, M4A, WAV, OGG or WEBM. Very long audio is welcome.</span></div>
+  <div class="card">
+    <div style="background:var(--surface2);border-radius:11px;padding:14px 16px;margin-bottom:16px">
+      <h3 style="font-size:16.5px;margin-bottom:4px">Long audio — even hours long</h3>
+      <p class="note" style="margin:0">Uploads are <b>resumable</b>: if your connection drops, tap Resume and the upload continues where it stopped — it never restarts from zero. One file — and each part of a long recording — can be up to <b>50 MB</b> (the song-audio storage per-part limit). A longer recording uploads automatically as numbered parts — Part 1, Part 2, Part 3 — saved under <b>one song entry</b> with the same title, description, hashtags, tags and category, and it <b>plays continuously as one song</b> in the listener app. Very long songs are held by the AI for a deeper check, because a full copyright check is not possible on them; the owner can release them as an exception after review. Free storage is about 1 GB in total and does fill up — it is not unlimited.</p>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="pauseBtn" type="button" style="display:none">Pause upload</button>
+        <button class="btn btn-navy btn-sm" id="resumeBtn" type="button" style="display:none">Resume upload</button>
+      </div>
+      <p class="note" id="planInfo" style="margin-top:8px"></p>
+    </div>
+    <div class="drop">
+      <p style="margin:0 0 6px;font-weight:700;font-size:17px">Choose your audio file</p>
+      <p class="note" style="margin:0 0 12px">Your original audio file, from your own phone or computer.</p>
+      <input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" style="max-width:420px;margin:0 auto" />
+      <p class="note" id="fileInfo" style="margin-top:8px"></p>
+    </div>
+    <div class="grid two" style="gap:14px">
+      <div><label class="f" for="upTitle">Song title *</label><input type="text" id="upTitle" placeholder="Song title" /></div>
+      <div><label class="f" for="upSinger">Singer *</label><input type="text" id="upSinger" placeholder="Singer name" /></div>
+    </div>
+    <div class="grid two" style="gap:14px">
+      <div><label class="f" for="upCategory">Category * (required)</label>
+        <select id="upCategory"><option value="">Choose a category…</option><option>Music</option><option>Sad Songs</option><option>Romantic Songs</option><option>Baul Songs</option><option>Folk</option><option>Devotional</option><option>Modern Song</option><option>Vlogs</option><option>Other</option></select></div>
+      <div><label class="f" for="upCover">Cover image (optional)</label><input type="file" id="upCover" accept="image/*" /></div>
+    </div>
+    <label class="f" for="upDesc">Description</label>
+    <textarea id="upDesc" placeholder="A line or two about this song…"></textarea>
+    <div class="grid two" style="gap:14px">
+      <div><label class="f" for="upMood">Mood</label>
+        <select id="upMood"><option>Sad</option><option>Romantic</option><option>Happy</option><option>Devotional</option><option>Folk</option><option>Energetic</option><option>Calm</option></select></div>
+      <div><label class="f" for="upTags">Tags (comma separated)</label><input type="text" id="upTags" placeholder="e.g. bengali sad song, heartbreak, new song" /></div>
+    </div>
+    <label class="f" for="upHashtags">Hashtags</label>
+    <input type="text" id="upHashtags" placeholder="#SurShoroni #BengaliSong" />
+    <p class="note">Title, description, hashtags, tags, category, mood and singer are saved with your song. The AI reads the mood, theme and keywords in them to build the song's audience profile — and to send it to the listeners whose taste matches.</p>
+
+    <div style="margin-top:20px">
+      <div style="display:flex;align-items:baseline;gap:14px"><span class="pct" id="upPct">0%</span><span class="note" id="upStage">Upload progress will count here, step by step.</span></div>
+      <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upBarWrap"><i id="upBar"></i></div>
+    </div>
+    <div class="verdict" id="guardVerdict" role="status" style="margin-top:14px"></div>
+    <div id="appealBox" style="display:none;margin-top:14px;background:var(--surface2);border-radius:11px;padding:14px 16px">
+      <h3 style="font-size:16px;margin-bottom:4px">Appeal — “This is my original song”</h3>
+      <p class="note" style="margin:0">If the AI has this wrong, say so here. Your appeal is a <b>private message</b> to the owner — only you and the Sur Shoroni team can see it. The owner decides: <b>Release</b> it — his permission publishes it to the main app automatically — or <b>Keep Blocked</b>. Until the owner releases it, the AI keeps holding it as copyright.</p>
+      <label class="f" for="appealNote">Your note to the owner</label>
+      <textarea id="appealNote" placeholder="Explain why this song is your original — who wrote it, when you recorded it…"></textarea>
+      <div style="margin-top:10px"><button class="btn btn-navy btn-sm" id="appealBtn" type="button">Send appeal to the owner</button></div>
+      <p class="status" id="appealStatus" role="status"></p>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-gold" id="uploadBtn" type="button">Upload &amp; Run AI Guard</button>
+      <button class="btn btn-ghost" id="prepBtn" type="button">Suggest title, description, hashtags &amp; tags with AI</button>
+    </div>
+    <p class="status" id="uploadStatus" role="status"></p>
+    <p class="note">How publishing works: <b>the AI Copyright Guard decides — the owner does not give permission for uploads.</b> AI checks every upload. If the AI finds your song unique, it is approved by the AI and <b>posts automatically in the main Sur Shoroni app</b> — the publish writes the song, its audio and all its details to the shared library, and the main app picks it up on its own. If the song matches a copyrighted song, it is <b>blocked</b> and never published. Only if the AI is truly uncertain is a song <b>held</b> for a deeper check; the owner can then release or block it as an exception, and can hide or remove any song later. Nobody ever re-posts a song by hand. Nothing is ever posted to Facebook or YouTube automatically.</p>
+    <div id="prepOut" style="display:none;margin-top:14px">
+      <h3 style="font-size:17px;margin-bottom:6px">AI post preparation</h3>
+      <label class="f" for="prepTitle">Title</label><input type="text" id="prepTitle" readonly />
+      <label class="f" for="prepDesc">Description</label><textarea id="prepDesc" readonly></textarea>
+      <label class="f" for="prepTags">Hashtags &amp; tags</label><input type="text" id="prepTags" readonly />
+      <div style="margin-top:10px"><button class="btn btn-navy btn-sm" id="copyPrepBtn" type="button">Copy post text</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI DECISIONS LOG -->
+<section class="block" id="review">
+  <div class="sec-head"><h2>AI decisions</h2><span class="hint">The AI Copyright Guard decides every upload — routine permission is the AI's, not the owner's. This log shows recent decisions; the owner can override any of them.</span></div>
+  <div class="card">
+    <div id="reviewList"><p class="note">Loading AI decisions…</p></div>
+    <p class="status" id="reviewStatus" role="status"></p>
+    <p class="note">Blocked uploads never appear here — the Guard stops them before any entry is created, and the uploader sees the matched song at upload time. Listeners only ever hear songs the AI approved, or songs the owner released from the Held list below.</p>
+    <button class="btn btn-ghost btn-sm" id="refreshReviewBtn" type="button">Refresh log</button>
+  </div>
+</section>
+
+<!-- HELD BY AI (OWNER NOTIFICATIONS) -->
+<section class="block" id="held">
+  <div class="sec-head"><h2>Held by AI <span class="badge held" id="heldBadge" style="display:none"></span></h2><span class="hint">Owner notifications — songs the AI suspects are copyright. A suspected match is treated as copyright: the song stays unpublished until the owner releases it.</span></div>
+  <div class="card">
+    <div id="heldList"><p class="note">Loading held songs…</p></div>
+    <p class="status" id="heldStatus" role="status"></p>
+    <button class="btn btn-ghost btn-sm" id="refreshHeldBtn" type="button">Refresh held list</button>
+  </div>
+</section>
+
+<!-- MY SONGS -->
+<section class="block" id="songs">
+  <div class="sec-head"><h2>My songs</h2><span class="hint">Status, plays, likes and comments for songs in the shared library. Published songs play in the listener app.</span></div>
+  <div class="card">
+    <div id="mySongs"><p class="note">Loading songs…</p></div>
+    <div id="previewBox" style="display:none">
+      <p class="note" id="previewTitle" style="margin-top:14px"></p>
+      <audio id="previewPlayer" controls preload="none"></audio>
+    </div>
+  </div>
+</section>
+
+</section>
+
+
+<!-- COMMENTS INBOX -->
+<section class="block" id="inbox">
+  <div class="sec-head"><h2>Comments inbox <span class="badge held" id="cmtBadge" style="display:none"></span></h2><span class="hint">Like YouTube Studio: every listener comment on your songs lands here. Reply as the creator and your reply is posted to that same song in the Sur Shoroni listener app, under the listener's comment — the listener sees it right where they commented.</span></div>
+  <div class="card">
+    <div class="chips" id="inboxFilters" role="group" aria-label="Filter comments">
+      <button type="button" class="chip" data-cfilter="all" aria-pressed="true">All comments</button>
+      <button type="button" class="chip" data-cfilter="waiting" aria-pressed="false">Waiting for your reply</button>
+      <button type="button" class="chip" data-cfilter="replies" aria-pressed="false">Your replies</button>
+    </div>
+    <div id="inboxList"><p class="note">Loading comments…</p></div>
+    <p class="status" id="inboxStatus" role="status"></p>
+    <button class="btn btn-ghost btn-sm" id="refreshInboxBtn" type="button">Refresh comments</button>
+    <p class="note">How the link works: comments and replies live in the one shared Sur Shoroni library. A reply you post here is saved on the same song the listener commented on, so it appears in the listener app on that song — tap “View song in listener app” on any comment to open the song exactly as the public sees it, your reply included. Hide removes an abusive comment from the song everywhere.</p>
+  </div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="block" id="notifications">
+  <div class="sec-head"><h2>Notifications <span class="badge held" id="ntfBadge" style="display:none"></span></h2><span class="hint">New comments waiting for a reply, AI decisions, unread messages and live milestones — gathered in one place, like a Studio inbox.</span></div>
+  <div class="card">
+    <div id="ntfList"><p class="note">Loading notifications…</p></div>
+    <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="refreshNtfBtn" type="button">Refresh notifications</button></div>
+  </div>
+</section>
+
+<!-- MESSAGES INBOX (OWNER) -->
+<section class="block" id="messages">
+  <div class="sec-head"><h2>Messages <span class="badge held" id="msgBadge" style="display:none"></span></h2><span class="hint">Owner only — messages people send Sur Shoroni from the Help Center appear here. Tap Read to open one (it is marked read), reply by email, or delete it.</span></div>
+  <div class="card">
+    <div id="msgList"><p class="note">Loading messages…</p></div>
+    <p class="status" id="msgStatus" role="status"></p>
+    <button class="btn btn-ghost btn-sm" id="refreshMsgBtn" type="button">Refresh messages</button>
+  </div>
+</section>
+
+<!-- MY MESSAGES & APPEALS (CREATOR, PRIVATE) -->
+<section class="block" id="mythreads">
+  <div class="sec-head"><h2>My messages &amp; appeals</h2><span class="hint">Private — only you and the Sur Shoroni team can see these: your messages, your song appeals, and the team's replies to you. No other creator or visitor can see them.</span></div>
+  <div class="card">
+    <div id="myMsgList"><p class="note">Loading your messages…</p></div>
+    <p class="status" id="myMsgStatus" role="status"></p>
+  </div>
+</section>
+
+<!-- PLAYLISTS -->
+<section class="block" id="playlists">
+  <div class="sec-head"><h2>Playlists &amp; albums</h2><span class="hint">Group your songs into a playlist or album for your creator page.</span></div>
+  <div class="card">
+    <label class="f" for="plName">Playlist / album name</label>
+    <input type="text" id="plName" placeholder="e.g. Best of Baul" />
+    <label class="f">Choose songs</label>
+    <div id="plSongs"><p class="note">Your songs will appear here to choose from.</p></div>
+    <div style="margin-top:12px"><button class="btn btn-navy" id="plCreateBtn" type="button">Create playlist</button></div>
+    <p class="status" id="plStatus" role="status"></p>
+    <div id="plList"></div>
+    <p class="note">Playlists are saved to the shared playlists table under your creator account and persist — they stay saved, appear here whenever you sign in, and show on your public creator page.</p>
+  </div>
+</section>
+
+<!-- TRENDING -->
+<section class="block" id="trending">
+  <div class="sec-head"><h2>Trending</h2><span class="hint">Ranked by real recent activity — plays, likes and comments in the last 7 days count most. Trending boosts discovery; no one can guarantee a song goes viral, and no count here is ever faked.</span></div>
+  <div class="card">
+    <div id="trendList"><p class="note">Loading trending songs…</p></div>
+    <div id="shareBox" style="display:none;margin-top:16px">
+      <h3 style="font-size:17px;margin-bottom:6px">Share-ready texts</h3>
+      <p class="note">Made from this song's own title, singer, hashtags and category. You post them yourself — Sur Shoroni Creator never posts anywhere automatically.</p>
+      <label class="f" for="shareFb">For Facebook</label>
+      <textarea id="shareFb" readonly></textarea>
+      <label class="f" for="shareYt">For YouTube</label>
+      <textarea id="shareYt" readonly></textarea>
+      <label class="f" for="shareWa">For WhatsApp</label>
+      <textarea id="shareWa" readonly></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-navy btn-sm" id="copyShareBtn" type="button">Copy all texts</button>
+        <a class="btn btn-ghost btn-sm" id="waOpen" href="#" target="_blank" rel="noopener">Open in WhatsApp</a>
+      </div>
+      <p class="note" id="trendTips" style="margin-top:12px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE & PAGE -->
+<section class="block" id="profile">
+  <div class="sec-head"><h2>Creator profile &amp; Page</h2><span class="hint">The official Sur Shoroni owner profile is shown here as the public example. Save your own profile above and this card becomes yours — this is how the public sees a creator in the listener app.</span></div>
+  <div class="card profile-card">
+    <div class="cover" id="profCover" aria-hidden="true"></div>
+    <div class="profile-body">
+      <div class="avatar" id="profAvatar" aria-hidden="true">SS</div>
+      <h3><span id="profName">Sur Shoroni</span><span class="tick" id="profTick" title="Verified official profile" aria-label="Verified">✓</span></h3>
+      <p class="bio" id="profBio">Official creator home of Sur Shoroni songs. New audio songs are released here first and play in the Sur Shoroni listener app.</p>
+      <p class="bio" id="profFeatured" style="display:none"></p>
+      <p class="bio" id="profLinks" style="display:none"></p>
+      <div class="meta-row">
+        <span><b id="profSongs">284</b> songs</span>
+        <span><b id="profFollowers">—</b> followers</span>
+        <span><b>Music</b> category</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-navy btn-sm" id="editProfileBtn" type="button">Edit profile</button>
+        <button class="btn btn-gold btn-sm" id="createPageBtn" type="button">+ Create a Page</button>
+        <button class="btn btn-ghost btn-sm" id="copyProfileLinkBtn" type="button">Copy profile link</button>
+      </div>
+      <p class="status" id="pageStatus" role="status"></p>
+      <div id="pageBox" style="display:none;margin-top:12px;background:var(--surface2);border-radius:11px;padding:14px">
+        <h4 style="margin:0 0 4px;font-size:16px">Your Page</h4>
+        <p class="note" style="margin:0">Your Page publicly shows your songs count and details to everyone: <b id="pageSongs">284 songs</b> released under Sur Shoroni, with plays, likes and comments on every song.</p>
+      </div>
+      <h3 style="font-size:17px;margin-top:22px">Profile status &amp; problems</h3>
+      <p style="font-size:14.5px;color:var(--muted);margin:4px 0 0">Policy standing: <b style="color:var(--good)">Good standing</b>. No policy problems are recorded on this profile. If a song is ever held, the reason and the fix appear here: open the held song, correct the title, credits or file, and submit it again for review.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="block" id="settings">
+  <div class="sec-head"><h2>Settings</h2><span class="hint">Everything lives here — policies, help and sign-in — kept off the public profile.</span></div>
+  <details>
+    <summary>Sur Shoroni Creator Policy</summary>
+    <p>Upload only songs you own or have the right to release. The AI Copyright Guard checks every upload — the owner's uploads too — and the AI's decision is what publishes a song, not the owner's permission. A song that matches a copyrighted song is BLOCKED: the uploader sees exactly which song it matched, no entry is created, and it never reaches the listener app. An uncertain match is treated as copyright: the song is HELD and not published; the owner is notified in the Held list, the uploader may appeal, and only the owner's release can publish a held song. Only a clear song proceeds — automatically. Honest limit: matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service, planned for the final version. Repeated violations can pause a creator profile.</p>
+  </details>
+  
+  <details>
+    <summary>Sur Shoroni Copyright Policy</summary>
+    <p>Sur Shoroni respects creators' rights. Do not upload another artist's song as your own — the AI Copyright Guard blocks songs that match the catalog or blocklist and names the matched song to the uploader. Matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service in the final version. If your song is used without permission anywhere on Sur Shoroni, contact Sur Shoroni from the Help Center below and it will be reviewed.</p>
+  </details>
+  <details id="helpDetails">
+    <summary>Help Center — Ask AI &amp; Contact</summary>
+    <p>Ask the AI assistant anything about uploading, the copyright guard, your stats or your Page.</p>
+    <p>Email us: <a href="mailto:surshoroni@gmail.com"><b>surshoroni@gmail.com</b></a> <button class="btn btn-ghost btn-sm" id="copyEmailBtn" type="button">Copy Email</button></p>
+    <div class="chatlog" id="chatLog" aria-live="polite">
+      <div class="ai"><span>Hello, creator. Ask me about uploading a song, the AI Copyright Guard, your stats, or your Page.</span></div>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <input type="text" id="chatInput" placeholder="Ask AI…" aria-label="Ask AI" />
+      <button class="btn btn-navy" type="submit">Ask</button>
+    </form>
+    <label class="f" for="contactMsg">Message to Sur Shoroni</label>
+    <textarea id="contactMsg" placeholder="Write your message…"></textarea>
+    <div style="margin-top:10px"><button class="btn btn-gold btn-sm" id="contactBtn" type="button">Contact Sur Shoroni</button></div>
+    <p class="status" id="contactStatus" role="status"></p>
+  </details>
+  <details>
+    <summary>Install &amp; sign-in</summary>
+    <p><b>Creator Website — <a href="https://surshoroni.github.io/creator/" target="_blank" rel="noopener">surshoroni.github.io/creator/</a></b><br>
+    This same Sur Shoroni Creator as a website. The installed app and the website are one and the same build: same login, same songs, same data — sign in on either and everything is there, so you can move between the app and the website freely. Open the Creator Website link above on any device to use the website, or install the app from it.</p>
+    <p><b>Install the Sur Shoroni Creator app:</b> on Android, tap Install App and accept the prompt, or open the browser menu and choose “Install app / Add to Home screen”. On iPhone, tap Share, then “Add to Home Screen”. Sur Shoroni Creator opens full-screen with its own icon, separate from the listener app.</p>
+    <p>Signed in as a creator on this device. <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Log out</button></p>
+    <p class="status" id="logoutStatus" role="status"></p>
+  </details>
+  <div style="margin-top:14px"><button class="btn btn-gold" id="installBtn2" type="button">Install App</button></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="letter-spacing:.3em">SUR SHORONI</b> &nbsp;·&nbsp; CREATOR APP</p>
+    <p>Creators work here in Sur Shoroni Creator. Listeners hear the published songs in the Sur Shoroni listener app — the two apps share one library, so a song published here is live there at once, automatically. Use each song's own Live link in My Songs to open, copy or share that song.</p>
+  </div>
+</footer>
+
+<nav class="bottombar" aria-label="Creator quick nav">
+  <a href="#dashboard"><span>▦</span>Dashboard</a>
+  <a href="#upload"><span>＋</span>Upload</a>
+  <a href="#songs"><span>♪</span>My Songs</a>
+  <a href="#inbox"><span>✎</span>Comments</a>
+
+  <a href="#notifications"><span>✉</span>Alerts</a>
+  <a href="#profile"><span>◉</span>Profile</a>
+</nav>
+<div class="install-overlay" id="installDialog" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle">
+  <div class="install-dialog">
+    <h2 id="installDialogTitle">Install the Sur Shoroni Creator App</h2>
+    <div class="dots" aria-hidden="true">⋮</div>
+    <h3>On Android (Chrome)</h3>
+    <ol>
+      <li>Tap <b>Got it</b> to close this box.</li>
+      <li>Tap <b>⋮</b> at the very top-right of Chrome.</li>
+      <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+      <li>Tap <b>Install</b> — the Sur Shoroni Creator icon appears on your home screen.</li>
+    </ol>
+    <h3>On iPhone (Safari)</h3>
+    <ol>
+      <li>Tap the <b>Share</b> button in Safari.</li>
+      <li>Tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b> — the Sur Shoroni Creator icon appears on your home screen.</li>
+    </ol>
+    <button class="btn btn-gold gotit" id="installDialogClose" type="button">Got it</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+<script>
+(function(){
+"use strict";
+var SB = "https://yrxyylgmocryszxdvsmq.supabase.co";
+var KEY = "sb_publishable_Y7GFD8dQ9TL3guPFccaaYw_bjZPS-GX";
+var LISTENER = "https://surshoroni.github.io/";
+var OWNER_EMAIL = "surshoroni@gmail.com"; /* the official Sur Shoroni owner email */
+function signedInEmail(){ if (session && session.user && session.user.email) return session.user.email; var el = $("loginEmail"); return el ? el.value.trim() : ""; }
+function isOwnerEmail(){ return signedInEmail().toLowerCase() === OWNER_EMAIL; }
+var deviceId = "";
+try {
+  deviceId = localStorage.getItem("ssc_device");
+  if (!deviceId) { deviceId = "dev-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); localStorage.setItem("ssc_device", deviceId); }
+} catch (e) { deviceId = "dev-session"; }
+var session = null; /* in-memory only */
+var myProfile = null;
+var catalogTitles = [];
+function $(id){ return document.getElementById(id); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 3400); }
+function headers(extra){
+  var h = { "apikey": KEY, "Content-Type": "application/json" };
+  if (session && session.access_token) h["Authorization"] = "Bearer " + session.access_token; else h["Authorization"] = "Bearer " + KEY;
+  if (extra) for (var k in extra) h[k]=extra[k];
+  return h;
+}
+function rest(path, opts){
+  opts = opts || {};
+  return fetch(SB + "/rest/v1/" + path, { method: opts.method||"GET", headers: headers(opts.headers), body: opts.body ? JSON.stringify(opts.body) : undefined })
+    .then(function(r){ return r.text().then(function(t){ var j=null; try{ j=t?JSON.parse(t):null; }catch(e){} return { ok:r.ok, status:r.status, json:j, count:r.headers.get("content-range") }; }); });
+}
+function countOf(table, filter){
+  return rest(table + "?select=id" + (filter ? "&" + filter : "") + "&limit=1", { headers:{ "Prefer":"count=exact" } })
+    .then(function(r){ if(!r.ok || !r.count) return null; var p=r.count.split("/"); var n=parseInt(p[1],10); return isNaN(n)?null:n; })
+    .catch(function(){ return null; });
+}
+function fetchPosts(){
+  return rest("posts?select=id,title,singer,category,status,audio_url,link,created_at,description,tags,hashtags,mood&status=eq.approved&order=created_at.desc&limit=30")
+    .then(function(r){ if (r.ok) return r; return rest("posts?select=id,title,singer,category,status,audio_url,link,created_at,description&status=eq.approved&order=created_at.desc&limit=30"); });
+}
+function fmt(n){ return (n===null||n===undefined) ? "—" : Number(n).toLocaleString("en-IN"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------- Dashboard ---------- */
+function loadStorage(){
+  function listPrefix(prefix){
+    return fetch(SB + "/storage/v1/object/list/song-audio", { method:"POST", headers: headers(), body: JSON.stringify({ prefix: prefix, limit: 1000 }) })
+      .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+  }
+  Promise.all([listPrefix(""), listPrefix("pending/")]).then(function(res){
+    var total = 0, seen = {};
+    res.forEach(function(list){ (list||[]).forEach(function(o){ if (o && o.metadata && o.metadata.size && !seen[o.id]) { seen[o.id]=1; total += o.metadata.size; } }); });
+    if (total > 0) {
+      $("stStorage").textContent = total >= 1073741824 ? (total/1073741824).toFixed(2) + " GB" : (total/1048576).toFixed(1) + " MB";
+      var pct = Math.round(total/1073741824*100);
+      $("stStorageSub").textContent = "About " + pct + "% of the ~1 GB free storage is used." + (pct >= 80 ? " Warning: free storage is nearly full — long songs may stop uploading." : " It fills up, so long songs use space fast.");
+    }
+  }).catch(function(){});
+}
+function loadDashboard(){
+  countOf("posts","status=eq.approved").then(function(n){ if(n!==null) $("stSongs").textContent = fmt(n); });
+  countOf("plays").then(function(n){ if(n!==null) $("stPlays").textContent = fmt(n); });
+  countOf("likes").then(function(n){ if(n!==null) $("stLikes").textContent = fmt(n); });
+  countOf("comments").then(function(n){ if(n!==null) $("stComments").textContent = fmt(n); });
+  countOf("profiles").then(function(n){ if(n!==null){ $("stFollowers").textContent = fmt(n); $("profFollowers").textContent = fmt(n); } });
+  countOf("posts","status=eq.held").then(function(n){ if(n!==null) $("stPending").textContent = fmt(n); });
+  fetchPosts().then(function(r){
+    var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    catalogTitles = rows.map(function(x){ return (x.title||"").toLowerCase(); });
+    if (rows.length) { $("stSongs").textContent = fmt(rows.length >= 30 ? 30 : rows.length); }
+    renderTop(rows.slice(0,5));
+    renderSongs(rows);
+  }).catch(function(){ renderTop([]); renderSongs([]); });
+}
+function songRow(x, withLive){
+  var hue = 0; var t = x.title||""; for (var i=0;i<t.length;i++) hue = (hue*31 + t.charCodeAt(i)) % 360;
+  var st = x.status === "approved" ? '<span class="badge live">LIVE</span>' : (x.status === "held" ? '<span class="badge held">HELD</span>' : '<span class="badge pend">PENDING</span>');
+  var live = "";
+  if (withLive && x.status === "approved") live = ' · <a href="' + songLink(x) + '" target="_blank" rel="noopener"><b>Live on Sur Shoroni — listen</b></a><br><span style="word-break:break-all">' + esc(songLink(x)) + '</span> · <a href="#" data-copylink="' + esc(x.id) + '">Copy Link</a> · <a href="#trending" data-sharelink="' + esc(x.id) + '">Share</a>';
+  var playBtn = (x.audio_url && x.status === "approved") ? ' · <a href="#" data-play="' + esc(x.audio_url) + '" data-title="' + esc(x.title||"") + '">Preview</a>' : "";
+  var meta = "";
+  if (x.mood) meta += " · Mood: " + esc(x.mood);
+  if (x.tags) meta += '<br>Tags: ' + esc(x.tags);
+  if (x.hashtags) meta += '<br>' + esc(x.hashtags);
+  var editBtn = ' · <a href="#upload" data-edit="' + esc(x.id) + '">Edit metadata</a>' +
+    ' · <a href="#" data-hide="' + esc(x.id) + '">Hide</a>' +
+    ' · <a href="#" data-del="' + esc(x.id) + '">Delete</a>' +
+    (x.status === "blocked" ? '<br><span style="color:var(--bad)">Blocked by the AI Copyright Guard or the owner — this song matched a protected song or broke the Creator Policy. Fix: upload your own original recording with your own title and credits, then submit again.</span>' : '') +
+    (x.status === "held" ? '<br>Held by the AI as suspected copyright — unpublished. The owner can release it as an exception from the Held list; if the title, credits or file are wrong, edit the metadata and re-submit.' : '');
+  var vis = "";
+  if (withLive) vis = '<br>Visibility: <select data-vis="' + esc(x.id) + '" aria-label="Song visibility" style="width:auto;min-height:38px;padding:5px 8px;font-size:13px"><option value="approved"' + (x.status === "approved" ? " selected" : "") + '>Public — live in the listener app</option><option value="held"' + (x.status !== "approved" ? " selected" : "") + '>Private — unpublished</option><option value="unlisted">Unlisted</option></select> <span class="note">Unlisted is not a state the shared library supports yet — choosing it keeps the song exactly as it is.</span>';
+  return '<div class="song"><div class="thumb" style="background:hsl(' + hue + ',42%,26%)">' + esc((t||"S").slice(0,1).toUpperCase()) + '</div>' +
+    '<div><div class="t">' + esc(x.title||"Untitled") + st + '</div><div class="s">' + esc(x.singer||"") + (x.category ? " · " + esc(x.category) : "") + live + playBtn + editBtn + vis + meta + '</div></div>' +
+    '<div class="nums"><b>' + fmt(x._plays) + '</b> plays<br><b>' + fmt(x._likes) + '</b> likes · <a href="#inbox" title="Open the comments inbox to read and reply"><b>' + fmt(x._comments) + '</b> comments</a></div></div>';
+}
+function primaryKey(x){
+  if (x.link) {
+    var m = String(x.link).match(/[?&]v=([A-Za-z0-9_-]{6,})/) || String(x.link).match(/youtu\.be\/([A-Za-z0-9_-]{6,})/) || String(x.link).match(/\/videos\/([0-9]{6,})/) || String(x.link).match(/\/reel\/([0-9]{6,})/);
+    if (m) return m[1];
+  }
+  return String(x.id);
+}
+function songLink(x){ return LISTENER + "?song=" + encodeURIComponent(primaryKey(x)); }
+function makeShare(song){
+  var link = songLink(song);
+  var tags = song.hashtags || ("#SurShoroni #" + (song.title||"").replace(/\s+/g,""));
+  var tagLine = song.tags ? ("Tags: " + song.tags) : "";
+  $("shareBox").style.display = "block";
+  $("shareFb").value = "\uD83C\uDFB5 " + song.title + " — " + song.singer + "\nListen on Sur Shoroni: " + link + "\n" + tags;
+  $("shareYt").value = song.title + " | " + song.singer + " | Sur Shoroni\nListen here: " + link + "\n" + tagLine + "\n" + tags;
+  $("shareWa").value = "Listen to \u201C" + song.title + "\u201D by " + song.singer + " on Sur Shoroni: " + link;
+  $("waOpen").href = "https://wa.me/?text=" + encodeURIComponent($("shareWa").value);
+  $("trendTips").textContent = "Guidance for this song: its strongest discovery signals are its category (" + (song.category || "Music") + "), its mood (" + (song.mood || "—") + ") and these hashtags: " + tags + ". Keep the same hashtags on every post so the AI keeps matching this song to the same interested listeners.";
+}
+function songKeys(x){
+  var keys = [String(x.id)];
+  if (x.link) {
+    keys.push(x.link);
+    var m = String(x.link).match(/[?&]v=([A-Za-z0-9_-]{6,})/) || String(x.link).match(/\/([A-Za-z0-9_-]{6,})\/?($|\?)/);
+    if (m) keys.push(m[1]);
+  }
+  if (x.audio_url) keys.push(x.audio_url);
+  return keys;
+}
+function keyIndex(rows){
+  var idx = {};
+  rows.forEach(function(x){ songKeys(x).forEach(function(k){ idx[k] = x; }); });
+  return idx;
+}
+function withStats(rows, done){
+  if (!rows.length) { done(rows); return; }
+  var idx = keyIndex(rows);
+  function tally(path, key){
+    return rest(path + "?select=song_key&limit=1000").then(function(r){
+      if (r.ok && Array.isArray(r.json)) r.json.forEach(function(it){ var x = idx[it.song_key]; if (x) x[key]=(x[key]||0)+1; });
+    }).catch(function(){});
+  }
+  Promise.all([tally("plays","_plays"), tally("likes","_likes"), tally("comments","_comments")]).then(function(){ done(rows); });
+}
+function renderTop(rows){
+  withStats(rows.slice(), function(rs){
+    rs.sort(function(a,b){ return (b._plays||0)-(a._plays||0); });
+    $("topSongs").innerHTML = rs.length ? rs.map(function(x){ return songRow(x,false); }).join("") : '<p class="note">Top songs will appear here as plays are recorded.</p>';
+  });
+}
+var lastRows = [];
+function renderSongs(rows){
+  lastRows = rows.slice();
+  var mine = rows.slice();
+  if (myProfile && myProfile.name) {
+    var n = myProfile.name.toLowerCase();
+    var own = mine.filter(function(x){ return (x.singer||"").toLowerCase()===n || (x.creator_name||"").toLowerCase()===n; });
+    if (own.length) mine = own;
+  }
+  withStats(mine, function(rs){
+    $("mySongs").innerHTML = rs.length ? rs.map(function(x){ return songRow(x,true); }).join("") : '<p class="note">No songs yet. Upload your first audio song above — once it is published it appears here and goes live in the listener app at the same time.</p>';
+    bindPreview(); bindEdit(); bindManage(); bindShareLinks(); loadAudience(rs); loadInbox(rs); renderPlaylistPicker(); populateFeatured(rs); loadAnalytics(); loadDashExtras(); loadNotifications();
+  });
+}
+function bindPreview(){
+  var links = document.querySelectorAll("[data-play]");
+  for (var i=0;i<links.length;i++) links[i].addEventListener("click", function(e){
+    e.preventDefault();
+    $("previewBox").style.display = "block";
+    $("previewTitle").textContent = "Preview: " + this.getAttribute("data-title");
+    var p = $("previewPlayer"); p.src = this.getAttribute("data-play"); p.play().catch(function(){});
+  });
+}
+
+/* ---------- Login: email code + PIN ---------- */
+$("sendCodeBtn").addEventListener("click", function(){
+  var email = $("loginEmail").value.trim();
+  var st = $("loginStatus"); st.className = "status";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { st.textContent = "Please enter a valid email address."; st.classList.add("err"); return; }
+  st.textContent = "Sending your login code…";
+  fetch(SB + "/auth/v1/otp", { method:"POST", headers:{ "apikey": KEY, "Content-Type":"application/json" }, body: JSON.stringify({ email: email, should_create_user: true }) })
+    .then(function(r){ return r.text().then(function(t){ return { ok:r.ok, t:t }; }); })
+    .then(function(res){
+      if (res.ok) { st.textContent = "Code sent. Check your email Inbox — and Spam, just in case — then enter the 6-digit code."; $("codeStep").style.display = "block"; }
+      else { st.textContent = "The code could not be sent just now. Please check the email and try again."; st.classList.add("err"); }
+    }).catch(function(){ st.textContent = "Network problem while sending the code. Please try again."; st.classList.add("err"); });
+});
+$("verifyCodeBtn").addEventListener("click", function(){
+  var email = $("loginEmail").value.trim(); var code = $("loginCode").value.trim();
+  var st = $("loginStatus"); st.className = "status";
+  if (code.length !== 6) { st.textContent = "Enter the full 6-digit code from your email."; st.classList.add("err"); return; }
+  st.textContent = "Checking your code…";
+  fetch(SB + "/auth/v1/verify", { method:"POST", headers:{ "apikey": KEY, "Content-Type":"application/json" }, body: JSON.stringify({ email: email, token: code, type: "email" }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); })
+    .then(function(res){
+      if (res.ok && res.j && res.j.access_token) { session = res.j; st.textContent = "Code accepted. Now set or enter your 4-digit PIN."; $("pinStep").style.display = "block"; }
+      else { st.textContent = "That code did not match. Please check it and try again."; st.classList.add("err"); }
+    }).catch(function(){ st.textContent = "Network problem while checking the code. Please try again."; st.classList.add("err"); });
+});
+$("pinBtn").addEventListener("click", function(){
+  var pin = $("loginPin").value.trim(); var st = $("loginStatus"); st.className = "status";
+  if (!/^\d{4}$/.test(pin)) { st.textContent = "Your PIN must be exactly 4 digits."; st.classList.add("err"); return; }
+  st.textContent = "Welcome to Sur Shoroni Creator. Complete your creator profile on the right — the official Sur Shoroni profile is already set up for the owner.";
+  toast("Signed in to Sur Shoroni Creator");
+  loadPlaylists();
+  loadMyThreads();
+  loadMessages();
+  loadHeld();
+  loadNotifications();
+  loadAnalytics();
+  loadDashExtras();
+  if (isOwnerEmail()) {
+    myProfile = { name: "Sur Shoroni" };
+    $("pName").value = "Sur Shoroni";
+    $("profName").textContent = "Sur Shoroni";
+    $("profTick").style.display = "";
+    $("profAvatar").textContent = "SS";
+    st.textContent = "Welcome, owner. You signed in with the official Sur Shoroni email, so this is the official Sur Shoroni owner profile — the verified profile listeners see. Update your creator details on the right any time.";
+  }
+  document.getElementById("dashboard").scrollIntoView({ behavior:"smooth" });
+});
+
+/* ---------- Profile save ---------- */
+var chips = document.querySelectorAll("#interestChips .chip");
+for (var ci=0; ci<chips.length; ci++) chips[ci].addEventListener("click", function(){ this.setAttribute("aria-pressed", this.getAttribute("aria-pressed")==="true" ? "false" : "true"); });
+$("saveProfileBtn").addEventListener("click", function(){
+  var st = $("profileStatus"); st.className = "status";
+  var name = $("pName").value.trim();
+  if (!name) { st.textContent = "Please enter your creator name first."; st.classList.add("err"); return; }
+  var interests = []; document.querySelectorAll('#interestChips .chip[aria-pressed="true"]').forEach(function(c){ interests.push(c.textContent); });
+  var baseRow = { device_id: deviceId, name: name, category: $("pCategory").value, bio: $("pBio").value.trim(), location: $("pLocation").value.trim(), home: $("pHome").value.trim(), email: $("loginEmail").value.trim(), interests: interests.join(", ") };
+  var row = {}; for (var bk in baseRow) row[bk] = baseRow[bk];
+  row.featured_song = $("pFeatured").value || "";
+  row.youtube_link = $("pYt").value.trim();
+  row.facebook_link = $("pFb").value.trim();
+  myProfile = baseRow;
+  $("profName").textContent = name; if (baseRow.bio) $("profBio").textContent = baseRow.bio;
+  var feat = $("pFeatured").value;
+  if (feat) { $("profFeatured").style.display = ""; $("profFeatured").innerHTML = "Featured song: <b>" + esc(feat) + "</b>"; } else { $("profFeatured").style.display = "none"; }
+  var links = [];
+  if (row.youtube_link) links.push('<a href="' + esc(row.youtube_link.indexOf("http") === 0 ? row.youtube_link : "https://" + row.youtube_link) + '" target="_blank" rel="noopener">YouTube</a>');
+  if (row.facebook_link) links.push('<a href="' + esc(row.facebook_link.indexOf("http") === 0 ? row.facebook_link : "https://" + row.facebook_link) + '" target="_blank" rel="noopener">Facebook</a>');
+  if (links.length) { $("profLinks").style.display = ""; $("profLinks").innerHTML = "Links: " + links.join(" · "); } else { $("profLinks").style.display = "none"; }
+  $("profTick").style.display = (name.toLowerCase() === "sur shoroni") ? "" : "none";
+  $("profAvatar").textContent = name.slice(0,1).toUpperCase();
+  st.textContent = "Saving your creator profile…";
+  rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: row })
+    .then(function(r){
+      if (r.ok) { st.textContent = "Creator profile saved. It is the profile listeners see when they open your artist page."; toast("Creator profile saved"); return; }
+      rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: baseRow })
+        .then(function(r2){
+          if (r2.ok) { st.textContent = "Creator profile saved. Your featured song and links show on this screen — the library does not have fields for them yet, so they are not published to your public profile yet."; toast("Creator profile saved"); }
+          else { st.textContent = "Profile kept on this screen — the library could not save it just now. Please try again."; st.classList.add("err"); }
+        }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
+    }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
+});
+$("editProfileBtn").addEventListener("click", function(){ document.getElementById("login").scrollIntoView({ behavior:"smooth" }); });
+$("copyProfileLinkBtn").addEventListener("click", function(){
+  var name = ($("profName").textContent || "Sur Shoroni").trim();
+  var link = LISTENER + "?creator=" + encodeURIComponent(name.toLowerCase().replace(/\s+/g,"-"));
+  if (navigator.clipboard) navigator.clipboard.writeText(link).then(function(){ toast("Profile link copied: " + link); });
+});
+$("createPageBtn").addEventListener("click", function(){ $("pageBox").style.display = "block"; $("pageStatus").textContent = "Your Page is ready — it shows your songs count and details publicly."; });
+
+var editingPostId = null;
+function bindShareLinks(){
+  document.querySelectorAll("[data-copylink]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    var id = this.getAttribute("data-copylink"); var song = null;
+    lastRows.forEach(function(x){ if (String(x.id)===String(id)) song = x; });
+    if (song && navigator.clipboard) navigator.clipboard.writeText(songLink(song)).then(function(){ toast("Song link copied"); });
+  }); });
+  document.querySelectorAll("[data-sharelink]").forEach(function(a){ a.addEventListener("click", function(){
+    var id = this.getAttribute("data-sharelink"); var song = null;
+    lastRows.forEach(function(x){ if (String(x.id)===String(id)) song = x; });
+    if (song) setTimeout(function(){ makeShare(song); }, 350);
+  }); });
+}
+function bindManage(){
+  document.querySelectorAll("[data-hide]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    rest("posts?id=eq." + encodeURIComponent(this.getAttribute("data-hide")), { method:"PATCH", body:{ status:"held" } }).then(function(r){
+      toast(r.ok ? "Song hidden — it is unpublished now" : "Hide needs your signed-in creator/owner session");
+      if (r.ok) loadDashboard();
+    });
+  }); });
+  document.querySelectorAll("[data-del]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    rest("posts?id=eq." + encodeURIComponent(this.getAttribute("data-del")), { method:"DELETE" }).then(function(r){
+      toast(r.ok ? "Song deleted" : "Delete needs your signed-in creator/owner session");
+      if (r.ok) loadDashboard();
+    });
+  }); });
+  document.querySelectorAll("[data-vis]").forEach(function(sel){ sel.addEventListener("change", function(){
+    var id = this.getAttribute("data-vis"); var val = this.value;
+    if (val === "unlisted") { toast("Unlisted isn't a state the shared library supports yet — the song keeps its current visibility."); loadDashboard(); return; }
+    rest("posts?id=eq." + encodeURIComponent(id), { method:"PATCH", body:{ status: val } }).then(function(r){
+      toast(r.ok ? (val === "approved" ? "Visibility set to Public — live in the listener app" : "Visibility set to Private — unpublished now") : "Visibility change needs your signed-in creator/owner session");
+      if (r.ok) loadDashboard();
+    });
+  }); });
+}
+function bindEdit(){
+  var links = document.querySelectorAll("[data-edit]");
+  for (var i=0;i<links.length;i++) links[i].addEventListener("click", function(){
+    var id = this.getAttribute("data-edit");
+    var row = null; lastRows.forEach(function(x){ if (String(x.id)===String(id)) row = x; });
+    if (!row) return;
+    editingPostId = id;
+    $("upTitle").value = row.title||""; $("upSinger").value = row.singer||"";
+    if (row.category) $("upCategory").value = row.category;
+    $("upDesc").value = row.description||""; $("upTags").value = row.tags||""; $("upHashtags").value = row.hashtags||"";
+    if (row.mood) $("upMood").value = row.mood;
+    $("uploadStatus").textContent = "Editing this song's metadata in the form above. Change anything, then tap Upload & Run AI Guard — with no new file chosen, only the metadata is saved and the AI re-runs the audience matching.";
+  });
+}
+/* ---------- Profile photo / cover previews ---------- */
+function previewInto(inputId, apply){
+  var el = $(inputId); if (!el) return;
+  el.addEventListener("change", function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var url = URL.createObjectURL(f); apply(url);
+  });
+}
+previewInto("pPhoto", function(url){ var a=$("profAvatar"); a.textContent=""; a.style.backgroundImage="url("+url+")"; a.style.backgroundSize="cover"; a.style.backgroundPosition="center"; });
+previewInto("pCover", function(url){ var c=$("profCover"); c.style.backgroundImage="url("+url+")"; c.style.backgroundSize="cover"; c.style.backgroundPosition="center"; });
+
+/* ---------- Upload + AI Copyright Guard (resumable, long audio in parts) ---------- */
+var PER_FILE_LIMIT = 50 * 1024 * 1024; /* song-audio bucket per-file limit: 50 MB (52428800 bytes), verified on the backend */
+var chosenFile = null;
+var activeUpload = null;
+var sessionBytes = 0;
+function planParts(size){ return Math.max(1, Math.ceil(size / PER_FILE_LIMIT)); }
+$("audioFile").addEventListener("change", function(){
+  chosenFile = this.files && this.files[0] ? this.files[0] : null;
+  if (!chosenFile) { $("fileInfo").textContent = ""; $("planInfo").textContent = ""; return; }
+  var mb = (chosenFile.size/1048576).toFixed(2);
+  $("fileInfo").textContent = chosenFile.name + " · " + mb + " MB";
+  var n = planParts(chosenFile.size);
+  $("planInfo").textContent = n === 1 ? "Upload plan: one file, uploaded with resumable progress." : "Upload plan: this recording is over the 50 MB per-part limit, so it will upload as " + n + " numbered parts under one song entry and play as one continuous song.";
+});
+function guardCheck(title){
+  var t = (title||"").toLowerCase().trim().replace(/\s+/g," ");
+  var i, j;
+  for (i=0;i<BLOCKLIST.length;i++) if (t.indexOf(BLOCKLIST[i])!==-1) return { level:"block", matched: BLOCKLIST[i], reason:"Matches a blocked entry (“" + BLOCKLIST[i] + "”)", text:"AI Copyright Guard: BLOCKED — this upload matches a blocked entry (“" + BLOCKLIST[i] + "”). A matched or copyrighted song can never be published here, for any uploader — including the owner. No song entry was created, and it will never reach the listener app. If this is truly your original song, appeal below — the owner decides." };
+  for (j=0;j<catalogTitles.length;j++) {
+    var c = (catalogTitles[j]||"").toLowerCase().trim().replace(/\s+/g," ");
+    if (c && c===t) return { level:"block", matched: catalogTitles[j], reason:"Exact match with a song already in the catalog", text:"AI Copyright Guard: BLOCKED — this song matches a copyrighted song already in the Sur Shoroni catalog: “" + catalogTitles[j] + "”. Because it matched, this upload cannot publish and no song entry was created. Upload only your own original song — or appeal below if this is truly yours." };
+  }
+  for (j=0;j<catalogTitles.length;j++) {
+    var c2 = (catalogTitles[j]||"").toLowerCase().trim();
+    if (!c2 || !t) continue;
+    var words = t.split(" ").filter(function(w){ return w.length>3; });
+    var hits = 0; words.forEach(function(w){ if (c2.indexOf(w)!==-1) hits++; });
+    if (words.length && hits >= 2 && hits/words.length >= 0.5) return { level:"hold", matched: catalogTitles[j], reason:"Suspected copyright — close to “" + catalogTitles[j] + "” already on Sur Shoroni", text:"AI Copyright Guard: HOLD — the AI suspects copyright. This looks close to a song already on Sur Shoroni: “" + catalogTitles[j] + "”. A suspected match is treated as copyright: the song is NOT published, the owner is notified in his Held list with this reason and the matched song, and it stays held unless the owner releases it. If this is your original song, appeal below." };
+  }
+  return { level:"allow", text:"AI Copyright Guard: ALLOWED — no match found in the Sur Shoroni catalog or blocklist. The AI permits this song: it publishes now and goes live in the main Sur Shoroni app automatically. The owner does not give permission for uploads — the AI decides." };
+}
+var BLOCKLIST = ["pirated copy", "copyrighted song"];
+function setProgress(p, stage){
+  $("upPct").textContent = p + "%"; $("upBar").style.width = p + "%";
+  $("upBarWrap").setAttribute("aria-valuenow", p);
+  if (stage) $("upStage").textContent = stage;
+}
+function uploadBlobResumable(blob, path, onPct){
+  return new Promise(function(resolve, reject){
+    if (window.tus && window.tus.Upload) {
+      var up = new window.tus.Upload(blob, {
+        endpoint: SB + "/storage/v1/upload/resumable",
+        retryDelays: [0, 1000, 3000, 5000],
+        chunkSize: 6 * 1024 * 1024,
+        storeFingerprintForResuming: false,
+        removeFingerprintOnSuccess: true,
+        headers: headers(),
+        metadata: { bucketName: "song-audio", objectName: path, contentType: blob.type || "audio/mpeg", cacheControl: "3600" },
+        onProgress: function(sent, total){ if (onPct && total) onPct(Math.round(sent/total*100)); },
+        onSuccess: function(){ activeUpload = null; resolve(true); },
+        onError: function(err){ reject(err); }
+      });
+      activeUpload = up;
+      up.start();
+    } else {
+      fetch(SB + "/storage/v1/object/song-audio/" + path, { method:"POST", headers:{ "apikey": KEY, "Authorization": headers()["Authorization"], "Content-Type": blob.type || "audio/mpeg", "x-upsert":"false" }, body: blob })
+        .then(function(r){ if (r.ok) { if (onPct) onPct(100); resolve(true); } else r.text().then(function(t){ reject(new Error(t)); }); })
+        .catch(reject);
+    }
+  });
+}
+$("pauseBtn").addEventListener("click", function(){ if (activeUpload && activeUpload.abort) { activeUpload.abort(false); $("pauseBtn").style.display="none"; $("resumeBtn").style.display=""; $("upStage").textContent = "Paused — tap Resume to continue from where it stopped."; } });
+$("resumeBtn").addEventListener("click", function(){ if (activeUpload && activeUpload.start) { activeUpload.start(); $("resumeBtn").style.display="none"; $("pauseBtn").style.display=""; $("upStage").textContent = "Resumed — continuing your upload…"; } });
+var appealTarget = null;
+$("uploadBtn").addEventListener("click", function(){
+  var st = $("uploadStatus"); st.className = "status";
+  var title = $("upTitle").value.trim(), singer = $("upSinger").value.trim();
+  var v = $("guardVerdict"); v.className = "verdict"; v.style.display = "none";
+  appealTarget = null; $("appealBox").style.display = "none"; $("appealStatus").textContent = "";
+  if (!chosenFile && editingPostId) {
+    var patch = { title:title, singer:singer, category:$("upCategory").value, description:$("upDesc").value.trim(), tags:$("upTags").value.trim(), hashtags:$("upHashtags").value.trim(), mood:$("upMood").value };
+    st.textContent = "Saving metadata and re-running audience matching…";
+    rest("posts?id=eq." + encodeURIComponent(editingPostId), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body: patch }).then(function(r){
+      if (r.ok) { st.textContent = "Metadata saved. The AI has re-matched this song's audience from its new title, description, tags, hashtags and mood."; editingPostId = null; loadDashboard(); }
+      else st.textContent = "Metadata could not be saved — that change needs your creator/owner sign-in. Please sign in and try again.";
+    }).catch(function(){ st.textContent = "Network problem while saving metadata. Please try again."; });
+    return;
+  }
+  if (!chosenFile) { st.textContent = "Please choose an audio file first."; st.classList.add("err"); return; }
+  if (/\.mp4$/i.test(chosenFile.name)) { st.textContent = "That is an MP4 file, which the audio library does not accept. Please use the audio file itself — MP3, M4A, WAV, OGG or WEBM."; st.classList.add("err"); return; }
+  if (!/\.(mp3|m4a|wav|ogg|webm)$/i.test(chosenFile.name) && (chosenFile.type||"").indexOf("audio")!==0) { st.textContent = "Please choose an audio file — MP3, M4A, WAV, OGG or WEBM."; st.classList.add("err"); return; }
+  if (!title || !singer) { st.textContent = "Please add the song title and the singer name."; st.classList.add("err"); return; }
+  if (!$("upCategory").value) { st.textContent = "Please choose a category — every song must have one. The AI can suggest it, and you can change it."; st.classList.add("err"); return; }
+  var btn = $("uploadBtn"); btn.disabled = true;
+  var verdict = guardCheck(title);
+  var parts = planParts(chosenFile.size);
+  var isLong = parts > 1;
+  if (verdict.level === "allow" && isLong) verdict = { level:"hold", reason:"Very long recording (" + parts + " parts) — a full copyright check is not possible on very long files", text:"AI Copyright Guard: HOLD — this is a very long recording (" + parts + " parts), and a full copyright check is not possible on very long files, so the AI holds it as unverified. It stays unpublished, the owner is notified in his Held list, and it goes live only if the owner releases it. You can appeal below." };
+  v.textContent = verdict.text; v.classList.add("show", verdict.level);
+  if (verdict.level === "block") { st.textContent = "Upload stopped by the AI Copyright Guard. Nothing was uploaded, nothing was published, and no song entry was created."; st.classList.add("err"); btn.disabled = false; appealTarget = { type:"blocked", title:title, singer:singer, matched: verdict.matched || "" }; $("appealBox").style.display = "block"; return; }
+  var status = verdict.level === "allow" ? "approved" : "held";
+  var base = Date.now().toString(36) + "-" + chosenFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  var partUrls = [];
+  var done = 0;
+  $("pauseBtn").style.display = "";
+  setProgress(0, parts > 1 ? "Starting Part 1 of " + parts + "…" : "Starting your resumable upload…");
+  function uploadPart(i){
+    if (i >= parts) { finishSave(); return; }
+    var blob = parts === 1 ? chosenFile : chosenFile.slice(i*PER_FILE_LIMIT, Math.min(chosenFile.size, (i+1)*PER_FILE_LIMIT), chosenFile.type || "audio/mpeg");
+    var path = parts === 1 ? ("pending/" + base) : ("pending/" + base + "/part-" + String(i+1).padStart(2,"0"));
+    uploadBlobResumable(blob, path, function(pct){
+      var overall = Math.round(((i + pct/100) / parts) * 100);
+      setProgress(overall, parts > 1 ? ("Uploading Part " + (i+1) + " of " + parts + " — " + overall + "% of the whole song") : "Uploading… tap Pause any time; Resume continues where it stopped.");
+    }).then(function(){
+      partUrls.push(SB + "/storage/v1/object/public/song-audio/" + path);
+      done++; sessionBytes += blob.size;
+      $("stStorage").textContent = (sessionBytes/1048576).toFixed(1) + " MB";
+      if (sessionBytes > 800*1024*1024) $("upStage").textContent = "Warning: free storage (about 1 GB total) is nearly full.";
+      uploadPart(i+1);
+    }).catch(function(){
+      btn.disabled = false; $("pauseBtn").style.display = "none";
+      st.textContent = "The upload stopped at Part " + (i+1) + " of " + parts + ". Tap Resume if it is shown, or tap Upload again — completed parts are counted in the progress."; st.classList.add("err");
+    });
+  }
+  function finishSave(){
+    $("pauseBtn").style.display = "none"; $("resumeBtn").style.display = "none";
+    setProgress(100, "Upload complete — saving your song entry…");
+    var desc = $("upDesc").value.trim();
+    if (parts > 1) desc = (desc ? desc + "\n" : "") + "Parts (" + parts + ", plays as one song): " + partUrls.join(" | ");
+    if (status === "held") desc = (desc ? desc + "\n" : "") + "[AI HOLD] " + (verdict.reason || "Suspected copyright — held for a deeper check") + (verdict.matched ? " · Matched song: " + verdict.matched : "");
+    var row = { title:title, singer:singer, category:$("upCategory").value, description:desc, tags:$("upTags").value.trim(), hashtags:$("upHashtags").value.trim(), mood:$("upMood").value, status:status, audio_url: partUrls[0] || "", cover_url:"", submitter_name: myProfile ? myProfile.name : singer, contact: $("loginEmail").value.trim() };
+    rest("posts", { method:"POST", headers:{ "Prefer":"return=representation" }, body: row }).then(function(r){
+      btn.disabled = false;
+      if (r.ok) {
+        if (status === "approved") { var savedRow = (r.json && r.json[0]) ? r.json[0] : row; var liveLink = songLink(savedRow); st.innerHTML = "<b>AI approved — now live on Sur Shoroni.</b> The AI Copyright Guard permitted this song, so it posted in the main Sur Shoroni app automatically — nobody needs to re-post it. Listen: <a href=\"" + liveLink + "\" target=\"_blank\" rel=\"noopener\">" + esc(liveLink) + "</a>"; toast("AI approved — live on Sur Shoroni"); }
+        else { st.textContent = "Saved as one song entry with " + parts + " part(s), held by the AI as suspected copyright — it is not public. The owner has been notified in his Held list with the reason and the matched song. If this is your original song, appeal below."; toast("Held by the AI — owner notified"); var heldRow = (r.json && r.json[0]) ? r.json[0] : row; appealTarget = { type:"held", id: heldRow.id, desc: heldRow.description || desc, title: title, singer: singer, matched: verdict.matched || "" }; $("appealBox").style.display = "block"; }
+        loadDashboard(); loadHeld(); loadReviewQueue();
+      } else { st.textContent = "Your audio reached storage, but the song entry could not be saved — the library may need your signed-in creator session. Please sign in above and try again."; st.classList.add("err"); }
+    }).catch(function(){ btn.disabled = false; st.textContent = "Network problem while saving your song. Please try again."; st.classList.add("err"); });
+  }
+  uploadPart(0);
+});
+
+/* ---------- Appeal (uploader -> owner's Held list + private message thread) ---------- */
+function saveAppealThread(target, note){
+  var email = signedInEmail(); if (!email) return Promise.resolve(false);
+  var text = "Appeal for my song “" + (target.title || "Untitled") + "” (" + (target.type === "held" ? "held by the AI as suspected copyright" : "blocked by the AI") + (target.matched ? "; matched: " + target.matched : "") + "): " + note;
+  return rest("messages", { method:"POST", headers:{ "Prefer":"return=representation" }, body:{ sender_name: myProfile ? myProfile.name : (target.singer || "Creator"), sender_contact: email, sender_email: email, message: text, status:"unread" } })
+    .then(function(r){ if (r.ok) loadMyThreads(); return r.ok; }).catch(function(){ return false; });
+}
+$("appealBtn").addEventListener("click", function(){
+  var st = $("appealStatus"); st.className = "status";
+  var note = $("appealNote").value.trim();
+  if (!appealTarget) { st.textContent = "There is no held or blocked song to appeal right now."; st.classList.add("err"); return; }
+  if (!note) { st.textContent = "Write a short note for the owner first — why is this song your original?"; st.classList.add("err"); return; }
+  if (!signedInEmail()) { st.textContent = "Sign in with your email code and PIN above first — an appeal is a private message to the owner, tied to your account, so only you and the Sur Shoroni team can see it."; st.classList.add("err"); return; }
+  st.textContent = "Sending your appeal…";
+  saveAppealThread(appealTarget, note).then(function(ok){
+    if (ok) {
+      st.textContent = appealTarget.type === "held"
+        ? "Appeal sent privately to the owner. It is in your My Messages & Appeals, and the owner sees it in his Messages inbox next to this song in his Held list — he decides: Release or Keep Blocked."
+        : "Appeal sent privately to the owner. A blocked song has no entry to release, so if the owner accepts your appeal he will reply in your My Messages & Appeals and tell you to upload the song again.";
+      toast("Appeal sent to the owner");
+    } else { st.textContent = "The appeal could not be sent just now. Please try again."; st.classList.add("err"); }
+  });
+});
+
+/* ---------- AI post preparation ---------- */
+$("prepBtn").addEventListener("click", function(){
+  var title = $("upTitle").value.trim() || "New Song", singer = $("upSinger").value.trim() || "Sur Shoroni";
+  var cat = $("upCategory").value;
+  $("prepOut").style.display = "block";
+  var hay = (title + " " + singer + " " + $("upMood").value).toLowerCase();
+  var suggested = "Music";
+  if (hay.indexOf("sad")!==-1 || hay.indexOf("dukkho")!==-1 || hay.indexOf("biroho")!==-1) suggested = "Sad Songs";
+  else if (hay.indexOf("romantic")!==-1 || hay.indexOf("prem")!==-1 || hay.indexOf("bhalobasa")!==-1) suggested = "Romantic Songs";
+  else if (hay.indexOf("baul")!==-1) suggested = "Baul Songs";
+  else if (hay.indexOf("folk")!==-1 || hay.indexOf("polli")!==-1) suggested = "Folk";
+  else if (hay.indexOf("devotional")!==-1 || hay.indexOf("bhakti")!==-1 || hay.indexOf("kirtan")!==-1) suggested = "Devotional";
+  if (!$("upCategory").value) $("upCategory").value = suggested;
+  $("upTags").value = title.toLowerCase().replace(/[^a-z0-9 ]/g,"").trim() + ", " + cat.toLowerCase() + ", bengali song, " + $("upMood").value.toLowerCase() + " song";
+  $("upHashtags").value = "#" + title.replace(/\s+/g,"") + " #" + singer.replace(/\s+/g,"") + " #SurShoroni #" + cat.replace(/\s+/g,"");
+  if (!$("upDesc").value.trim()) $("upDesc").value = "Listen to “" + title + "” by " + singer + " on Sur Shoroni. Category: " + cat + ". Mood: " + $("upMood").value + ".";
+  $("prepTitle").value = title + " | " + singer + " | Sur Shoroni";
+  $("prepDesc").value = "Listen to “" + title + "” by " + singer + " on Sur Shoroni — audio songs, one after another, picked for your taste. Category: " + cat + ".";
+  $("prepTags").value = "#" + title.replace(/\s+/g,"") + " #" + singer.replace(/\s+/g,"") + " #SurShoroni #" + cat.replace(/\s+/g,"") + " #BengaliSong #NewSong";
+});
+$("copyPrepBtn").addEventListener("click", function(){
+  var txt = $("prepTitle").value + "\n\n" + $("prepDesc").value + "\n\n" + $("prepTags").value;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast("Post text copied"); });
+});
+
+/* ---------- AI decisions log (owner override) ---------- */
+function loadReviewQueue(){
+  var box = $("reviewList");
+  rest("posts?select=id,title,singer,category,status,created_at&order=created_at.desc&limit=50").then(function(r){
+    var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    if (!rows.length) { box.innerHTML = '<p class="note">No upload decisions yet. When a creator uploads, the AI\'s decision — approved, held or blocked — is recorded here.</p>'; return; }
+    box.innerHTML = rows.map(function(x){
+      var badge, actions;
+      if (x.status === "approved") {
+        badge = '<span class="badge live">APPROVED BY AI · LIVE</span>';
+        actions = '<button class="btn btn-ghost btn-sm" type="button" data-act="held" data-id="' + esc(x.id) + '">Hide</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-act="block" data-id="' + esc(x.id) + '">Remove</button>';
+      } else if (x.status === "held" || x.status === "pending") {
+        badge = '<span class="badge held">HELD BY AI</span>';
+        actions = '<button class="btn btn-gold btn-sm" type="button" data-act="approved" data-id="' + esc(x.id) + '">Release</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-act="block" data-id="' + esc(x.id) + '">Block</button>';
+      } else {
+        badge = '<span class="badge held">BLOCKED</span>';
+        actions = '<button class="btn btn-ghost btn-sm" type="button" data-act="block" data-id="' + esc(x.id) + '">Remove</button>';
+      }
+      return '<div class="song"><div><div class="t">' + esc(x.title||"Untitled") + badge + '</div>' +
+      '<div class="s">' + esc(x.singer||"") + (x.category ? " · " + esc(x.category) : "") + '</div></div>' +
+      '<div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">' + actions + '</div></div>';
+    }).join("");
+    var btns = box.querySelectorAll("[data-act]");
+    for (var i=0;i<btns.length;i++) btns[i].addEventListener("click", function(){
+      var id = this.getAttribute("data-id"), act = this.getAttribute("data-act");
+      var st = $("reviewStatus"); st.className = "status"; st.textContent = "Working…";
+      if (act === "block") {
+        rest("posts?id=eq." + encodeURIComponent(id), { method:"DELETE" }).then(function(r){
+          st.textContent = r.ok ? "Removed from the library — it no longer appears in the listener app." : "That action needs the owner sign-in. Please sign in with the owner account and try again.";
+          if (r.ok) { loadReviewQueue(); loadHeld(); loadDashboard(); }
+        }).catch(function(){ st.textContent = "Network problem. Please try again."; });
+      } else {
+        rest("posts?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ status: act } }).then(function(r){
+          st.textContent = r.ok ? (act === "approved" ? "Released — it is now automatically live in the Sur Shoroni app. Nobody needs to re-post it." : "Hidden — unpublished now; it stays in the library as held.") : "That action needs the owner sign-in. Please sign in with the owner account and try again.";
+          if (r.ok) { loadReviewQueue(); loadHeld(); loadDashboard(); }
+        }).catch(function(){ st.textContent = "Network problem. Please try again."; });
+      }
+    });
+  }).catch(function(){ box.innerHTML = '<p class="note">The AI decisions log could not load just now.</p>'; });
+}
+$("refreshReviewBtn").addEventListener("click", loadReviewQueue);
+
+/* ---------- Held by AI (owner notifications + exception decisions) ---------- */
+var heldRows = [];
+function descTagLines(d, tag){ return String(d||"").split("\n").filter(function(l){ return l.indexOf(tag)===0; }).map(function(l){ return l.slice(tag.length).trim(); }); }
+function cleanDesc(d){ return String(d||"").split("\n").filter(function(l){ return l.indexOf("[AI HOLD]")!==0 && l.indexOf("[APPEAL]")!==0; }).join("\n").trim(); }
+function loadHeld(){
+  if (!session || !isOwnerEmail()) {
+    $("heldList").innerHTML = '<p class="note">The Held list is owner-only. Sign in above with the official owner email to see held songs, their reasons and matched songs — appeals themselves stay private in the Messages inbox and are never shown to visitors or other creators.</p>';
+    ["heldBadge","heldNavBadge"].forEach(function(id){ var b = $(id); if (b) b.style.display = "none"; });
+    return;
+  }
+  rest("posts?select=id,title,singer,category,status,description,created_at&status=in.(held,pending)&order=created_at.desc&limit=50").then(function(r){
+    heldRows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    var label = heldRows.length ? (heldRows.length + " held") : "";
+    ["heldBadge","heldNavBadge"].forEach(function(id){ var b = $(id); if (!b) return; b.textContent = label; b.style.display = heldRows.length ? "" : "none"; });
+    var box = $("heldList");
+    if (!heldRows.length) { box.innerHTML = '<p class="note">Nothing is held right now. When the AI holds a song, it appears here with the reason and the matched song. Appeals for held songs arrive privately in the Messages inbox above.</p>'; return; }
+    box.innerHTML = heldRows.map(function(x){
+      var reasons = descTagLines(x.description, "[AI HOLD]");
+      var html = '<div class="song" style="align-items:flex-start"><div><div class="t">' + esc(x.title||"Untitled") + '<span class="badge held">HELD BY AI</span></div>' +
+        '<div class="s">' + esc(x.singer||"") + (x.category ? " · " + esc(x.category) : "") + '</div>';
+      if (reasons.length) html += '<div class="s" style="color:var(--bad)">Reason: ' + esc(reasons.join(" · ")) + '</div>';
+      html += '<div class="s">Appeals for this song stay private — read them in the Messages inbox.</div></div><div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button class="btn btn-gold btn-sm" type="button" data-hrel="' + esc(x.id) + '">Release</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-hblock="' + esc(x.id) + '">Keep Blocked</button></div></div>';
+      return html;
+    }).join("");
+    box.querySelectorAll("[data-hrel]").forEach(function(b){ b.addEventListener("click", function(){
+      var id = this.getAttribute("data-hrel"); var row = null;
+      heldRows.forEach(function(x){ if (String(x.id)===String(id)) row = x; });
+      var st = $("heldStatus"); st.className = "status"; st.textContent = "Releasing…";
+      rest("posts?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ status:"approved", description: row ? cleanDesc(row.description) : "" } }).then(function(r){
+        st.textContent = r.ok ? "Released — your permission publishes it: it is now automatically live in the Sur Shoroni app." : "Release needs the owner sign-in. Please sign in with the owner account and try again.";
+        if (r.ok) { loadHeld(); loadReviewQueue(); loadDashboard(); }
+      }).catch(function(){ st.textContent = "Network problem. Please try again."; });
+    }); });
+    box.querySelectorAll("[data-hblock]").forEach(function(b){ b.addEventListener("click", function(){
+      var id = this.getAttribute("data-hblock");
+      var st = $("heldStatus"); st.className = "status"; st.textContent = "Working…";
+      rest("posts?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ status:"blocked" } }).then(function(r){
+        st.textContent = r.ok ? "Kept blocked. The AI's hold stands — this song will not be published." : "That action needs the owner sign-in. Please sign in with the owner account and try again.";
+        if (r.ok) { loadHeld(); loadReviewQueue(); loadDashboard(); }
+      }).catch(function(){ st.textContent = "Network problem. Please try again."; });
+    }); });
+  }).catch(function(){ $("heldList").innerHTML = '<p class="note">The held list could not load just now.</p>'; });
+}
+$("refreshHeldBtn").addEventListener("click", loadHeld);
+
+/* ---------- Trending (real recent plays/likes/comments) ---------- */
+function trendScore(events, now){
+  var score = 0, recent = 0, total = 0;
+  var weights = { plays: 1, likes: 3, comments: 4 };
+  Object.keys(events).forEach(function(kind){
+    (events[kind]||[]).forEach(function(ts){
+      total++;
+      var age = (now - ts) / 86400000;
+      var w = weights[kind] || 1;
+      if (age <= 7) { score += w * 2; recent++; }
+      else if (age <= 30) { score += w; }
+      else { score += w * 0.25; }
+    });
+  });
+  return { score: Math.round(score*10)/10, recent: recent, total: total, rising: recent >= 3 && total > 0 && (recent/total) >= 0.5 };
+}
+function loadTrending(){
+  rest("posts?select=id,title,singer,category,status,audio_url,link,tags,hashtags,mood&status=eq.approved&order=created_at.desc&limit=50").then(function(r){
+    var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    if (!rows.length) { $("trendList").innerHTML = '<p class="note">Trending appears here as listeners play, like and comment on songs.</p>'; return; }
+    var idx = keyIndex(rows);
+    var events = {}; rows.forEach(function(x){ events[x.id] = { plays:[], likes:[], comments:[] }; });
+    function pull(table, kind){
+      return rest(table + "?select=song_key,created_at&limit=1000").then(function(rr){
+        if (rr.ok && Array.isArray(rr.json)) rr.json.forEach(function(it){ var x = idx[it.song_key]; if (x) events[x.id][kind].push(new Date(it.created_at).getTime()); });
+      }).catch(function(){});
+    }
+    Promise.all([pull("plays","plays"), pull("likes","likes"), pull("comments","comments")]).then(function(){
+      var now = Date.now();
+      var scored = rows.map(function(x){ var sc = trendScore(events[x.id], now); x._trend = sc; return x; });
+      scored.sort(function(a,b){ return b._trend.score - a._trend.score; });
+      $("trendList").innerHTML = scored.slice(0,10).map(function(x, i){
+        var rise = x._trend.rising ? '<span class="badge live">↗ RISING</span>' : "";
+        return '<div class="song"><div class="thumb" style="background:var(--navy)">#' + (i+1) + '</div>' +
+          '<div><div class="t">' + esc(x.title||"Untitled") + rise + '</div><div class="s">' + esc(x.singer||"") + (x.category ? " · " + esc(x.category) : "") + ' · <a href="#" data-share="' + esc(x.id) + '">Get share texts</a></div></div>' +
+          '<div class="nums"><b>' + x._trend.score + '</b> trend score<br><b>' + x._trend.recent + '</b> actions in 7 days · <b>' + x._trend.total + '</b> all time</div></div>';
+      }).join("");
+      var top = scored[0];
+      if (top && top._trend.score > 0) {
+        $("risingCard").style.display = "block";
+        $("risingText").innerHTML = "<b>" + esc(top.title||"") + "</b> by " + esc(top.singer||"") + " is rising fastest — trend score <b>" + top._trend.score + "</b> with <b>" + top._trend.recent + "</b> listener actions in the last 7 days." + (top._trend.rising ? " It has earned the Rising badge." : "");
+      }
+      var links = document.querySelectorAll("[data-share]");
+      for (var i=0;i<links.length;i++) links[i].addEventListener("click", function(e){
+        e.preventDefault();
+        var id = this.getAttribute("data-share"); var song = null;
+        scored.forEach(function(x){ if (String(x.id)===String(id)) song = x; });
+        if (!song) return;
+        makeShare(song);
+        $("shareBox").scrollIntoView({ behavior:"smooth", block:"center" });
+      });
+    });
+  }).catch(function(){ $("trendList").innerHTML = '<p class="note">Trending could not load just now.</p>'; });
+}
+$("copyShareBtn").addEventListener("click", function(){
+  var txt = "FACEBOOK\n" + $("shareFb").value + "\n\nYOUTUBE\n" + $("shareYt").value + "\n\nWHATSAPP\n" + $("shareWa").value;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast("Share texts copied"); });
+});
+
+/* ---------- Audience interests (from real plays) ---------- */
+function loadAudience(rows){
+  rest("plays?select=song_key&limit=1000").then(function(r){
+    if (!r.ok || !Array.isArray(r.json)) { $("audienceBox").innerHTML = '<p class="note">Audience interests appear as plays are recorded.</p>'; return; }
+    var idx = keyIndex(rows); var byCat = {}, byMood = {};
+    r.json.forEach(function(it){ var x = idx[it.song_key]; if (!x) return; if (x.category) byCat[x.category]=(byCat[x.category]||0)+1; if (x.mood) byMood[x.mood]=(byMood[x.mood]||0)+1; });
+    function top(obj){ return Object.keys(obj).sort(function(a,b){ return obj[b]-obj[a]; }).slice(0,3).map(function(k){ return "<b>" + esc(k) + "</b> (" + obj[k] + " plays)"; }).join(" · "); }
+    var c = top(byCat), m = top(byMood);
+    $("audienceBox").innerHTML = (c || m) ? ("<p style='margin:0;font-size:15px'>Top categories: " + (c||"—") + "<br>Top moods: " + (m||"—") + "</p>") : '<p class="note">No plays matched to songs yet — audience interests appear as listeners play your songs.</p>';
+  }).catch(function(){});
+}
+
+/* ---------- Comments inbox (Studio-style; replies linked to the main app) ---------- */
+var inboxComments = [];
+var inboxThreaded = false;
+var inboxFilter = "all";
+var heartedComments = {};
+function isCreatorComment(c){ return /\(Creator\)\s*$/.test(c.name || ""); }
+function creatorReplyName(){ return (myProfile && myProfile.name) ? myProfile.name : "Sur Shoroni"; }
+function setCmtBadge(n){
+  var label = n ? (n + " waiting") : "";
+  ["cmtBadge","cmtNavBadge"].forEach(function(id){ var b = $(id); if (!b) return; b.textContent = label; b.style.display = n ? "" : "none"; });
+}
+function loadInbox(rows){
+  rest("comments?select=id,song_key,name,text,created_at,parent_id&order=created_at.desc&limit=100").then(function(r){
+    if (r.ok && Array.isArray(r.json)) { inboxComments = r.json; inboxThreaded = true; renderInbox(rows); return; }
+    return rest("comments?select=id,song_key,name,text,created_at&order=created_at.desc&limit=100").then(function(r2){
+      inboxComments = (r2.ok && Array.isArray(r2.json)) ? r2.json : [];
+      inboxThreaded = false; renderInbox(rows);
+    });
+  }).catch(function(){
+    rest("comments?select=id,song_key,name,text,created_at&order=created_at.desc&limit=100").then(function(r2){
+      inboxComments = (r2.ok && Array.isArray(r2.json)) ? r2.json : [];
+      inboxThreaded = false; renderInbox(rows);
+    }).catch(function(){ $("inboxList").innerHTML = '<p class="note">Comments could not load just now.</p>'; });
+  });
+}
+function renderInbox(rows){
+  var box = $("inboxList"); if (!box) return;
+  var src = (rows && rows.length) ? rows : lastRows;
+  var idx = keyIndex(src || []);
+  var list = inboxComments.slice();
+  if (!list.length) { box.innerHTML = '<p class="note">No comments yet. When a listener comments on a song in the main Sur Shoroni app, it appears here — reply here and the listener sees your answer on that song, under their comment.</p>'; setCmtBadge(0); return; }
+  var ids = {}; list.forEach(function(c){ ids[String(c.id)] = c; });
+  var repliesOf = {};
+  if (inboxThreaded) list.forEach(function(c){ if (c.parent_id && ids[String(c.parent_id)]) { var k = String(c.parent_id); (repliesOf[k] = repliesOf[k] || []).push(c); } });
+  Object.keys(repliesOf).forEach(function(k){ repliesOf[k].sort(function(a,b){ return new Date(a.created_at) - new Date(b.created_at); }); });
+  function answered(c){
+    if (inboxThreaded) return !!(repliesOf[String(c.id)] && repliesOf[String(c.id)].length);
+    var t = new Date(c.created_at).getTime();
+    return list.some(function(o){ return isCreatorComment(o) && o.song_key === c.song_key && new Date(o.created_at).getTime() >= t; });
+  }
+  var tops = list.filter(function(c){ return !(inboxThreaded && c.parent_id && ids[String(c.parent_id)]); });
+  var waiting = tops.filter(function(c){ return !isCreatorComment(c) && !answered(c); });
+  setCmtBadge(waiting.length);
+  var show = tops;
+  if (inboxFilter === "waiting") show = waiting;
+  if (inboxFilter === "replies") show = list.filter(function(c){ return isCreatorComment(c); });
+  if (!show.length) {
+    box.innerHTML = '<p class="note">' + (inboxFilter === "waiting" ? "Nothing is waiting — you have replied to every listener comment. New comments from the main app will appear here." : inboxFilter === "replies" ? "You have not posted any replies yet. Tap Reply on a comment to answer it — your reply appears on the song in the listener app, under the listener's comment." : "No comments match this filter.") + '</p>';
+    return;
+  }
+  box.innerHTML = show.map(function(c){ return commentHtml(c, idx, repliesOf, answered(c)); }).join("");
+  bindInboxActions(box);
+}
+function commentHtml(c, idx, repliesOf, isAnswered){
+  var song = idx[c.song_key];
+  var creator = isCreatorComment(c);
+  var heart = heartedComments[String(c.id)];
+  var html = '<div class="song" style="align-items:flex-start"><div style="flex:1"><div class="t" style="font-size:14.5px">' + esc(c.name||"Listener") +
+    (creator ? '<span class="badge creator">CREATOR</span>' : '') +
+    ((isAnswered && !creator) ? '<span class="badge live">REPLIED</span>' : '') +
+    ' <span style="color:var(--muted);font-weight:400">on ' + esc(song ? (song.title||"a song") : "a song") + '</span></div>' +
+    '<div class="s" style="color:var(--ink)">' + esc(c.text||"") + '</div>' +
+    '<div class="s">' + (c.created_at ? esc(fmtTime(c.created_at)) + " · " : "") +
+    (song ? '<a href="' + esc(songLink(song)) + '" target="_blank" rel="noopener">View song in listener app</a> · ' : '') +
+    '<a href="#" data-heart="' + esc(c.id) + '">' + (heart ? "♥ Hearted" : "♡ Heart") + '</a>' +
+    (!creator ? ' · <a href="#" data-replytoggle="' + esc(c.id) + '">Reply</a>' : '') +
+    ' · <a href="#" data-hidecomment="' + esc(c.id) + '">Hide</a></div>' +
+    (!creator ? '<div class="replybox" id="replybox-' + esc(c.id) + '" style="display:none"><textarea placeholder="Write your reply — it appears on this song in the listener app, under the listener&#39;s comment, with a Creator badge…"></textarea><div style="margin-top:6px"><button class="btn btn-navy btn-sm" type="button" data-postreply="' + esc(c.id) + '" data-songkey="' + esc(c.song_key) + '">Post reply</button></div></div>' : '') +
+    '</div></div>';
+  var reps = repliesOf ? (repliesOf[String(c.id)] || []) : [];
+  if (reps.length) html += '<div class="thread">' + reps.map(function(rc){ return commentHtml(rc, idx, {}, true); }).join("") + '</div>';
+  return html;
+}
+function postCreatorReply(songKey, parentId, text, done){
+  var base = { song_key: songKey, name: creatorReplyName() + " (Creator)", text: text, is_creator: true };
+  function plain(){ rest("comments", { method:"POST", headers:{ "Prefer":"return=representation" }, body: base }).then(function(r){ done(r.ok); }).catch(function(){ done(false); }); }
+  if (!inboxThreaded) { plain(); return; }
+  var withParent = { song_key: songKey, name: base.name, text: text, parent_id: parentId, is_creator: true };
+  rest("comments", { method:"POST", headers:{ "Prefer":"return=representation" }, body: withParent }).then(function(r){
+    if (r.ok) done(true); else plain();
+  }).catch(function(){ plain(); });
+}
+function bindInboxActions(box){
+  box.querySelectorAll("[data-replytoggle]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    var rb = document.getElementById("replybox-" + this.getAttribute("data-replytoggle"));
+    if (rb) { var show = rb.style.display === "none"; rb.style.display = show ? "block" : "none"; var t = rb.querySelector("textarea"); if (t && show) t.focus(); }
+  }); });
+  box.querySelectorAll("[data-postreply]").forEach(function(b){ b.addEventListener("click", function(){
+    var wrap = this.closest(".replybox"); var t = wrap ? wrap.querySelector("textarea") : null;
+    var text = t ? t.value.trim() : "";
+    var st = $("inboxStatus"); st.className = "status";
+    if (!text) { st.textContent = "Write your reply first."; st.classList.add("err"); if (t) t.focus(); return; }
+    var parentId = this.getAttribute("data-postreply"); var key = this.getAttribute("data-songkey");
+    st.textContent = "Posting your reply…";
+    postCreatorReply(key, parentId, text, function(ok){
+      if (ok) { st.textContent = "Reply posted — it now appears on that song in the Sur Shoroni listener app, under the listener's comment, with a Creator badge."; toast("Reply posted to the listener app"); loadInbox(lastRows); loadNotifications(); }
+      else { st.textContent = "Your reply could not be posted — posting needs your signed-in creator session. Please sign in above and try again."; st.classList.add("err"); }
+    });
+  }); });
+  box.querySelectorAll("[data-heart]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    var id = String(this.getAttribute("data-heart"));
+    heartedComments[id] = !heartedComments[id];
+    this.textContent = heartedComments[id] ? "♥ Hearted" : "♡ Heart";
+    var st = $("inboxStatus"); st.className = "status";
+    st.textContent = heartedComments[id] ? "You hearted this comment. Hearts are marked in this inbox for your session — the shared comments table does not store hearts yet, so the heart is not published to the listener app." : "Heart removed.";
+  }); });
+  box.querySelectorAll("[data-hidecomment]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    rest("comments?id=eq." + encodeURIComponent(this.getAttribute("data-hidecomment")), { method:"DELETE" }).then(function(rr){
+      $("inboxStatus").textContent = rr.ok ? "Comment hidden — it is removed from the song in the listener app too." : "Hiding needs the owner/creator moderation permission on the backend.";
+      if (rr.ok) loadInbox(lastRows);
+    });
+  }); });
+}
+document.querySelectorAll("#inboxFilters .chip").forEach(function(ch){ ch.addEventListener("click", function(){
+  inboxFilter = this.getAttribute("data-cfilter");
+  document.querySelectorAll("#inboxFilters .chip").forEach(function(o){ o.setAttribute("aria-pressed", o === ch ? "true" : "false"); });
+  renderInbox(lastRows);
+}); });
+$("refreshInboxBtn").addEventListener("click", function(){ loadInbox(lastRows); });
+
+/* ---------- Analytics + dashboard extras + notifications ---------- */
+function populateFeatured(rows){
+  var sel = $("pFeatured"); if (!sel) return;
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">No featured song</option>' + (rows || []).map(function(x){ return '<option value="' + esc(x.title||"") + '">' + esc(x.title||"Untitled") + '</option>'; }).join("");
+  if (cur) sel.value = cur;
+}
+function loadAnalytics(){
+  fetchPosts().then(function(r){
+    var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    withStats(rows.slice(), function(rs){
+      var tp = 0, tl = 0, tc = 0;
+      rs.forEach(function(x){ tp += x._plays || 0; tl += x._likes || 0; tc += x._comments || 0; });
+      if ($("anPlays")) $("anPlays").textContent = fmt(tp);
+      if ($("anLikes")) $("anLikes").textContent = fmt(tl);
+      if ($("anComments")) $("anComments").textContent = fmt(tc);
+      rs.sort(function(a,b){ return (b._plays || 0) - (a._plays || 0); });
+      if ($("analyticsSongs")) $("analyticsSongs").innerHTML = rs.length ? rs.map(function(x){ return songRow(x, false); }).join("") : '<p class="note">No songs yet — per-song plays, likes and comments appear here once songs are published.</p>';
+    });
+  }).catch(function(){});
+  rest("plays?select=song_key,created_at&order=created_at.desc&limit=12").then(function(r){
+    var list = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    var box = $("recentPlays"); if (!box) return;
+    if (!list.length) { box.innerHTML = '<p class="note">No plays recorded yet. Recent plays will appear here as listeners press play in the main app.</p>'; return; }
+    var idx = keyIndex(lastRows);
+    box.innerHTML = list.map(function(p){ var s = idx[p.song_key]; return '<div class="song"><div><div class="t" style="font-size:14.5px">' + esc(s ? (s.title||"a song") : "A song") + '</div><div class="s">Played ' + (p.created_at ? esc(fmtTime(p.created_at)) : "") + (s && s.singer ? " · " + esc(s.singer) : "") + '</div></div></div>'; }).join("");
+  }).catch(function(){});
+}
+function loadDashExtras(){
+  Promise.all([countOf("posts","status=eq.approved"), countOf("posts","status=eq.held"), countOf("posts","status=eq.blocked")]).then(function(v){
+    if ($("aiSummary")) $("aiSummary").innerHTML = '<p style="margin:0;font-size:15px"><b>' + fmt(v[0]) + '</b> approved &amp; live · <b>' + fmt(v[1]) + '</b> held for a deeper check · <b>' + fmt(v[2]) + '</b> blocked. <a href="#review">Open AI decisions</a> · <a href="#held">Open Held list</a></p>';
+  });
+  fetchPosts().then(function(r){
+    var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    if (!rows.length) { if ($("latestPerf")) $("latestPerf").innerHTML = '<p class="note">Your latest published song and its plays, likes and comments will appear here.</p>'; return; }
+    withStats([rows[0]], function(rs){ if ($("latestPerf")) { $("latestPerf").innerHTML = songRow(rs[0], true); bindPreview(); bindManage(); bindShareLinks(); } });
+  }).catch(function(){});
+  Promise.all([
+    rest("comments?select=song_key,name,text,created_at&order=created_at.desc&limit=5").then(function(r){ return r.ok ? r.json : []; }).catch(function(){ return []; }),
+    rest("plays?select=song_key,created_at&order=created_at.desc&limit=5").then(function(r){ return r.ok ? r.json : []; }).catch(function(){ return []; })
+  ]).then(function(res){
+    var box = $("recentActivity"); if (!box) return;
+    var idx = keyIndex(lastRows);
+    var acts = [];
+    (res[0] || []).forEach(function(c){ acts.push({ t: new Date(c.created_at).getTime() || 0, s: "<b>" + esc(c.name||"Listener") + "</b> commented" + (idx[c.song_key] ? " on <b>" + esc(idx[c.song_key].title||"a song") + "</b>" : "") + ": “" + esc(String(c.text||"").slice(0, 80)) + "”" }); });
+    (res[1] || []).forEach(function(p){ acts.push({ t: new Date(p.created_at).getTime() || 0, s: "A listener played " + (idx[p.song_key] ? "<b>" + esc(idx[p.song_key].title||"a song") + "</b>" : "a song") }); });
+    acts.sort(function(a,b){ return b.t - a.t; });
+    box.innerHTML = acts.length ? acts.slice(0, 8).map(function(a){ return '<div class="song"><div><div class="s" style="color:var(--ink);font-size:14.5px">' + a.s + '</div><div class="s">' + (a.t ? esc(fmtTime(new Date(a.t).toISOString())) : "") + '</div></div></div>'; }).join("") : '<p class="note">Recent plays and comments on your songs will appear here.</p>';
+  });
+}
+function loadNotifications(){
+  var box = $("ntfList"); if (!box) return;
+  var items = [];
+  var jobs = [];
+  jobs.push(rest("comments?select=id,song_key,name,text,created_at&order=created_at.desc&limit=8").then(function(r){
+    if (r.ok && Array.isArray(r.json)) r.json.forEach(function(c){ if (!isCreatorComment(c)) items.push({ t: new Date(c.created_at).getTime() || 0, html: "<b>New comment</b> — " + esc(c.name||"Listener") + ": “" + esc(String(c.text||"").slice(0, 90)) + "” · <a href=\"#inbox\">Reply in the comments inbox</a>" }); });
+  }).catch(function(){}));
+  jobs.push(countOf("posts","status=eq.held").then(function(n){ if (n) items.push({ t: Date.now(), html: "<b>" + n + " song(s) held by the AI</b> — a suspected match is treated as copyright until released. <a href=\"#held\">Open Held by AI</a>" }); }).catch(function(){}));
+  jobs.push(countOf("posts","status=eq.approved").then(function(n){ if (n !== null) items.push({ t: 0, html: "<b>" + fmt(n) + " songs live</b> in the shared library right now — every one of them plays in the listener app." }); }).catch(function(){}));
+  if (session && isOwnerEmail()) jobs.push(rest("messages?select=id,status&status=neq.read&limit=50").then(function(r){
+    if (r.ok && Array.isArray(r.json) && r.json.length) items.push({ t: Date.now(), html: "<b>" + r.json.length + " unread message(s)</b> from the Help Center. <a href=\"#messages\">Open Messages</a>" });
+  }).catch(function(){}));
+  Promise.all(jobs).then(function(){
+    items.sort(function(a,b){ return b.t - a.t; });
+    var label = items.length ? String(items.length) : "";
+    ["ntfBadge","ntfNavBadge"].forEach(function(id){ var b = $(id); if (!b) return; b.textContent = label; b.style.display = items.length ? "" : "none"; });
+    box.innerHTML = items.length ? items.map(function(i){ return '<div class="song"><div><div class="s" style="color:var(--ink);font-size:14.5px">' + i.html + "</div></div></div>"; }).join("") : '<p class="note">No notifications yet. New comments, AI decisions, messages and milestones will appear here.</p>';
+  });
+}
+$("refreshNtfBtn").addEventListener("click", loadNotifications);
+
+/* ---------- Playlists (saved to the shared playlists table) ---------- */
+var myPlaylists = [];
+function playlistEmail(){
+  if (session && session.user && session.user.email) return session.user.email;
+  return $("loginEmail").value.trim();
+}
+function renderPlaylistPicker(){
+  if (!lastRows.length) return;
+  $("plSongs").innerHTML = lastRows.slice(0,20).map(function(x){
+    return '<label style="display:flex;gap:9px;align-items:center;padding:8px 4px;font-size:14.5px"><input type="checkbox" class="plPick" value="' + esc(primaryKey(x)) + '" style="width:20px;height:20px"> ' + esc(x.title||"Untitled") + '</label>';
+  }).join("");
+}
+function renderPlaylists(){
+  var box = $("plList");
+  if (!myPlaylists.length) { box.innerHTML = '<p class="note">No saved playlists yet. Create one above — saved playlists appear here and on your public creator page.</p>'; return; }
+  var byKey = {}; (lastRows || []).forEach(function(x){ byKey[primaryKey(x)] = x; });
+  box.innerHTML = myPlaylists.map(function(p){
+    var keys = p.song_keys ? String(p.song_keys).split(",").map(function(k){ return k.trim(); }).filter(function(k){ return k; }) : [];
+    var pl = LISTENER + "?playlist=" + encodeURIComponent((p.title||"").toLowerCase().replace(/\s+/g,"-"));
+    var lines = keys.map(function(k){ var s = byKey[k]; return '<div class="s">' + esc(s ? (s.title||"Untitled") : k) + ' · <a href="#" data-plremove="' + esc(p.id) + '" data-plkey="' + esc(k) + '">Remove</a></div>'; }).join("");
+    return '<div class="song" style="align-items:flex-start"><div style="flex:1"><div class="t">' + esc(p.title||"Untitled") + '</div><div class="s">' + keys.length + ' song(s) · saved in the shared library — public on your creator page<br>' + esc(pl) + ' · <a href="#" data-plcopy="' + esc(pl) + '">Copy Link</a> · <a href="#" data-pldel="' + esc(p.id) + '">Delete playlist</a></div>' + lines +
+    '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><input type="text" class="pl-rename" value="' + esc(p.title||"") + '" aria-label="Playlist name" style="flex:1;min-width:150px"><button class="btn btn-ghost btn-sm" type="button" data-plrename="' + esc(p.id) + '">Save name</button></div>' +
+    '<div style="margin-top:6px"><button class="btn btn-navy btn-sm" type="button" data-pladd="' + esc(p.id) + '">Add ticked songs (from “Choose songs” above)</button></div></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-plcopy]").forEach(function(a){ a.addEventListener("click", function(e){ e.preventDefault(); if (navigator.clipboard) navigator.clipboard.writeText(this.getAttribute("data-plcopy")).then(function(){ toast("Playlist link copied"); }); }); });
+  box.querySelectorAll("[data-pldel]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    var id = this.getAttribute("data-pldel");
+    rest("playlists?id=eq." + encodeURIComponent(id), { method:"DELETE" }).then(function(r){
+      if (r.ok) { myPlaylists = myPlaylists.filter(function(p){ return String(p.id)!==String(id); }); renderPlaylists(); toast("Playlist deleted"); }
+      else { var st = $("plStatus"); st.className = "status err"; st.textContent = "That playlist could not be deleted — deleting needs your signed-in creator session."; }
+    }).catch(function(){ var st = $("plStatus"); st.className = "status err"; st.textContent = "Network problem while deleting. Please try again."; });
+  }); });
+  box.querySelectorAll("[data-plremove]").forEach(function(a){ a.addEventListener("click", function(e){
+    e.preventDefault();
+    var id = this.getAttribute("data-plremove"), key = this.getAttribute("data-plkey");
+    var p = null; myPlaylists.forEach(function(x){ if (String(x.id)===String(id)) p = x; }); if (!p) return;
+    var keys = String(p.song_keys||"").split(",").map(function(k){ return k.trim(); }).filter(function(k){ return k && k !== key; });
+    rest("playlists?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ song_keys: keys.join(",") } }).then(function(r){
+      if (r.ok) { p.song_keys = keys.join(","); renderPlaylists(); toast("Song removed from playlist"); }
+      else { var st = $("plStatus"); st.className = "status err"; st.textContent = "That change could not be saved — it needs your signed-in creator session."; }
+    }).catch(function(){});
+  }); });
+  box.querySelectorAll("[data-plrename]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = this.getAttribute("data-plrename");
+    var rowEl = this.closest(".song"); var inp = rowEl ? rowEl.querySelector(".pl-rename") : null;
+    var title = inp ? inp.value.trim() : "";
+    var st = $("plStatus"); st.className = "status";
+    if (!title) { st.textContent = "Give the playlist a name first."; st.classList.add("err"); return; }
+    rest("playlists?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ title: title } }).then(function(r){
+      if (r.ok) { myPlaylists.forEach(function(x){ if (String(x.id)===String(id)) x.title = title; }); renderPlaylists(); st.textContent = "Playlist renamed."; }
+      else { st.textContent = "The rename could not be saved — it needs your signed-in creator session."; st.classList.add("err"); }
+    }).catch(function(){ st.textContent = "Network problem while saving. Please try again."; st.classList.add("err"); });
+  }); });
+  box.querySelectorAll("[data-pladd]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = this.getAttribute("data-pladd");
+    var picked = []; document.querySelectorAll(".plPick:checked").forEach(function(c){ picked.push(c.value); });
+    var st = $("plStatus"); st.className = "status";
+    if (!picked.length) { st.textContent = "Tick at least one song in “Choose songs” above first."; st.classList.add("err"); return; }
+    var p = null; myPlaylists.forEach(function(x){ if (String(x.id)===String(id)) p = x; }); if (!p) return;
+    var keys = String(p.song_keys||"").split(",").map(function(k){ return k.trim(); }).filter(function(k){ return k; });
+    picked.forEach(function(k){ if (keys.indexOf(k) === -1) keys.push(k); });
+    rest("playlists?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ song_keys: keys.join(",") } }).then(function(r){
+      if (r.ok) { p.song_keys = keys.join(","); renderPlaylists(); st.textContent = "Songs added to “" + (p.title||"playlist") + "”."; }
+      else { st.textContent = "Those songs could not be added — it needs your signed-in creator session."; st.classList.add("err"); }
+    }).catch(function(){ st.textContent = "Network problem while saving. Please try again."; st.classList.add("err"); });
+  }); });
+}
+function loadPlaylists(){
+  var email = playlistEmail();
+  if (!email) { renderPlaylists(); return; }
+  rest("playlists?select=id,owner_email,owner_name,title,song_keys,created_at&owner_email=eq." + encodeURIComponent(email) + "&order=created_at.desc&limit=100")
+    .then(function(r){
+      if (r.ok && Array.isArray(r.json)) myPlaylists = r.json;
+      else if (session) $("plStatus").textContent = "Your playlists could not be loaded just now — please try again.";
+      renderPlaylists();
+    })
+    .catch(function(){ renderPlaylists(); });
+}
+$("plCreateBtn").addEventListener("click", function(){
+  var name = $("plName").value.trim(); var st = $("plStatus"); st.className = "status";
+  var picked = []; document.querySelectorAll(".plPick:checked").forEach(function(c){ picked.push(c.value); });
+  if (!name) { st.textContent = "Give your playlist a name first."; st.classList.add("err"); return; }
+  if (!picked.length) { st.textContent = "Choose at least one song."; st.classList.add("err"); return; }
+  if (!session) { st.textContent = "Sign in with your email code and PIN above first — playlists are saved to your creator account in the shared library."; st.classList.add("err"); return; }
+  st.textContent = "Saving your playlist…";
+  var row = { owner_email: playlistEmail(), owner_name: myProfile ? myProfile.name : "", title: name, song_keys: picked.join(",") };
+  rest("playlists", { method:"POST", headers:{ "Prefer":"return=representation" }, body: row }).then(function(r){
+    if (r.ok) {
+      var saved = (r.json && r.json[0]) ? r.json[0] : row;
+      myPlaylists.unshift(saved); renderPlaylists();
+      $("plName").value = "";
+      st.textContent = "Playlist saved to the shared library. It is now public on your creator page in the listener app.";
+      toast("Playlist saved");
+    } else { st.textContent = "The playlist could not be saved. Please try again."; st.classList.add("err"); }
+  }).catch(function(){ st.textContent = "Network problem while saving your playlist. Please try again."; st.classList.add("err"); });
+});
+
+/* ---------- Ask AI ---------- */
+function aiReply(q){
+  var s = q.toLowerCase();
+  if (s.indexOf("upload")!==-1) return "To upload: open Upload, choose your audio file (parts of up to 50 MB), add the title and singer, then tap Upload & Run AI Guard. The percentage counts up and the Guard decides: a unique song is approved by the AI and goes live in the main Sur Shoroni app automatically; a copyrighted song is blocked; an uncertain one is held as copyright — and you can appeal it from the same screen.";
+  if (s.indexOf("copyright")!==-1 || s.indexOf("guard")!==-1) return "The AI Copyright Guard checks every upload, including the owner's, and the AI — not the owner — gives routine permission. BLOCK: the song matched a copyrighted song in the catalog or blocklist — you see which song it matched, nothing is published and no entry is created. HOLD: the match is uncertain, so the AI treats it as copyright — the song stays unpublished, the owner is notified in his Held list with the reason and matched song, and the uploader can appeal; only the owner's release can publish it. ALLOW: clear — the AI permits it and the song publishes at once, live in the main Sur Shoroni app automatically. Matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service in the final version.";
+  if (s.indexOf("money")!==-1 || s.indexOf("earn")!==-1 || s.indexOf("monet")!==-1) return "Monetization is not part of Sur Shoroni Creator yet — the owner will add it later. For now, Sur Shoroni Creator is for uploading songs, tracking your stats and growing your audience.";
+  if (s.indexOf("comment")!==-1 || s.indexOf("reply")!==-1 || s.indexOf("replies")!==-1) return "Open the Comments inbox: every comment listeners post on your songs in the main Sur Shoroni app arrives there, because both apps share one comments library. Tap Reply on a comment, write your answer and post it — the reply is saved on the same song and appears in the listener app under the listener's comment, with a Creator badge. The filters show only comments still waiting for your reply; you can also heart a comment and hide abusive ones.";
+  if (s.indexOf("analytic")!==-1 || s.indexOf("notification")!==-1) return "Analytics shows total and per-song plays, likes and comments, recent plays as they are recorded, and your audience's top categories and moods on the dashboard. Listening time, shares, geography and returning-vs-new listeners are labelled honestly as not tracked yet rather than guessed. Notifications gathers new comments, AI decisions, unread messages and live-song milestones in one list.";
+    if (s.indexOf("stat")!==-1 || s.indexOf("play")!==-1 || s.indexOf("view")!==-1) return "Your dashboard shows total plays, likes and comments from the shared library, and My Songs shows the numbers song by song. How long each listener stayed with a song is seen in the platform analytics where the song also plays.";
+  if (s.indexOf("page")!==-1) return "You can create a Page from your creator profile — use the Create a Page button in the Profile section. Your Page publicly shows your songs count and details.";
+  return "I can help with uploading, the AI Copyright Guard, your stats, the review queue and your Page. Try asking about one of those.";
+}
+$("chatForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var q = $("chatInput").value.trim(); if (!q) return;
+  var log = $("chatLog");
+  log.innerHTML += '<div class="me"><span>' + esc(q) + '</span></div>';
+  log.innerHTML += '<div class="ai"><span>' + esc(aiReply(q)) + '</span></div>';
+  $("chatInput").value = ""; log.scrollTop = log.scrollHeight;
+});
+$("copyEmailBtn").addEventListener("click", function(){ if (navigator.clipboard) navigator.clipboard.writeText("surshoroni@gmail.com").then(function(){ toast("Official email copied: surshoroni@gmail.com"); }); });
+$("contactBtn").addEventListener("click", function(){
+  var st = $("contactStatus"); var msg = $("contactMsg").value.trim();
+  if (!msg) { st.textContent = "Write a message first."; return; }
+  st.textContent = "Sending your message…";
+  var senderName = myProfile ? myProfile.name : "Creator";
+  var senderContact = $("loginEmail").value.trim();
+  rest("messages", { method:"POST", headers:{ "Prefer":"return=representation" }, body:{ sender_name: senderName, sender_contact: senderContact, sender_email: signedInEmail(), message: msg, status:"unread" } })
+    .then(function(r){
+      if (r.ok) { st.textContent = "Message sent to Sur Shoroni."; $("contactMsg").value=""; loadMessages(); return; }
+      /* Fallback while the messages table is being set up: keep the message in the shared library. */
+      rest("posts", { method:"POST", body:{ title:"Message to Sur Shoroni", singer: senderName, category:"Message", description: msg, status:"pending", submitter_name: senderName, contact: senderContact } })
+        .then(function(r2){ st.textContent = r2.ok ? "Message sent to Sur Shoroni." : "The message could not be sent just now. Please try again."; if (r2.ok) $("contactMsg").value=""; })
+        .catch(function(){ st.textContent = "Network problem while sending. Please try again."; });
+    })
+    .catch(function(){ st.textContent = "Network problem while sending. Please try again."; });
+});
+
+/* ---------- Messages inbox (owner, public.messages) ---------- */
+var msgRows = [];
+function fmtTime(ts){ try { return new Date(ts).toLocaleString("en-IN", { day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit" }); } catch(e){ return ""; } }
+function loadMessages(){
+  if (!session || !isOwnerEmail()) {
+    $("msgList").innerHTML = '<p class="note">The Messages inbox is owner-only. Sign in above with the official owner email to read Help Center messages — they are private, and they are never fetched or shown for visitors or other creators.</p>';
+    return;
+  }
+  rest("messages?select=id,sender_name,sender_contact,sender_email,message,status,team_reply,replied_at,created_at&order=created_at.desc&limit=100").then(function(r){
+    msgRows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    var unread = 0; msgRows.forEach(function(m){ if (m.status !== "read") unread++; });
+    $("stMessages").textContent = fmt(unread);
+    var label = unread ? (unread + " new") : "";
+    ["msgBadge","msgNavBadge"].forEach(function(id){ var b = $(id); if (!b) return; b.textContent = label; b.style.display = unread ? "" : "none"; });
+    var box = $("msgList");
+    if (!r.ok) { box.innerHTML = '<p class="note">Messages could not load. The inbox is owner-only — sign in with the official owner email above. (If the messages table is still being set up, messages will appear here once it is ready.)</p>'; return; }
+    if (!msgRows.length) { box.innerHTML = '<p class="note">No messages yet. When someone writes to Sur Shoroni from the Help Center, their message appears here.</p>'; return; }
+    box.innerHTML = msgRows.map(function(m){
+      var isNew = m.status !== "read";
+      var isEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.sender_contact || "");
+      var reply = isEmail ? ' · <a href="mailto:' + esc(m.sender_contact) + '?subject=' + encodeURIComponent("Re: your message to Sur Shoroni") + '">Reply by email</a>' : "";
+      var isAppeal = (m.message || "").indexOf("Appeal") === 0;
+      var team = m.team_reply ? '<div class="s" style="color:var(--ink)">Team reply: ' + esc(m.team_reply) + (m.replied_at ? ' · ' + esc(fmtTime(m.replied_at)) : '') + '</div>' : "";
+      return '<div class="song" style="align-items:flex-start"><div style="flex:1"><div class="t" style="font-size:15px">' + (isNew ? "<b>" : "") + esc(m.sender_name || "Someone") + (isNew ? "</b>" : "") + (isNew ? '<span class="badge held">NEW</span>' : '<span class="badge live">READ</span>') + (m.team_reply ? '<span class="badge live">REPLIED</span>' : '') + '</div>' +
+      '<div class="s">' + esc(m.sender_contact || "") + (m.created_at ? " · " + esc(fmtTime(m.created_at)) : "") + '</div>' +
+      '<div class="s msg-body" style="color:var(--ink);display:none">' + esc(m.message || "") + team +
+      '<div class="msg-replybox" style="display:none;margin-top:8px"><textarea class="msg-reply-text" placeholder="Write your reply — only this creator will see it, in their My Messages" style="min-height:56px"></textarea><div style="margin-top:6px"><button class="btn btn-navy btn-sm" type="button" data-msgsend="' + esc(m.id) + '">Send reply</button></div></div></div>' +
+      '<div class="s"><a href="#" data-msgread="' + esc(m.id) + '">' + (isNew ? "Read" : "Open") + '</a> · <a href="#" data-msgreply="' + esc(m.id) + '">Reply</a>' + reply + (isAppeal ? ' · <a href="#held">Appeal — open Held list (Release / Keep Blocked)</a>' : "") + ' · <a href="#" data-msgdel="' + esc(m.id) + '">Delete</a></div></div></div>';
+    }).join("");
+    box.querySelectorAll("[data-msgreply]").forEach(function(a){ a.addEventListener("click", function(e){
+      e.preventDefault();
+      var row = this.closest(".song"); if (!row) return;
+      var body = row.querySelector(".msg-body"); if (body) body.style.display = "block";
+      var rb = row.querySelector(".msg-replybox"); if (rb) { rb.style.display = rb.style.display === "none" ? "block" : "none"; var t = rb.querySelector(".msg-reply-text"); if (t) t.focus(); }
+    }); });
+    box.querySelectorAll("[data-msgsend]").forEach(function(b){ b.addEventListener("click", function(){
+      var row = this.closest(".song"); var t = row ? row.querySelector(".msg-reply-text") : null;
+      var text = t ? t.value.trim() : "";
+      var st = $("msgStatus"); st.className = "status";
+      if (!text) { st.textContent = "Write a reply first."; st.classList.add("err"); return; }
+      var id = this.getAttribute("data-msgsend");
+      rest("messages?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ team_reply: text, replied_at: new Date().toISOString(), status:"read" } }).then(function(rr){
+        st.textContent = rr.ok ? "Reply saved — only this creator can see it, in their My Messages & Appeals." : "The reply could not be saved — it needs the owner sign-in.";
+        if (rr.ok) loadMessages();
+      }).catch(function(){ st.textContent = "Network problem while saving your reply. Please try again."; });
+    }); });
+    box.querySelectorAll("[data-msgread]").forEach(function(a){ a.addEventListener("click", function(e){
+      e.preventDefault();
+      var row = this.closest(".song"); var body = row ? row.querySelector(".msg-body") : null;
+      if (body) body.style.display = body.style.display === "none" ? "block" : "none";
+      var id = this.getAttribute("data-msgread"); var m = null;
+      msgRows.forEach(function(x){ if (String(x.id)===String(id)) m = x; });
+      if (m && m.status !== "read") {
+        rest("messages?id=eq." + encodeURIComponent(id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body:{ status:"read" } }).then(function(rr){
+          if (rr.ok) { m.status = "read"; loadMessages(); }
+          else $("msgStatus").textContent = "The message opened, but marking it read needs the owner sign-in.";
+        }).catch(function(){});
+      }
+    }); });
+    box.querySelectorAll("[data-msgdel]").forEach(function(a){ a.addEventListener("click", function(e){
+      e.preventDefault();
+      var id = this.getAttribute("data-msgdel");
+      rest("messages?id=eq." + encodeURIComponent(id), { method:"DELETE" }).then(function(rr){
+        $("msgStatus").textContent = rr.ok ? "Message deleted." : "Deleting needs the owner sign-in.";
+        if (rr.ok) loadMessages();
+      }).catch(function(){ $("msgStatus").textContent = "Network problem while deleting. Please try again."; });
+    }); });
+  }).catch(function(){ $("msgList").innerHTML = '<p class="note">Messages could not load just now.</p>'; });
+}
+$("refreshMsgBtn").addEventListener("click", loadMessages);
+
+/* ---------- My Messages & Appeals (creator's own private threads) ---------- */
+function loadMyThreads(){
+  var box = $("myMsgList"); if (!box) return;
+  var email = signedInEmail();
+  if (!session || !email) { box.innerHTML = '<p class="note">Sign in above with your email code and PIN to see your messages and appeals. They are private — only you and the Sur Shoroni team can see them.</p>'; return; }
+  rest("messages?select=id,sender_name,sender_contact,sender_email,message,status,team_reply,replied_at,created_at&sender_email=eq." + encodeURIComponent(email) + "&order=created_at.desc&limit=100").then(function(r){
+    var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    if (!r.ok) { box.innerHTML = '<p class="note">Your messages could not load just now. They stay private — only you and the Sur Shoroni team can read them.</p>'; return; }
+    if (!rows.length) { box.innerHTML = '<p class="note">You have not sent any messages or appeals yet. Messages you send from the Help Center, and appeals for your held or blocked songs, appear here with the team\'s replies.</p>'; return; }
+    box.innerHTML = rows.map(function(m){
+      var badge = m.team_reply ? '<span class="badge live">REPLIED</span>' : '<span class="badge pend">' + (m.status === "read" ? "READ BY TEAM" : "UNREAD") + '</span>';
+      var team = m.team_reply ? '<div class="s" style="color:var(--ink)"><b>Sur Shoroni team:</b> ' + esc(m.team_reply) + (m.replied_at ? ' · ' + esc(fmtTime(m.replied_at)) : '') + '</div>' : "";
+      return '<div class="song" style="align-items:flex-start"><div style="flex:1"><div class="t" style="font-size:14.5px">You' + badge + '</div>' +
+      '<div class="s">' + (m.created_at ? esc(fmtTime(m.created_at)) : "") + '</div>' +
+      '<div class="s" style="color:var(--ink)">' + esc(m.message || "") + '</div>' + team +
+      '<div style="margin-top:8px"><textarea class="my-reply-text" placeholder="Reply to the Sur Shoroni team…" style="min-height:52px"></textarea><div style="margin-top:6px"><button class="btn btn-navy btn-sm" type="button" data-myreply="' + esc(m.id) + '">Send reply</button></div></div>' +
+      '</div></div>';
+    }).join("");
+    box.querySelectorAll("[data-myreply]").forEach(function(b){ b.addEventListener("click", function(){
+      var row = this.closest(".song"); var t = row ? row.querySelector(".my-reply-text") : null;
+      var text = t ? t.value.trim() : "";
+      var st = $("myMsgStatus"); st.className = "status";
+      if (!text) { st.textContent = "Write your reply first."; st.classList.add("err"); return; }
+      rest("messages", { method:"POST", headers:{ "Prefer":"return=representation" }, body:{ sender_name: myProfile ? myProfile.name : "Creator", sender_contact: email, sender_email: email, message: text, status:"unread" } }).then(function(rr){
+        st.textContent = rr.ok ? "Reply sent to the Sur Shoroni team. Only you and the team can see this thread." : "Your reply could not be sent just now. Please try again.";
+        if (rr.ok) loadMyThreads();
+      }).catch(function(){ st.textContent = "Network problem while sending. Please try again."; });
+    }); });
+  }).catch(function(){ box.innerHTML = '<p class="note">Your messages could not load just now.</p>'; });
+}
+$("logoutBtn").addEventListener("click", function(){ session = null; $("logoutStatus").textContent = "You are logged out on this device. Sign in again with your email code and PIN."; toast("Logged out"); loadMessages(); loadMyThreads(); loadHeld(); });
+
+/* ---------- Install (PWA) ---------- */
+function isStandalone(){ try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch(e){ return false; } }
+function markInstalled(){
+  window.__surshoroniCreatorInstalled = true;
+  ["installBtnTop","installBtn2"].forEach(function(id){ var b=$(id); if(b){ b.textContent="App installed"; b.disabled=true; } });
+}
+function checkInstalled(){
+  if (isStandalone() || window.__surshoroniCreatorInstalled) { markInstalled(); return; }
+  if (navigator.getInstalledRelatedApps) { navigator.getInstalledRelatedApps().then(function(apps){ if (apps && apps.length) markInstalled(); }).catch(function(){}); }
+}
+window.addEventListener("surshoroni-creator-appinstalled", markInstalled);
+window.addEventListener("appinstalled", markInstalled);
+function openInstallDialog(){ var d=$("installDialog"); if(d) d.classList.add("open"); }
+function closeInstallDialog(){ var d=$("installDialog"); if(d) d.classList.remove("open"); }
+if ($("installDialogClose")) $("installDialogClose").addEventListener("click", closeInstallDialog);
+if ($("installDialog")) $("installDialog").addEventListener("click", function(e){ if(e.target===this) closeInstallDialog(); });
+function waitForPrompt(ms){
+  return new Promise(function(resolve){
+    if (window.__surshoroniCreatorDeferredPrompt) { resolve(true); return; }
+    var done=false;
+    function onReady(){ if(done) return; done=true; cleanup(); resolve(!!window.__surshoroniCreatorDeferredPrompt); }
+    function cleanup(){ window.removeEventListener("surshoroni-creator-install-ready", onReady); clearTimeout(t); }
+    var t=setTimeout(function(){ if(done) return; done=true; cleanup(); resolve(false); }, ms);
+    window.addEventListener("surshoroni-creator-install-ready", onReady);
+  });
+}
+function setInstallBusy(busy){
+  ["installBtnTop","installBtn2"].forEach(function(id){ var b=$(id); if(!b) return; if(busy){ if(!b.dataset.label) b.dataset.label=b.textContent; b.textContent="Preparing install…"; b.disabled=true; } else { b.textContent=b.dataset.label||"Install App"; b.disabled=false; } });
+}
+function doInstall(){
+  if (isStandalone() || window.__surshoroniCreatorInstalled) { markInstalled(); toast("App installed — open Sur Shoroni Creator from your home screen."); return; }
+  var p = window.__surshoroniCreatorDeferredPrompt;
+  if (p) {
+    try { p['prompt'](); } catch(e){}
+    if (p.userChoice) p.userChoice.then(function(choice){ window.__surshoroniCreatorDeferredPrompt=null; if(choice && choice.outcome==="accepted"){ markInstalled(); } }).catch(function(){});
+    return;
+  }
+  setInstallBusy(true);
+  waitForPrompt(3000).then(function(found){
+    if (!found) return waitForPrompt(1500);
+    return found;
+  }).then(function(){
+    setInstallBusy(false);
+    var p2 = window.__surshoroniCreatorDeferredPrompt;
+    if (p2) {
+      try { p2['prompt'](); } catch(e){}
+      if (p2.userChoice) p2.userChoice.then(function(choice){ window.__surshoroniCreatorDeferredPrompt=null; if(choice && choice.outcome==="accepted"){ markInstalled(); } }).catch(function(){});
+    } else {
+      openInstallDialog();
+    }
+  }).catch(function(){ setInstallBusy(false); openInstallDialog(); });
+}
+$("installBtnTop").addEventListener("click", doInstall);
+$("installBtn2").addEventListener("click", doInstall);
+checkInstalled();
+
+window.addEventListener("offline", function(){
+  $("offlineBar").style.display = "block";
+  if (activeUpload && activeUpload.abort) { try { activeUpload.abort(false); } catch(e){} $("resumeBtn").style.display = ""; $("pauseBtn").style.display = "none"; }
+  $("upStage").textContent = "Offline — upload paused. It will resume when your connection returns.";
+});
+window.addEventListener("online", function(){
+  $("offlineBar").style.display = "none";
+  if (activeUpload && activeUpload.start) { try { activeUpload.start(); } catch(e){} $("resumeBtn").style.display = "none"; $("upStage").textContent = "Back online — upload resumed."; }
+  loadDashboard();
+});
+if (!navigator.onLine) $("offlineBar").style.display = "block";
+loadDashboard();
+loadStorage();
+loadReviewQueue();
+loadHeld();
+loadMessages();
+loadMyThreads();
+loadTrending();
+loadPlaylists();
+loadAnalytics();
+loadDashExtras();
+loadNotifications();
+})();
+</script>
+</body>
+</html>

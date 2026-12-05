@@ -29,6 +29,55 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Sur Shoroni" />
     <title>Surshoroni Songs | Listen to Surshoroni Songs Online</title>
+    <script>
+      // ---- Sur Shoroni install hooks (early) ----
+      // This tiny script runs in the head, before the app's main
+      // scripts, so Chrome's install offer can never be missed:
+      // the beforeinstallprompt event is captured the moment the
+      // browser fires it, stored on window, and re-announced as a
+      // custom event the Install App button listens for. The
+      // service worker is registered right away for the same
+      // reason — installability is checked against it.
+      (function () {
+        window.__surshoroniDeferredPrompt = null;
+        window.__surshoroniInstalled = false;
+        function announce(name) {
+          try { window.dispatchEvent(new CustomEvent(name)); } catch (e) {}
+        }
+        window.__surshoroniIsInstalled = function () {
+          try {
+            if (window.__surshoroniInstalled) return true;
+            return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+          } catch (e) { return false; }
+        };
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          window.__surshoroniDeferredPrompt = e;
+          announce("surshoroni-install-ready");
+        });
+        window.addEventListener("appinstalled", function () {
+          window.__surshoroniDeferredPrompt = null;
+          window.__surshoroniInstalled = true;
+          announce("surshoroni-app-installed");
+        });
+        try {
+          if (navigator.getInstalledRelatedApps) {
+            navigator.getInstalledRelatedApps().then(function (apps) {
+              if (apps && apps.length) {
+                window.__surshoroniInstalled = true;
+                announce("surshoroni-app-installed");
+              }
+            }).catch(function () {});
+          }
+        } catch (e) {}
+        try {
+          if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+            window.__surshoroniSwAttempted = true;
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -4311,6 +4360,14 @@
       .install-card ol { margin: 0.375rem 0 0; padding-left: 1.3rem; color: var(--dim); line-height: 1.55; }
       .install-card ol li { margin: 0.3rem 0; }
       .install-card ol b { color: var(--text); }
+      .inst-dots {
+        width: 3.5rem; height: 3.5rem; margin: 0.875rem auto 0;
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid var(--border); border-radius: 9999px;
+        background: var(--bg);
+        font-size: 2rem; line-height: 1; color: var(--text);
+      }
+      #install-btn[disabled] { opacity: 0.65; }
       .pill {
         display: inline-flex; align-items: center; justify-content: center;
         border-radius: 9999px; padding: 0.5rem 1.25rem;
@@ -4895,7 +4952,7 @@
     <div class="install-bar hidden" id="install-bar">
       <div class="install-bar-in">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <p><b>Sur Shoroni App</b> — install it on your phone for one-tap listening.</p>
+        <p id="install-bar-text"><b>Sur Shoroni App</b> — install it on your phone for one-tap listening.</p>
         <button class="pill pill-sm pill-gold" id="install-btn" type="button">Install App</button>
         <button class="install-close" id="install-dismiss" type="button" aria-label="Dismiss the install banner">&times;</button>
       </div>
@@ -9727,10 +9784,12 @@
     <div class="install-modal hidden" id="install-help" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
       <div class="install-card">
         <h3 id="install-help-title">Install the Sur Shoroni App</h3>
+        <div class="inst-dots" aria-hidden="true">&#8942;</div>
         <p class="inst-label">On Android (Chrome)</p>
         <ol>
-          <li>Open the <b>&#8942;</b> menu at the top right of Chrome.</li>
-          <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+          <li>Tap <b>Got it</b> to close this box.</li>
+          <li>Tap <b>&#8942;</b> at the very top-right of Chrome, next to the tab number.</li>
+          <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
           <li>Tap <b>Install</b> — the Sur Shoroni icon appears on your home screen.</li>
         </ol>
         <p class="inst-label">On iPhone (Safari)</p>
@@ -9747,89 +9806,219 @@
 
     <script>
       // ---- Sur Shoroni app (PWA) hooks ----
-      // Registers the service worker published beside this page and
-      // powers the Install App bar under the header plus the
-      // Settings -> Install App entry. Everything here is guarded so
-      // it can never break the page: on a browser without these
-      // features the bar simply offers the manual install steps.
+      // The service worker registration and the beforeinstallprompt
+      // capture live in the tiny head script, which runs before any
+      // heavy init, so the browser's install offer is stored on
+      // window.__surshoroniDeferredPrompt before this script runs.
+      // This script powers the Install App bar under the header plus
+      // the Settings -> Install App entry. Everything here is
+      // guarded so it can never break the page: on a browser without
+      // these features the button falls back to the manual steps.
       (function () {
+        // If the head script somehow did not run, register the
+        // service worker now — still immediately, not on load.
         try {
-          if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-            window.addEventListener("load", function () {
-              try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
-            });
+          if (!window.__surshoroniSwAttempted && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+            window.__surshoroniSwAttempted = true;
+            navigator.serviceWorker.register("sw.js").catch(function () {});
           }
         } catch (e) {}
 
         var bar = document.getElementById("install-bar");
+        var barText = document.getElementById("install-bar-text");
         var installBtn = document.getElementById("install-btn");
         var dismissBtn = document.getElementById("install-dismiss");
         var help = document.getElementById("install-help");
         var helpClose = document.getElementById("install-help-close");
-        var deferredPrompt = null;
+        var openAppState = false;
+        var preparing = false;
+        var prepareTimer = null;
 
-        function isInstalled() {
+        function getPrompt() {
+          return window.__surshoroniDeferredPrompt || null;
+        }
+        function clearPrompt() {
+          window.__surshoroniDeferredPrompt = null;
+        }
+        function isStandalone() {
           try {
             return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
           } catch (e) { return false; }
         }
+        function isInstalled() {
+          if (isStandalone()) return true;
+          try { return !!window.__surshoroniInstalled; } catch (e) { return false; }
+        }
         function wasDismissed() {
           try { return sessionStorage.getItem("surshoroni-install-dismissed") === "1"; } catch (e) { return false; }
         }
-        function showBar() {
+        function setBtnLabel() {
+          if (!installBtn || preparing) return;
+          installBtn.textContent = openAppState ? "Open App" : "Install App";
+        }
+        function refreshBar() {
           if (!bar) return;
-          if (isInstalled() || wasDismissed()) { bar.classList.add("hidden"); return; }
+          if (isStandalone()) { bar.classList.add("hidden"); return; }
+          if (isInstalled()) {
+            // Installed, but this tab is still in the browser:
+            // switch the bar to its Open App state.
+            openAppState = true;
+            if (barText) barText.innerHTML = "<b>Sur Shoroni App</b> — already installed on this phone.";
+            setBtnLabel();
+            if (wasDismissed()) { bar.classList.add("hidden"); return; }
+            bar.classList.remove("hidden");
+            return;
+          }
+          openAppState = false;
+          setBtnLabel();
+          if (wasDismissed()) { bar.classList.add("hidden"); return; }
           bar.classList.remove("hidden");
         }
+        function showBar() { refreshBar(); }
         function hideBar() { if (bar) bar.classList.add("hidden"); }
         function openHelp() { if (help) help.classList.remove("hidden"); }
         function closeHelp() { if (help) help.classList.add("hidden"); }
 
+        function checkRelatedApps() {
+          try {
+            if (!navigator.getInstalledRelatedApps) return;
+            navigator.getInstalledRelatedApps().then(function (apps) {
+              if (apps && apps.length) {
+                window.__surshoroniInstalled = true;
+                refreshBar();
+              }
+            }).catch(function () {});
+          } catch (e) {}
+        }
+
+        function setPreparing(on) {
+          preparing = on;
+          if (!installBtn) return;
+          if (on) {
+            installBtn.disabled = true;
+            installBtn.textContent = "Preparing install\u2026";
+          } else {
+            installBtn.disabled = false;
+            setBtnLabel();
+          }
+        }
+        function stopPreparing() {
+          if (prepareTimer) { clearInterval(prepareTimer); prepareTimer = null; }
+          setPreparing(false);
+        }
+
+        function firePrompt(p) {
+          clearPrompt();
+          try {
+            var result = p.prompt();
+            var choicePromise = p.userChoice;
+            if (!choicePromise && result && typeof result.then === "function") choicePromise = result;
+            if (choicePromise && typeof choicePromise.then === "function") {
+              choicePromise.then(function (choice) {
+                if (choice && choice.outcome === "accepted") {
+                  window.__surshoroniInstalled = true;
+                  hideBar();
+                  closeHelp();
+                }
+              }).catch(function () {});
+            }
+          } catch (e) { openHelp(); }
+        }
+
+        function doInstall() {
+          if (isStandalone()) return;
+          if (openAppState || isInstalled()) {
+            // Best effort launch: opening the app's start address
+            // hands over to the installed app where the browser
+            // supports it; the home-screen icon always works.
+            try { window.location.href = new URL(".", window.location.href).href; } catch (e) {}
+            return;
+          }
+          var p = getPrompt();
+          if (p) { firePrompt(p); return; }
+          if (preparing) return;
+          // The prompt often arrives a moment after the tap, once
+          // the service worker finishes activating. Show a short
+          // preparing state and keep retrying for a few seconds;
+          // only fall back to the manual steps if it never comes.
+          setPreparing(true);
+          var waited = 0;
+          var onReady = function () {
+            var ready = getPrompt();
+            if (ready) {
+              window.removeEventListener("surshoroni-install-ready", onReady);
+              stopPreparing();
+              firePrompt(ready);
+            }
+          };
+          window.addEventListener("surshoroni-install-ready", onReady);
+          prepareTimer = setInterval(function () {
+            waited += 400;
+            var ready = getPrompt();
+            if (ready) {
+              window.removeEventListener("surshoroni-install-ready", onReady);
+              stopPreparing();
+              firePrompt(ready);
+              return;
+            }
+            try {
+              if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                // Worker is active; one last short grace period.
+                if (waited >= 2400) {
+                  window.removeEventListener("surshoroni-install-ready", onReady);
+                  stopPreparing();
+                  openHelp();
+                }
+                return;
+              }
+            } catch (e) {}
+            if (waited >= 6000) {
+              window.removeEventListener("surshoroni-install-ready", onReady);
+              stopPreparing();
+              openHelp();
+            }
+          }, 400);
+        }
+        window.surshoroniInstallApp = doInstall;
+
+        window.addEventListener("surshoroni-install-ready", function () { refreshBar(); });
+        window.addEventListener("surshoroni-app-installed", function () {
+          stopPreparing();
+          refreshBar();
+        });
         window.addEventListener("beforeinstallprompt", function (e) {
-          e.preventDefault();
-          deferredPrompt = e;
-          showBar();
+          // Fallback capture in case the head listener was missed.
+          if (!window.__surshoroniDeferredPrompt) {
+            e.preventDefault();
+            window.__surshoroniDeferredPrompt = e;
+          }
+          refreshBar();
         });
         window.addEventListener("appinstalled", function () {
-          deferredPrompt = null;
+          clearPrompt();
+          window.__surshoroniInstalled = true;
+          stopPreparing();
           hideBar();
           closeHelp();
         });
         try {
           var standaloneMq = window.matchMedia("(display-mode: standalone)");
           if (standaloneMq && standaloneMq.addEventListener) {
-            standaloneMq.addEventListener("change", function () { showBar(); });
+            standaloneMq.addEventListener("change", function () { refreshBar(); });
           }
         } catch (e) {}
 
-        function doInstall() {
-          if (isInstalled()) return;
-          if (deferredPrompt) {
-            var p = deferredPrompt;
-            deferredPrompt = null;
-            try {
-              p.prompt();
-              if (p.userChoice && typeof p.userChoice.then === "function") {
-                p.userChoice.then(function (choice) {
-                  if (choice && choice.outcome === "accepted") hideBar();
-                }).catch(function () {});
-              }
-            } catch (e) { openHelp(); }
-          } else {
-            openHelp();
-          }
-        }
-        window.surshoroniInstallApp = doInstall;
-
         if (installBtn) installBtn.addEventListener("click", doInstall);
         if (dismissBtn) dismissBtn.addEventListener("click", function () {
+          stopPreparing();
           hideBar();
           try { sessionStorage.setItem("surshoroni-install-dismissed", "1"); } catch (e) {}
         });
         if (helpClose) helpClose.addEventListener("click", closeHelp);
         if (help) help.addEventListener("click", function (e) { if (e.target === help) closeHelp(); });
 
-        showBar();
+        checkRelatedApps();
+        refreshBar();
       })();
     </script>
 <script>

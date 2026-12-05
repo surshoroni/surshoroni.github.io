@@ -1805,7 +1805,16 @@
           setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000);
         }
         return fetch(SB_URL + "/rest/v1/" + path, init).then(function (res) {
-          if (!res.ok) throw new Error("Backend answered " + res.status);
+          if (!res.ok) {
+            // Surface the backend's own reason (not just the status
+            // number) so a failed save can tell the visitor exactly
+            // what went wrong.
+            return res.text().then(function (t) {
+              var msg = "Backend answered " + res.status;
+              try { var j = JSON.parse(t || ""); if (j && j.message) msg += " — " + j.message; } catch (e) {}
+              throw new Error(msg);
+            }, function () { throw new Error("Backend answered " + res.status); });
+          }
           return init.method === "GET" ? res.json() : null;
         });
       }
@@ -1838,8 +1847,8 @@
         commentsFailed: false,
         playCounts: {}, playsLoaded: false, playsFailed: false,
         commentCounts: {}, commentCountsLoaded: false,
-        profiles: [], profilesLoaded: false,
-        communityPosts: []
+        profiles: [], profilesLoaded: false, profileSaveError: "", profileSavePartial: "",
+        communityPosts: [], myPostKeys: {}
       };
       function likeView(key) {
         if (sbState.likesLoaded) {
@@ -1989,22 +1998,65 @@
           refreshAllStats();
         }).catch(function () {});
       }
+      // A profile's public ID (@handle) is derived from its name.
+      function handleOfName(name) {
+        return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      }
+      // Who already uses a handle, or "" when it is free. Every
+      // shared profile row counts except the row being saved; the
+      // official @surshoroni ID is reserved for the owner account.
+      function handleTakenBy(handle, exceptDeviceId) {
+        if (!handle) return "";
+        for (var hi = 0; hi < sbState.profiles.length; hi++) {
+          var hp = sbState.profiles[hi];
+          if (!hp || hp.device_id === exceptDeviceId) continue;
+          var hh = hp.handle || handleOfName(hp.name);
+          if (hh && hh === handle) return hp.name || "another creator";
+        }
+        if (handle === "surshoroni") {
+          var lpH = (typeof loadProfile === "function") ? loadProfile() : null;
+          var official = lpH && String(lpH.contact || "").trim().toLowerCase() === "surshoroni@gmail.com";
+          if (!official) return "Sur Shoroni";
+        }
+        return "";
+      }
+      // Decide the @handle after a rename: regenerate it from the
+      // new name; if another profile already uses it, keep the
+      // profile's current handle instead and say who holds it.
+      function resolveProfileHandle(newName, mine) {
+        var want = handleOfName(newName);
+        var current = (mine && mine.handle) || handleOfName(mine && mine.name);
+        if (!want) return { handle: current, kept: false, takenBy: "" };
+        if (want === current) return { handle: want, kept: false, takenBy: "" };
+        var takenBy = handleTakenBy(want, deviceId);
+        if (takenBy) return { handle: current, kept: true, takenBy: takenBy };
+        return { handle: want, kept: false, takenBy: "" };
+      }
       // Creator profiles are shared through the "profiles" table, one
       // row per device, so a profile created on one phone appears in
       // the Creators list on every phone.
       function loadSharedProfiles() {
         function useRows(rows) {
           if (!Array.isArray(rows)) throw new Error("Unexpected answer");
+          rows.forEach(function (p) {
+            if (!p) return;
+            if (p.location && !p.lives) p.lives = p.location;
+            if (p.home && !p.from) p.from = p.home;
+          });
           sbState.profiles = rows;
           sbState.profilesLoaded = true;
           updateSiteTotals();
           if (typeof renderCreators === "function") renderCreators();
         }
-        // Ask for the photo column too; if the shared table does not
-        // have it yet, that request fails and we retry without it, so
-        // profiles keep loading either way.
-        sbFetch("profiles?select=device_id,name,category,bio,photo,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
-          sbFetch("profiles?select=device_id,name,category,bio,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {});
+        // Ask for every profile column (photo, cover, handle,
+        // location, home, interests, links, email); if the shared
+        // table does not have them all yet, that request fails and
+        // we retry with fewer columns, so profiles keep loading
+        // either way.
+        sbFetch("profiles?select=device_id,name,category,bio,photo,cover,handle,location,home,interests,youtube_link,facebook_link,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
+          sbFetch("profiles?select=device_id,name,category,bio,photo,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
+            sbFetch("profiles?select=device_id,name,category,bio,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {});
+          });
         });
       }
       // Returns a promise that resolves true when the backend has
@@ -2013,27 +2065,76 @@
       // The on_conflict parameter is required: without it the backend
       // answers a repeat save with a duplicate-key error (409) and
       // the profile silently never updates.
-      function upsertMyProfile(name, category, bio, photo) {
+      function upsertMyProfile(name, category, bio, photo, extra) {
         var now = new Date().toISOString();
-        function attempt(withPhoto) {
+        // The signed-in email is written to this row's email
+        // column: it is the matching key the Creator/Studio app
+        // uses to find this profile after its own email+PIN
+        // sign-in. It is write-only from this app — no query here
+        // ever selects the email column, so no visitor's browser
+        // ever receives any creator's sign-in email; the public
+        // profile fields are the only ones ever read back.
+        var extras = {};
+        if (extra) { for (var xk0 in extra) extras[xk0] = extra[xk0]; }
+        var lpU = (typeof loadProfile === "function") ? loadProfile() : null;
+        if (lpU && lpU.contact && !extras.email) extras.email = String(lpU.contact).trim().toLowerCase();
+        var hasExtras = Object.keys(extras).length > 0;
+        function attempt(withPhoto, withExtras) {
           var body = { device_id: deviceId, name: name, category: category, bio: bio, updated_at: now };
           if (withPhoto && photo) body.photo = photo;
+          if (withExtras) { for (var ek in extras) body[ek] = extras[ek]; }
           return sbFetch("profiles?on_conflict=device_id", {
             method: "POST",
             headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
             body: body
           });
         }
-        // The shared table may not have the photo column yet: if the
-        // save with the photo fails, retry the same save without it,
-        // so profile saving never breaks.
-        return attempt(true).catch(function () { return attempt(false); }).then(function () {
+        // The shared table may not have the photo or the newer
+        // columns yet: retry with fewer fields each time, so a
+        // profile save never breaks — the basic save (this device's
+        // own row, updated in place) is always the last attempt.
+        // The winning attempt is remembered: if only a reduced save
+        // went through, sbState.profileSavePartial names what did
+        // NOT reach the shared row, so callers report a partial
+        // save honestly instead of claiming full success.
+        var steps = hasExtras
+          ? [[true, true], [false, true], [true, false], [false, false]]
+          : [[true, false], [false, false]];
+        var won = null, lastErr = null;
+        function tryStep(i) {
+          if (i >= steps.length) return Promise.reject(lastErr || new Error("the shared profiles list could not be reached"));
+          return attempt(steps[i][0], steps[i][1]).then(function () { won = steps[i]; }, function (err) { lastErr = err; return tryStep(i + 1); });
+        }
+        return tryStep(0).then(function () {
+          sbState.profileSaveError = "";
+          var partial = [];
+          if (won && !won[0] && photo) partial.push("profile photo");
+          if (won && hasExtras && !won[1]) {
+            var labels = { cover: "cover photo", handle: "profile ID", location: "location", home: "home town", interests: "music interests", youtube_link: "YouTube link", facebook_link: "Facebook link", email: "sign-in email for Studio matching" };
+            Object.keys(extras).forEach(function (k) { partial.push(labels[k] || k); });
+          }
+          sbState.profileSavePartial = partial.join(", ");
+          var extrasSaved = !!(won && won[1]);
           var found = false;
           sbState.profiles = sbState.profiles.map(function (p) {
-            if (p.device_id === deviceId) { found = true; return { device_id: deviceId, name: name, category: category, bio: bio, photo: photo || p.photo || "", created_at: p.created_at }; }
+            if (p.device_id === deviceId) {
+              found = true;
+              var merged = {};
+              for (var mk in p) merged[mk] = p[mk];
+              merged.name = name;
+              merged.category = category;
+              merged.bio = bio;
+              merged.photo = photo || p.photo || "";
+              if (extrasSaved) { for (var xk in extras) merged[xk] = extras[xk]; }
+              return merged;
+            }
             return p;
           });
-          if (!found) sbState.profiles.unshift({ device_id: deviceId, name: name, category: category, bio: bio, photo: photo || "", created_at: now });
+          if (!found) {
+            var newRow = { device_id: deviceId, name: name, category: category, bio: bio, photo: photo || "", created_at: now };
+            if (extrasSaved) { for (var nk in extras) newRow[nk] = extras[nk]; }
+            sbState.profiles.unshift(newRow);
+          }
           sbState.profilesLoaded = true;
           updateSiteTotals();
           // Resync from the backend, the source of truth, so the
@@ -2041,7 +2142,120 @@
           // profiles the backend holds — this one included.
           loadSharedProfiles();
           return true;
-        }).catch(function () { return false; });
+        }).catch(function (err) {
+          // Keep the backend's real reason: callers show it instead
+          // of a vague "sharing failed".
+          sbState.profileSaveError = (err && err.message) ? err.message : "the shared profiles list could not be reached";
+          return false;
+        });
+      }
+      // After a rename, re-credit this creator's OWN songs to the
+      // new name. Ownership is proven server-side: the query asks
+      // only for posts whose recorded submitter contact equals
+      // THIS signed-in profile's own email or mobile, so only this
+      // creator's own posts ever come back — nobody else's contact
+      // details are ever read, and the contact column itself is
+      // never selected. A returned post is then updated by its id,
+      // and only because its singer text is the old profile name.
+      // Posts are never written by singer name alone — another
+      // creator may credit a singer of the same name — and posts
+      // that cannot be proven to be this creator's (older posts
+      // with no matching identity) are left exactly as they are
+      // and counted as skipped, so the caller can say so honestly.
+      function reattributeOwnSongs(oldName, newName) {
+        var none = { updated: 0, skipped: 0, failed: 0, checked: false };
+        if (!oldName || !newName || oldName === newName) return Promise.resolve(none);
+        var lp = (typeof loadProfile === "function") ? loadProfile() : null;
+        var ids = [];
+        if (lp) {
+          if (lp.contact) ids.push(String(lp.contact).trim().toLowerCase());
+          if (lp.mobile && String(lp.mobile).trim().toLowerCase() !== (ids[0] || "")) ids.push(String(lp.mobile).trim().toLowerCase());
+        }
+        if (!ids.length) return Promise.resolve(none);
+        var mineById = {};
+        var fetches = ids.map(function (idv) {
+          return sbFetch("posts?select=id,title,singer,submitter_name&singer=eq." + encodeURIComponent(oldName) + "&contact=eq." + encodeURIComponent(idv) + "&limit=200").then(function (rows) {
+            if (Array.isArray(rows)) rows.forEach(function (r) { if (r && r.id) mineById[r.id] = r; });
+          });
+        });
+        return Promise.all(fetches).then(function () {
+          var mine = Object.keys(mineById).map(function (k) { return mineById[k]; });
+          // How many posts still carry the old singer name in
+          // total (ids only — nothing personal): the ones beyond
+          // this creator's proven own posts stay untouched.
+          return sbFetch("posts?select=id&singer=eq." + encodeURIComponent(oldName) + "&limit=500").then(function (all) {
+            return { mine: mine, total: Array.isArray(all) ? all.length : -1 };
+          }, function () { return { mine: mine, total: -1 }; });
+        }).then(function (found) {
+          var mine = found.mine;
+          var skipped = found.total >= 0 ? Math.max(0, found.total - mine.length) : 0;
+          if (!mine.length) return { updated: 0, skipped: skipped, failed: 0, checked: true };
+          var failed = 0, patched = [];
+          return Promise.all(mine.map(function (r) {
+            var body = { singer: newName };
+            if (String(r.submitter_name || "") === oldName) body.submitter_name = newName;
+            return sbFetch("posts?id=eq." + encodeURIComponent(r.id), { method: "PATCH", body: body }).then(function () { patched.push(r); }, function () { failed++; });
+          })).then(function () {
+            // Mirror the confirmed updates in this device's cached
+            // post list, so profile totals use the new name at once.
+            patched.forEach(function (r) {
+              sbState.communityPosts.forEach(function (cp) {
+                if (cp.song && cp.song.t === r.title && cp.submitter === oldName) {
+                  cp.submitter = newName;
+                  if (cp.song.singer === oldName) cp.song.singer = newName;
+                }
+              });
+            });
+            return { updated: patched.length, skipped: skipped, failed: failed, checked: true };
+          });
+        }).catch(function () { return none; });
+      }
+      // This device's own approved posts, fetched by the same
+      // identity rule (the query filters by the signed-in contact;
+      // the contact itself is never selected): the keys of songs
+      // proven to belong to this profile, so they count toward it
+      // even when a post's submitter text differs — for example a
+      // song uploaded from the Studio app under this profile.
+      function loadOwnPostKeys() {
+        var lp = (typeof loadProfile === "function") ? loadProfile() : null;
+        if (!lp || typeof isLoggedIn !== "function" || !isLoggedIn()) return;
+        var ids = [];
+        if (lp.contact) ids.push(String(lp.contact).trim().toLowerCase());
+        if (lp.mobile && String(lp.mobile).trim().toLowerCase() !== (ids[0] || "")) ids.push(String(lp.mobile).trim().toLowerCase());
+        if (!ids.length) return;
+        var idSig = ids.join("|");
+        if (sbState.ownKeysFor === idSig) return;
+        sbState.ownKeysFor = idSig;
+        var have = {};
+        sbState.communityPosts.forEach(function (cp) { have[cp.key] = 1; });
+        var changed = false;
+        Promise.all(ids.map(function (idv) {
+          return sbFetch("posts?select=title,singer,category,audio_url,cover_url,submitter_name,created_at&status=eq.approved&contact=eq." + encodeURIComponent(idv) + "&limit=200").then(function (rows) {
+            if (!Array.isArray(rows)) return;
+            rows.forEach(function (row) {
+              if (!row.audio_url) return;
+              var song = {
+                t: row.title || "Untitled song",
+                singer: row.singer || row.submitter_name || "",
+                c: row.category || "Music",
+                d: (row.created_at || "").slice(0, 10),
+                m: "Posted by " + (row.submitter_name || "a creator") + (row.singer ? " · Singer: " + row.singer : ""),
+                au: row.audio_url
+              };
+              if (row.cover_url) song.cover = row.cover_url;
+              var key = songKeyOf(song);
+              sbState.myPostKeys[key] = 1;
+              if (!have[key]) {
+                have[key] = 1;
+                sbState.communityPosts.push({ key: key, submitter: row.submitter_name || "", song: song });
+                changed = true;
+              }
+            });
+          }).catch(function () {});
+        })).then(function () {
+          if (changed && typeof renderCreators === "function") renderCreators();
+          updateSiteTotals();
+        });
       }
       // Totals across a creator's approved Community Posts, matched by
       // the name the posts were submitted under.
@@ -2049,8 +2263,26 @@
         var want = String(name || "").trim().toLowerCase();
         var totals = { views: 0, likes: 0, comments: 0, posts: 0, songs: [] };
         if (!want) return totals;
+        // Identity first for this device's own profile: posts
+        // proven to belong to it (loadOwnPostKeys fetched them
+        // with a query filtered by the signed-in contact — nobody's
+        // contact details are ever listed publicly) count toward
+        // it whatever name they were submitted under, which is how
+        // a song uploaded from the Studio app lands under this
+        // profile. The submitter name is the match for everyone
+        // else and the fallback for older posts, and this device's
+        // own earlier names still count after a rename.
+        var mineC = (typeof myCreator === "function") ? myCreator() : null;
+        var isOwn = !!(mineC && String(mineC.name || "").trim().toLowerCase() === want);
+        var nameSet = {};
+        nameSet[want] = 1;
+        if (isOwn && mineC && Array.isArray(mineC.aka)) {
+          mineC.aka.forEach(function (a) { var k = String(a || "").trim().toLowerCase(); if (k) nameSet[k] = 1; });
+        }
         sbState.communityPosts.forEach(function (cp) {
-          if (String(cp.submitter || "").trim().toLowerCase() !== want) return;
+          var byName = !!nameSet[String(cp.submitter || "").trim().toLowerCase()];
+          var byId = isOwn && !!sbState.myPostKeys[cp.key];
+          if (!byName && !byId) return;
           totals.posts += 1;
           totals.views += sbState.playCounts[cp.key] || 0;
           totals.likes += likeView(cp.key).count || 0;
@@ -2655,6 +2887,7 @@
       loadPlayCounts();
       loadCommentCounts();
       loadSharedProfiles();
+      loadOwnPostKeys();
       updateSiteTotals();
 
       var searchInput = document.getElementById("song-search");
@@ -3886,6 +4119,7 @@
           setSession(true);
           renderAuth();
           renderCreators();
+          loadOwnPostKeys();
           // Land the listener on their own profile, so logging in
           // visibly takes them to the profile they created.
           openProfile("me");
@@ -3933,9 +4167,13 @@
         setSession(true);
         var prevCreator = myCreator();
         lsSet("surshoroni-creator-profile", { name: dispName, bio: bio, category: category, photo: pendingPhoto || "", location: newProfile.location, home: newProfile.home });
+        // Fill the creator form with the profile just created, so
+        // Edit shows these saved values — not an empty form.
+        prefillCreator();
         pendingPinHash = "";
         renderAuth();
         renderCreators();
+        loadOwnPostKeys();
         // Show the new profile straight away: the sign-up ends on
         // the Facebook-style profile itself — cover, round photo,
         // name, stats, Dashboard / Create buttons and tabs — so the
@@ -4364,7 +4602,7 @@
       var crPhotoPh = document.getElementById("cr-photo-ph");
       var crPhotoRemoveRow = document.getElementById("cr-photo-remove-row");
       var crPhotoData = ""; // compressed profile-photo data URL for this form
-      (function prefillCreator() {
+      function prefillCreator() {
         var mine = myCreator();
         if (mine) {
           crName.value = mine.name || "";
@@ -4385,7 +4623,8 @@
             showPickedPhoto(crPhotoImg, crPhotoPh, crPhotoRemoveRow, crPhotoData, p.name);
           }
         }
-      })();
+      }
+      prefillCreator();
       crPhoto.addEventListener("change", function () {
         var f = crPhoto.files && crPhoto.files[0];
         if (!f) return;
@@ -4420,24 +4659,52 @@
           return;
         }
         creatorError.classList.add("hidden");
-        lsSet("surshoroni-creator-profile", { name: name, bio: crBio.value.trim(), category: crCategory.value, photo: crPhotoData || "", lives: crLives.value.trim(), from: crFrom.value.trim() });
-        // Keep the device listener profile's photo in step too.
+        // Update this device's one creator profile in place: keep
+        // every saved key (cover, verified mark, earlier names) and
+        // override only what this form carries.
+        var prevCr = myCreator() || {};
+        var resCr = resolveProfileHandle(name, prevCr);
+        var mergedCr = {};
+        for (var ck in prevCr) mergedCr[ck] = prevCr[ck];
+        mergedCr.name = name;
+        mergedCr.bio = crBio.value.trim();
+        mergedCr.category = crCategory.value;
+        mergedCr.photo = crPhotoData || "";
+        mergedCr.lives = crLives.value.trim();
+        mergedCr.location = mergedCr.lives;
+        mergedCr.from = crFrom.value.trim();
+        mergedCr.home = mergedCr.from;
+        mergedCr.handle = resCr.handle;
+        if (prevCr.name && prevCr.name !== name) {
+          var akaCr = Array.isArray(mergedCr.aka) ? mergedCr.aka.slice() : [];
+          if (akaCr.indexOf(prevCr.name) === -1) akaCr.unshift(prevCr.name);
+          mergedCr.aka = akaCr.slice(0, 5);
+        }
+        lsSet("surshoroni-creator-profile", mergedCr);
+        // Keep the device listener profile in step too — including
+        // the name, so the top bar shows the new name at once.
         var lp = loadProfile();
-        if (lp && isLoggedIn()) { lp.photo = crPhotoData || ""; lp.bio = crBio.value.trim(); lp.category = crCategory.value; saveProfile(lp); }
+        if (lp && isLoggedIn()) { lp.name = name; lp.photo = crPhotoData || ""; lp.bio = crBio.value.trim(); lp.category = crCategory.value; saveProfile(lp); renderAuth(); }
         renderCreators();
         // The success message is shown only when the shared backend
         // confirms the save; a failed save shows a clear error here
         // instead of pretending the profile was shared.
         if (creatorSubmitBtn) { creatorSubmitBtn.disabled = true; creatorSubmitBtn.textContent = "Saving your profile…"; }
-        upsertMyProfile(name, crCategory.value, crBio.value.trim(), crPhotoData || "").then(function (saved) {
+        upsertMyProfile(name, crCategory.value, crBio.value.trim(), crPhotoData || "", { handle: resCr.handle, location: mergedCr.lives, home: mergedCr.from }).then(function (saved) {
+          // A rename re-credits this creator's own songs too —
+          // identity-matched posts only, as in Edit profile.
+          return reattributeOwnSongs(prevCr.name || "", name).then(function () { return saved; });
+        }).then(function (saved) {
           if (creatorSubmitBtn) { creatorSubmitBtn.disabled = false; creatorSubmitBtn.textContent = "Create / update my creator profile"; }
           if (saved) {
-            creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song from the Upload section; after the owner approves it, it is published under your profile and its views, likes and comments count on your profile.";
+            creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song from the Upload section; after the owner approves it, it is published under your profile and its views, likes and comments count on your profile." +
+              (resCr.kept ? " The profile ID @" + handleOfName(name) + " is already used by " + resCr.takenBy + ", so your profile ID stays @" + resCr.handle + "." : "") +
+              (sbState.profileSavePartial ? " One part could not be shared yet: " + sbState.profileSavePartial + " — it is saved on this device; save again to share it." : "");
             creatorOk.classList.remove("hidden");
             creatorError.classList.add("hidden");
           } else {
             creatorOk.classList.add("hidden");
-            creatorError.textContent = "Your profile is saved on this device, but it could not be shared — the connection to the shared profiles list failed. Check your internet connection and tap the button again to share it on every phone.";
+            creatorError.textContent = "Your profile is saved on this device, but it could not be shared. Reason: " + (sbState.profileSaveError || "the connection to the shared profiles list failed") + ". Check your internet connection and tap the button again to share it on every phone.";
             creatorError.classList.remove("hidden");
           }
           renderCreators();
@@ -4667,7 +4934,7 @@
         hidePvMenu();
         if (act === "edit") {
           if (pvCurrent === "me") {
-            document.getElementById("creator-form").scrollIntoView({ behavior: "smooth", block: "start" });
+            openEditProfile();
           } else {
             openPageForm(currentPageLocal());
           }
@@ -5056,6 +5323,275 @@
             openPvPanel("Page deleted", '<p class="body">Your Page was removed from this device and the shared list. If it still shows on another phone for a short while, it disappears there on its next refresh.</p>');
           });
         }
+      }
+
+      // ---- Edit profile: the signed-in creator edits ONLY their
+      // own profile here — name, photos, bio, category, where they
+      // live and are from, their YouTube/Facebook links and their
+      // music interests. The form opens prefilled with the saved
+      // values, and Save updates this device's own shared profiles
+      // row in place (never a second profile, never anyone else's
+      // row). Other creators' profiles are read-only: no Edit
+      // control is ever rendered for them, and a logged-out visitor
+      // never reaches this panel at all. ----
+      var epPhotoData = "";
+      var epCoverData = "";
+      var epInterests = [];
+      var EP_CATS = ["Sad Songs", "Romantic Songs", "Music", "Folk Songs", "Baul Songs", "Devotional", "Live Performance", "Dance"];
+      function compressCoverPhoto(file, cb) {
+        if (!file) { cb(""); return; }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var canvas = document.createElement("canvas");
+          canvas.width = 960;
+          canvas.height = 400;
+          var scale = Math.max(960 / img.width, 400 / img.height);
+          var w = img.width * scale, h = img.height * scale;
+          try {
+            canvas.getContext("2d").drawImage(img, (960 - w) / 2, (400 - h) / 2, w, h);
+            cb(canvas.toDataURL("image/jpeg", 0.72));
+          } catch (e) { cb(""); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); cb(""); };
+        img.src = url;
+      }
+      function epExplicitInterests() {
+        try { return JSON.parse(localStorage.getItem("surshoroni-explicit-interests") || "[]"); } catch (e) { return []; }
+      }
+      function openEditProfile() {
+        if (!isLoggedIn()) return;
+        var mine = myCreator();
+        var lp = loadProfile();
+        if (!mine) {
+          if (!lp || !lp.name) return;
+          mine = { name: lp.name, bio: lp.bio || "", category: lp.category || "Music", photo: lp.photo || "", lives: lp.location || "", from: lp.home || "" };
+        }
+        epPhotoData = mine.photo || (lp && lp.photo) || "";
+        epCoverData = mine.cover || "";
+        epInterests = epExplicitInterests().slice();
+        var catOpts = CATEGORIES.map(function (c) {
+          return "<option" + (c === (mine.category || "Music") ? " selected" : "") + ">" + esc(c) + "</option>";
+        }).join("");
+        var chips = EP_CATS.map(function (c) {
+          return '<button type="button" class="pill pill-sm pill-chip" data-ep-int="' + esc(c) + '" aria-pressed="' + (epInterests.indexOf(c) >= 0 ? "true" : "false") + '">' + esc(c) + "</button>";
+        }).join("");
+        openPvPanel("Edit profile",
+          '<div class="form-grid">' +
+          '<div class="field"><label for="ep-name">Your name *</label><input id="ep-name" type="text" placeholder="The name listeners will see" value="' + esc(mine.name || "") + '" autocomplete="off" /><span class="hint">Your profile ID (@handle) is made from your name and updates when you save.</span></div>' +
+          '<div class="field"><label for="ep-category">Main category</label><select id="ep-category">' + catOpts + "</select></div>" +
+          '<div class="field field-full"><label for="ep-bio">Bio / status</label><input id="ep-bio" type="text" placeholder="A line about you and your songs" value="' + esc(mine.bio || "") + '" autocomplete="off" /></div>' +
+          '<div class="field"><label for="ep-lives">Lives in</label><input id="ep-lives" type="text" placeholder="Your city or area" value="' + esc(mine.lives || mine.location || "") + '" autocomplete="off" /></div>' +
+          '<div class="field"><label for="ep-from">From</label><input id="ep-from" type="text" placeholder="Where you are from" value="' + esc(mine.from || mine.home || "") + '" autocomplete="off" /></div>' +
+          '<div class="field"><label for="ep-yt">YouTube link</label><input id="ep-yt" type="url" placeholder="https://youtube.com/@you" value="' + esc(mine.youtube_link || "") + '" autocomplete="off" /></div>' +
+          '<div class="field"><label for="ep-fb">Facebook link</label><input id="ep-fb" type="url" placeholder="https://facebook.com/you" value="' + esc(mine.facebook_link || "") + '" autocomplete="off" /></div>' +
+          '<div class="field field-full"><label>Profile photo</label><div class="photo-row">' +
+          '<img id="ep-photo-img" class="photo-preview hidden" alt="Your profile photo" />' +
+          '<div id="ep-photo-ph" class="photo-placeholder" aria-hidden="true">?</div>' +
+          '<div><input id="ep-photo" type="file" accept="image/*" /><span class="hint">Shown as your round profile picture everywhere.</span>' +
+          '<div class="btn-row hidden" id="ep-photo-remove-row" style="justify-content:flex-start; margin-top:0.5rem;"><button class="pill pill-ghost" type="button" id="ep-photo-remove">Remove photo</button></div></div>' +
+          "</div></div>" +
+          '<div class="field field-full"><label>Cover photo</label>' +
+          '<img id="ep-cover-img" class="hidden" alt="Your cover photo" style="width:100%; max-height:10rem; object-fit:cover; border-radius:0.75rem; display:block; margin-bottom:0.5rem;" />' +
+          '<div><input id="ep-cover" type="file" accept="image/*" /><span class="hint">The wide picture across the top of your profile.</span>' +
+          '<div class="btn-row hidden" id="ep-cover-remove-row" style="justify-content:flex-start; margin-top:0.5rem;"><button class="pill pill-ghost" type="button" id="ep-cover-remove">Remove cover</button></div></div>' +
+          "</div>" +
+          '<div class="field field-full"><label>Your music interests</label><div class="int-row" id="ep-interests">' + chips + '</div><span class="hint">The app lines up songs in your taste, one after another.</span></div>' +
+          "</div>" +
+          '<p class="fb-note hidden" id="ep-note" style="margin-top:0.75rem;"></p>' +
+          '<div class="btn-row" style="justify-content:flex-start; margin-top:1rem;">' +
+          '<button type="button" class="pill pill-gold" id="ep-save">Save changes</button>' +
+          '<button type="button" class="pill pill-ghost" id="ep-cancel">Cancel</button>' +
+          "</div>" +
+          '<p class="fb-note" style="margin-top:0.75rem;">Only you can edit your profile — visitors and other creators see it read-only. Saving updates your one shared profile; it never creates a second one.</p>');
+        var epName = document.getElementById("ep-name");
+        var epNote = document.getElementById("ep-note");
+        var epPhotoImg = document.getElementById("ep-photo-img");
+        var epPhotoPh = document.getElementById("ep-photo-ph");
+        var epPhotoRemoveRow = document.getElementById("ep-photo-remove-row");
+        var epCoverImg = document.getElementById("ep-cover-img");
+        var epCoverRemoveRow = document.getElementById("ep-cover-remove-row");
+        function paintCover() {
+          if (epCoverData) {
+            epCoverImg.src = epCoverData;
+            epCoverImg.classList.remove("hidden");
+            epCoverRemoveRow.classList.remove("hidden");
+          } else {
+            epCoverImg.classList.add("hidden");
+            epCoverImg.removeAttribute("src");
+            epCoverRemoveRow.classList.add("hidden");
+          }
+        }
+        showPickedPhoto(epPhotoImg, epPhotoPh, epPhotoRemoveRow, epPhotoData, mine.name);
+        paintCover();
+        document.getElementById("ep-photo").addEventListener("change", function () {
+          var f = this.files && this.files[0];
+          if (!f) return;
+          compressProfilePhoto(f, function (d) {
+            if (!d) {
+              epNote.textContent = "That photo could not be read — please try another picture.";
+              epNote.classList.remove("hidden");
+              return;
+            }
+            epPhotoData = d;
+            epNote.classList.add("hidden");
+            showPickedPhoto(epPhotoImg, epPhotoPh, epPhotoRemoveRow, d, epName.value);
+          });
+        });
+        document.getElementById("ep-photo-remove").addEventListener("click", function () {
+          epPhotoData = "";
+          showPickedPhoto(epPhotoImg, epPhotoPh, epPhotoRemoveRow, "", epName.value);
+        });
+        document.getElementById("ep-cover").addEventListener("change", function () {
+          var f = this.files && this.files[0];
+          if (!f) return;
+          compressCoverPhoto(f, function (d) {
+            if (!d) {
+              epNote.textContent = "That cover photo could not be read — please try another picture.";
+              epNote.classList.remove("hidden");
+              return;
+            }
+            epCoverData = d;
+            epNote.classList.add("hidden");
+            paintCover();
+          });
+        });
+        document.getElementById("ep-cover-remove").addEventListener("click", function () {
+          epCoverData = "";
+          paintCover();
+        });
+        document.getElementById("ep-interests").addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-ep-int]");
+          if (!b) return;
+          var cat = b.getAttribute("data-ep-int");
+          var i = epInterests.indexOf(cat);
+          if (i >= 0) epInterests.splice(i, 1);
+          else epInterests.push(cat);
+          b.setAttribute("aria-pressed", i >= 0 ? "false" : "true");
+        });
+        document.getElementById("ep-cancel").addEventListener("click", function () { closePvPanel(); });
+        document.getElementById("ep-save").addEventListener("click", function () {
+          var name = epName.value.trim();
+          if (!name) {
+            epNote.textContent = "Please enter your name — listeners see this name on your profile.";
+            epNote.classList.remove("hidden");
+            epName.focus();
+            return;
+          }
+          var saveBtn = this;
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Saving…";
+          epNote.classList.add("hidden");
+          var bio = document.getElementById("ep-bio").value.trim();
+          var category = document.getElementById("ep-category").value;
+          var lives = document.getElementById("ep-lives").value.trim();
+          var from = document.getElementById("ep-from").value.trim();
+          var yt = document.getElementById("ep-yt").value.trim();
+          var fb = document.getElementById("ep-fb").value.trim();
+          var oldName = mine.name || "";
+          var res = resolveProfileHandle(name, mine);
+          // One profile, updated in place: keep every saved key
+          // (verified mark, join date, …) and override the edited
+          // fields. Earlier names are remembered on this device so
+          // older posts still count toward this profile.
+          var updated = {};
+          for (var uk in mine) updated[uk] = mine[uk];
+          updated.name = name;
+          updated.bio = bio;
+          updated.category = category;
+          updated.photo = epPhotoData || "";
+          updated.cover = epCoverData || "";
+          updated.lives = lives;
+          updated.location = lives;
+          updated.from = from;
+          updated.home = from;
+          updated.youtube_link = yt;
+          updated.facebook_link = fb;
+          updated.handle = res.handle;
+          if (oldName && oldName !== name) {
+            var aka = Array.isArray(updated.aka) ? updated.aka.slice() : [];
+            if (aka.indexOf(oldName) === -1) aka.unshift(oldName);
+            updated.aka = aka.slice(0, 5);
+          }
+          lsSet("surshoroni-creator-profile", updated);
+          // The top bar and sign-in name come from the listener
+          // profile — keep it in step so the new name shows there
+          // immediately too.
+          var lp2 = loadProfile();
+          if (lp2 && isLoggedIn()) {
+            lp2.name = name;
+            lp2.photo = epPhotoData || "";
+            lp2.bio = bio;
+            lp2.category = category;
+            lp2.location = lives;
+            lp2.home = from;
+            saveProfile(lp2);
+          }
+          // Music interests are shared with the rest of the app
+          // through the same store the Settings chips use.
+          var prevInts = epExplicitInterests();
+          try { localStorage.setItem("surshoroni-explicit-interests", JSON.stringify(epInterests)); } catch (e) {}
+          if (typeof interests !== "undefined") {
+            epInterests.forEach(function (c) { if (prevInts.indexOf(c) === -1) interests.cats[c] = (interests.cats[c] || 0) + 8; });
+            prevInts.forEach(function (c) { if (epInterests.indexOf(c) === -1) interests.cats[c] = Math.max(0, (interests.cats[c] || 0) - 8); });
+            if (typeof saveInterests === "function") saveInterests();
+          }
+          renderAuth();
+          var extra = {
+            cover: epCoverData || "",
+            handle: res.handle,
+            location: lives,
+            home: from,
+            interests: epInterests.join(", "),
+            youtube_link: yt,
+            facebook_link: fb
+          };
+          // The profile row is confirmed first; only then are this
+          // creator's own songs re-credited (identity-matched), and
+          // only after both does the result message appear.
+          upsertMyProfile(name, category, bio, epPhotoData || "", extra).then(function (saved) {
+            return reattributeOwnSongs(oldName, name).then(function (re) { return { saved: saved, re: re }; });
+          }).then(function (out) {
+            // Keep the profile form at the bottom of the Creators
+            // section in step with what was just saved.
+            try {
+              crName.value = name;
+              crBio.value = bio;
+              crLives.value = lives;
+              crFrom.value = from;
+              crCategory.value = category;
+              crPhotoData = epPhotoData || "";
+              showPickedPhoto(crPhotoImg, crPhotoPh, crPhotoRemoveRow, crPhotoData, name);
+            } catch (e) {}
+            renderCreators();
+            openProfile("me");
+            var hh = document.getElementById("pv-handle");
+            if (hh) hh.textContent = "@" + res.handle;
+            var lines = [];
+            if (out.saved) {
+              lines.push("Your profile is saved and shared — " + name + " now shows on your profile, in the top bar and in the Creators list on every phone.");
+              if (sbState.profileSavePartial) lines.push("One part could not be shared yet: " + sbState.profileSavePartial + " — it is saved on this device; open Edit profile and save again to share it.");
+            } else {
+              lines.push("Your profile is saved on this device, but sharing it online failed. Reason: " + (sbState.profileSaveError || "the connection failed") + ". Check your internet connection, then open Edit profile and save again.");
+            }
+            if (res.kept) {
+              lines.push("The profile ID @" + handleOfName(name) + " is already used by " + res.takenBy + ", so your profile ID stays @" + res.handle + ".");
+            } else if (oldName && oldName !== name) {
+              lines.push("Your profile ID is now @" + res.handle + ".");
+            }
+            if (oldName && oldName !== name) {
+              if (out.re.updated) lines.push(out.re.updated + (out.re.updated === 1 ? " song" : " songs") + " released under your old name now credit " + name + ".");
+              if (out.re.failed) lines.push(out.re.failed + (out.re.failed === 1 ? " song" : " songs") + " could not be re-credited just now — check your connection and save again.");
+              if (out.re.skipped) lines.push(out.re.skipped + (out.re.skipped === 1 ? " song still credits" : " songs still credit") + " the old name: those posts do not carry your sign-in identity, so they were left unchanged — a song is only ever re-credited when it is proven to be yours.");
+              if (!out.re.checked && !out.re.updated && !out.re.skipped) lines.push("Your songs' credits could not be checked just now — they keep the name they were released under.");
+            }
+            openPvPanel(out.saved ? "Profile saved" : "Profile saved on this device only",
+              '<p class="body">' + esc(lines.join(" ")) + '</p>' +
+              '<div class="btn-row" style="justify-content:flex-start; margin-top:0.75rem;"><button type="button" class="pill pill-gold" id="ep-done">Done</button></div>');
+            document.getElementById("ep-done").addEventListener("click", function () { closePvPanel(); });
+          });
+        });
       }
 
       // ---- Camera badges on your own profile: change photo / cover ----
@@ -5511,6 +6047,7 @@
           var handleEl = $("pv-handle");
           if (handleEl) {
             if (which === "surshoroni") handleEl.textContent = "@surshoroni";
+            else if (pvCurrentProf && pvCurrentProf.handle) handleEl.textContent = "@" + pvCurrentProf.handle;
             else if (profName) handleEl.textContent = "@" + profName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
           }
           var editBtn = $("pv-edit");

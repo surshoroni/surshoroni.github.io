@@ -478,7 +478,7 @@ body.locked .miniplayer{display:none !important}
     <div class="card stat"><div class="num" id="dvFollowers">—</div><div class="lbl">CREATOR PROFILES</div><div class="sub">Profiles created in the Sur Shoroni library — the library does not record per-creator followers separately yet</div></div>
     <div class="card stat"><div class="num" id="dvSongs">—</div><div class="lbl">YOUR SONGS</div><div class="sub">Songs posted with your sign-in email</div></div>
     <div class="card stat"><div class="num" id="dvHeld">—</div><div class="lbl">HELD / BLOCKED</div><div class="sub">Your songs the AI is holding or has blocked</div></div>
-    <div class="card stat"><div class="num">—</div><div class="lbl">WATCH / LISTENING TIME</div><div class="sub">Sur Shoroni records every play start (counted as a view above). How long each listener stayed with a song is reported in that song's YouTube/Facebook analytics — it is never estimated or invented here.</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">WATCH / LISTENING TIME</div><div class="sub">Sur Shoroni records every play start (counted as a view). How long each listener stayed with a song is not recorded yet, and it is never estimated or invented here.</div></div>
   </div>
 
   <!-- Content: his songs with per-song views/likes/comments + status -->
@@ -522,7 +522,7 @@ body.locked .miniplayer{display:none !important}
     <div class="card stat"><div class="num" id="stPlays">—</div><div class="lbl">TOTAL PLAYS</div><div class="sub">Recorded across all songs</div></div>
     <div class="card stat"><div class="num" id="stLikes">—</div><div class="lbl">TOTAL LIKES</div><div class="sub">From listeners everywhere</div></div>
     <div class="card stat"><div class="num" id="stComments">—</div><div class="lbl">TOTAL COMMENTS</div><div class="sub">Listener comments on songs</div></div>
-    <div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Sur Shoroni records each play start; how long a listener stayed with a song is reported in that song's YouTube/Facebook analytics — it is never estimated or invented here.</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Sur Shoroni records every play start (counted as a view). How long each listener stayed with a song is not recorded yet, and it is never estimated or invented here.</div></div>
     <div class="card stat"><div class="num" id="stFollowers">—</div><div class="lbl">FOLLOWERS</div><div class="sub">Listeners following Sur Shoroni creators</div></div>
     <div class="card stat"><div class="num" id="stStorage">—</div><div class="lbl">STORAGE USED</div><div class="sub" id="stStorageSub">Total audio stored in the song-audio library, of about 1 GB free. Long songs use space fast.</div></div>
     <div class="card stat"><div class="num" id="stPending">—</div><div class="lbl">HELD FOR DEEPER CHECK</div><div class="sub">Uploads the AI could not decide on — exception review only</div></div>
@@ -553,7 +553,7 @@ body.locked .miniplayer{display:none !important}
     <div class="card stat"><div class="num" id="anLikes">—</div><div class="lbl">LIKES</div><div class="sub">Engagement from listeners</div></div>
     <div class="card stat"><div class="num" id="anComments">—</div><div class="lbl">COMMENTS</div><div class="sub">Listener comments on songs</div></div>
     <div class="card stat"><div class="num">—</div><div class="lbl">SHARES</div><div class="sub">Shares happen on WhatsApp and Facebook from the share texts — the library does not track them, so no number is shown rather than a guessed one.</div></div>
-    <div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Play starts are recorded here; full listening duration for a song lives in its YouTube/Facebook analytics.</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Sur Shoroni records every play start (counted as a view). How long each listener stayed with a song is not recorded yet, and it is never estimated or invented here.</div></div>
     <div class="card stat"><div class="num">—</div><div class="lbl">RETURNING VS NEW LISTENERS</div><div class="sub">Not enough data yet — plays do not record listener identity, so this split cannot be shown honestly yet.</div></div>
     <div class="card stat"><div class="num">—</div><div class="lbl">GEOGRAPHY</div><div class="sub">Not enough data yet — plays do not record listener location. Your audience's top categories and moods are shown above, built from real plays.</div></div>
   </div>
@@ -2566,7 +2566,7 @@ function aiReply(q){
   if (s.indexOf("money")!==-1 || s.indexOf("earn")!==-1 || s.indexOf("monet")!==-1) return "Monetization is not part of Sur Shoroni Creator yet — the owner will add it later. For now, Sur Shoroni Creator is for uploading songs, tracking your stats and growing your audience.";
   if (s.indexOf("comment")!==-1 || s.indexOf("reply")!==-1 || s.indexOf("replies")!==-1) return "Open the Comments inbox: every comment listeners post on your songs in the main Sur Shoroni app arrives there, because both apps share one comments library. Tap Reply on a comment, write your answer and post it — the reply is saved on the same song and appears in the listener app under the listener's comment, with a Creator badge. The filters show only comments still waiting for your reply; you can also heart a comment and hide abusive ones.";
   if (s.indexOf("analytic")!==-1 || s.indexOf("notification")!==-1) return "Analytics shows total and per-song plays, likes and comments, recent plays as they are recorded, and your audience's top categories and moods on the dashboard. Listening time, shares, geography and returning-vs-new listeners are labelled honestly as not tracked yet rather than guessed. Notifications gathers new comments, AI decisions, unread messages and live-song milestones in one list.";
-    if (s.indexOf("stat")!==-1 || s.indexOf("play")!==-1 || s.indexOf("view")!==-1) return "Your dashboard shows total plays, likes and comments from the shared library, and My Songs shows the numbers song by song. How long each listener stayed with a song is seen in the platform analytics where the song also plays.";
+    if (s.indexOf("stat")!==-1 || s.indexOf("play")!==-1 || s.indexOf("view")!==-1) return "Your dashboard shows total plays, likes and comments from the shared library, and My Songs shows the numbers song by song. Sur Shoroni records every play start (counted as a view); how long each listener stayed with a song is not recorded yet, and it is never estimated or invented here.";
   if (s.indexOf("page")!==-1) return "You can create a Page from your creator profile — use the Create a Page button in the Profile section. Your Page publicly shows your songs count and details.";
   return "I can help with uploading, the AI Copyright Guard, your stats, the review queue and your Page. Try asking about one of those.";
 }

@@ -300,7 +300,7 @@ body.locked .miniplayer{display:none !important}
 .steps3 li.on{border-color:var(--gold);color:var(--ink);background:var(--surface2)}
 .steps3 li.done{color:var(--good);border-color:var(--good)}
 #loginGrid.step1,#loginGrid.step2{grid-template-columns:1fr}
-#loginGrid.step1 #loginCard,#loginGrid.step2 #profileCard{max-width:660px;width:100%}
+#loginGrid.step1 #loginCard,#loginGrid.step2 #profileCard,#loginGrid.step2 #noProfileCard{max-width:660px;width:100%}
 /* Install first: the very first thing on the sign-in screen, directly
    under the app header — visible on a phone without any scrolling. */
 .install-hero{background:var(--navy);border:2px solid var(--gold);border-radius:14px;padding:16px;margin:0 0 18px;box-shadow:0 10px 26px rgba(10,22,51,.22)}
@@ -348,7 +348,7 @@ body.locked .miniplayer{display:none !important}
   <a data-nav="held" href="#held"><span class="ni">&#9873;</span>Held by AI <span class="badge held" id="heldNavBadge" style="display:none"></span></a>
   <a data-nav="profile" href="#profile"><span class="ni">&#9673;</span>Profile &amp; Page</a>
   <a data-nav="settings" href="#settings"><span class="ni">&#9881;&#65038;</span>Settings</a>
-  <a data-nav="login" href="#login"><span class="ni">&#8594;</span>Sign in / Profile setup</a>
+  <a data-nav="login" href="#login"><span class="ni">&#8594;</span>Sign in</a>
 </nav>
 
 <main class="wrap">
@@ -359,11 +359,11 @@ body.locked .miniplayer{display:none !important}
     <button class="btn btn-gold install-hero-btn" id="installBtnLogin" type="button">Install App</button>
     <p class="install-hero-note"><b>Install the Creator app on your phone</b> — right here, before signing in. It opens full-screen with its own icon on your home screen.</p>
   </div>
-  <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Three steps, in order — sign in, create your profile, then the Studio opens.</span></div>
+  <div class="sec-head"><h2>Creator sign-in</h2><span class="hint">Sign in with your email code and PIN — your creator profile is matched automatically from the main Sur Shoroni app by the same email. There is no profile form to fill in here.</span></div>
   <ol class="steps3" id="steps3">
     <li data-step="1" class="on">Step 1 · Sign in<small>Email code, then PIN verification</small></li>
-    <li data-step="2">Step 2 · Create profile<small>Your name, Creator ID, photo and bio</small></li>
-    <li data-step="3">Step 3 · Studio opens<small>Dashboard, upload, comments and more</small></li>
+    <li data-step="2">Step 2 · Profile matched<small>Same email as the main app — your one profile</small></li>
+    <li data-step="3">Step 3 · Studio opens<small>Upload-first home, your songs and more</small></li>
   </ol>
   <div class="grid two step1" id="loginGrid">
     <div class="card" id="loginCard">
@@ -386,14 +386,14 @@ body.locked .miniplayer{display:none !important}
       </div>
       </div>
       <div id="loginDoneNote" style="display:none">
-        <p style="margin:4px 0 0;font-size:14.5px">You are signed in and your creator profile is created. You can update it any time in the profile form here; sign out from Settings.</p>
+        <p style="margin:4px 0 0;font-size:14.5px">You are signed in and matched to your Sur Shoroni creator profile by your email. You can edit your own profile any time from Profile &amp; Page; sign out from Settings.</p>
       </div>
       <p class="status" id="loginStatus" role="status"></p>
       <p class="note">Your code is sent by the official Sur Shoroni email service. No password is ever shown to anyone — not even to the owner.</p>
     </div>
     <div class="card" id="profileCard" style="display:none">
-      <h3 style="font-size:19px">Step 2 · Create your creator profile</h3>
-      <p class="note" style="margin:0 0 4px">This step appears only after your email code and PIN are verified. Nothing is pre-made or pre-filled for anyone — your name, Creator ID, photo and bio are exactly what you choose and save here. The Studio opens the moment your profile is saved.</p>
+      <h3 style="font-size:19px" id="profileCardTitle">Edit your creator profile</h3>
+      <p class="note" id="profileCardNote" style="margin:0 0 4px">This is your own profile — the one matched to your sign-in email from the main Sur Shoroni app. Profiles are created in the main app; here you can edit your own details, and only yours. Saving updates this same profile — no duplicate is created.</p>
       <label class="f" for="pName">Creator / artist name</label>
       <input type="text" id="pName" placeholder="e.g. Sur Shoroni" />
       <p class="note" id="idPreview" style="margin-top:6px">Your Creator ID: <b>@your-handle</b> &mdash; created from your name the moment you save. It becomes your @handle on your profile and in the top bar.</p>
@@ -425,16 +425,42 @@ body.locked .miniplayer{display:none !important}
         <button type="button" class="chip" aria-pressed="false">Devotional</button>
         <button type="button" class="chip" aria-pressed="false">Modern</button>
       </div>
-      <button class="btn btn-navy" id="saveProfileBtn" type="button">Save creator profile</button>
+      <button class="btn btn-navy" id="saveProfileBtn" type="button">Save changes</button>
       <p class="status" id="profileStatus" role="status"></p>
       <p class="note" style="margin-top:10px">Signed in with the wrong email? <button class="btn btn-ghost btn-sm" id="switchAccountBtn" type="button">Use a different email</button></p>
+    </div>
+    <div class="card" id="noProfileCard" style="display:none">
+      <h3 style="font-size:19px">Create your profile in the Sur Shoroni app first</h3>
+      <p class="note" style="margin:0 0 12px">You are signed in — but no creator profile is matched to this email yet. Profiles are created in the main Sur Shoroni app, not here. Create yours there with this same email, then come back and tap “Check again” — the Studio opens the moment your profile is matched.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-gold" href="https://surshoroni.github.io/" target="_blank" rel="noopener">Open the Sur Shoroni app</a>
+        <button class="btn btn-navy" id="recheckProfileBtn" type="button">I created it — check again</button>
+      </div>
+      <p class="status" id="noProfileStatus" role="status"></p>
+      <p class="note" style="margin-top:10px">Signed in with the wrong email? <button class="btn btn-ghost btn-sm" id="switchAccountBtn2" type="button">Use a different email</button></p>
     </div>
   </div>
 </section>
 
-<!-- DASHBOARD -->
+<!-- STUDIO HOME (upload-first) -->
 <section class="block" id="dashboard">
-  <div class="sec-head"><h2>Creator dashboard</h2><span class="hint">Live counts from the shared Sur Shoroni library — the same library the listener app plays from.</span></div>
+  <div class="sec-head"><h2>Studio home</h2><span class="hint">Post a song and it joins the main Sur Shoroni app automatically, under your matched profile.</span></div>
+  <div class="card" style="text-align:center;padding:26px 18px">
+    <h3 style="font-size:21px;margin:0 0 6px">Upload a new song</h3>
+    <p class="note" style="margin:0 auto 14px;max-width:520px">Audio file, title, description, category, hashtags, tags and singer — the AI Copyright Guard checks every upload, and an approved song goes live in the main app under your profile.</p>
+    <a class="btn btn-gold" href="#upload" style="min-height:56px;font-size:18px;padding:14px 34px;display:inline-flex;align-items:center">Upload Audio</a>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:19px;margin-bottom:4px">My songs</h3>
+    <p class="note" id="homeSongsSummary" style="margin:0 0 8px">Your posted songs and their status — live, held or blocked.</p>
+    <div id="homeSongs"><p class="note">Loading your songs…</p></div>
+    <div style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="#songs">Open My Songs</a></div>
+  </div>
+</section>
+
+<!-- ANALYTICS (own stats — a compact secondary section) -->
+<section class="block" id="analytics">
+  <div class="sec-head"><h2>Your stats</h2><span class="hint">Live counts from the shared Sur Shoroni library — the same library the listener app plays from.</span></div>
   <div class="grid stats">
     <div class="card stat"><div class="num" id="stSongs">—</div><div class="lbl">SONGS IN SHARED LIBRARY</div><div class="sub">Published songs the listener app plays from</div></div>
     <div class="card stat"><div class="num" id="stPlays">—</div><div class="lbl">TOTAL PLAYS</div><div class="sub">Recorded across all songs</div></div>
@@ -464,11 +490,8 @@ body.locked .miniplayer{display:none !important}
     <h3 style="font-size:19px;margin-bottom:6px">Top songs right now</h3>
     <div id="topSongs"><p class="note">Loading the latest songs…</p></div>
   </div>
-</section>
-
-<!-- ANALYTICS -->
-<section class="block" id="analytics">
-  <div class="sec-head"><h2>Analytics</h2><span class="hint">Channel and per-song performance from the shared library — real plays, likes and comments only. Anything the library does not record is labelled honestly instead of filled with guessed numbers.</span></div>
+  <h3 style="font-size:19px;margin:18px 0 6px">Channel performance</h3>
+  <p class="note" style="margin:0 0 10px">Real plays, likes and comments only. Anything the library does not record is labelled honestly instead of filled with guessed numbers.</p>
   <div class="grid stats">
     <div class="card stat"><div class="num" id="anPlays">—</div><div class="lbl">TOTAL PLAYS</div><div class="sub">Across all published songs</div></div>
     <div class="card stat"><div class="num" id="anLikes">—</div><div class="lbl">LIKES</div><div class="sub">Engagement from listeners</div></div>
@@ -476,7 +499,7 @@ body.locked .miniplayer{display:none !important}
     <div class="card stat"><div class="num">—</div><div class="lbl">SHARES</div><div class="sub">Shares happen on WhatsApp and Facebook from the share texts — the library does not track them, so no number is shown rather than a guessed one.</div></div>
     <div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Play starts are recorded here; full listening duration for a song lives in its YouTube/Facebook analytics.</div></div>
     <div class="card stat"><div class="num">—</div><div class="lbl">RETURNING VS NEW LISTENERS</div><div class="sub">Not enough data yet — plays do not record listener identity, so this split cannot be shown honestly yet.</div></div>
-    <div class="card stat"><div class="num">—</div><div class="lbl">GEOGRAPHY</div><div class="sub">Not enough data yet — plays do not record listener location. Your audience's top categories and moods are on the dashboard, built from real plays.</div></div>
+    <div class="card stat"><div class="num">—</div><div class="lbl">GEOGRAPHY</div><div class="sub">Not enough data yet — plays do not record listener location. Your audience's top categories and moods are shown above, built from real plays.</div></div>
   </div>
   <div class="grid two" style="margin-top:16px">
     <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Per-song performance</h3><div id="analyticsSongs"><p class="note">Loading…</p></div></div>
@@ -575,7 +598,7 @@ body.locked .miniplayer{display:none !important}
 
 <!-- MY SONGS -->
 <section class="block" id="songs">
-  <div class="sec-head"><h2>My songs</h2><span class="hint">Status, plays, likes and comments for songs in the shared library. Published songs play in the listener app.</span></div>
+  <div class="sec-head"><h2>My songs</h2><span class="hint">Your own posted songs — matched to your profile by your sign-in email — each with its status: live, held or blocked. Published songs play in the listener app.</span></div>
   <div class="card">
     <div id="mySongs"><p class="note">Loading songs…</p></div>
     <div id="previewBox" style="display:none">
@@ -584,9 +607,6 @@ body.locked .miniplayer{display:none !important}
     </div>
   </div>
 </section>
-
-</section>
-
 
 <!-- COMMENTS INBOX -->
 <section class="block" id="inbox">
@@ -679,7 +699,7 @@ body.locked .miniplayer{display:none !important}
       <p class="handle" id="profId">@your-handle</p>
       <div class="avatar" id="profAvatar" aria-hidden="true">C</div>
       <h3 class="name"><span id="profName">Creator</span><span class="tick" id="profTick" style="display:none" title="Verified profile" aria-label="Verified">✓</span></h3>
-      <p class="bio" id="profBio">Your bio appears here once you create your creator profile in Step 2. Until then this page stays empty — no profile is pre-made or pre-filled for anyone, the owner included.</p>
+      <p class="bio" id="profBio">Your bio appears here once your profile is matched from the main Sur Shoroni app by your email. Until then this page stays empty — no profile is pre-made or pre-filled for anyone, the owner included.</p>
       <p class="bio" id="profFeatured" style="display:none"></p>
       <p class="bio" id="profLinks" style="display:none"></p>
       <div class="jio-stats">
@@ -811,14 +831,15 @@ body.locked .miniplayer{display:none !important}
   var nav = document.getElementById("appNav");
   var scrim = document.getElementById("navScrim");
   function closeSheet(){ if (nav) nav.classList.remove("open"); if (scrim) scrim.classList.remove("show"); }
-  /* Strict 3-step entry. Step 1: sign-in ONLY (email code -> PIN) — the
-     sign-in screen is the only screen there is: no navigation, no profile
-     form, no features. Step 2: create the creator profile — still on the
-     sign-in screen, still locked. Step 3: only when BOTH sign-in and a
-     created profile exist does the gate open and every Studio screen
+  /* Strict entry. Step 1: sign-in ONLY (email code -> PIN) — the
+     sign-in screen is the only screen there is: no navigation, no
+     features. Step 2: the creator profile is MATCHED by the same email
+     from the main Sur Shoroni app — profiles are created there, never
+     with a form in this app. Step 3: only when BOTH sign-in and a
+     matched profile exist does the gate open and every Studio screen
      unlock. The main script flips these flags through
      window.sscSetSignedIn() (PIN verified) and window.sscSetProfileDone()
-     (existing profile found, or new profile saved); logout clears both. */
+     (a profile matched to the signed-in email); logout clears both. */
   window.__sscSignedIn = false;
   window.__sscProfileDone = false;
   function gateOpen(){ return window.__sscSignedIn && window.__sscProfileDone; }
@@ -922,6 +943,24 @@ function fetchPosts(){
   return rest("posts?select=id,title,singer,category,status,audio_url,link,created_at,description,tags,hashtags,mood&status=eq.approved&order=created_at.desc&limit=30")
     .then(function(r){ if (r.ok) return r; return rest("posts?select=id,title,singer,category,status,audio_url,link,created_at,description&status=eq.approved&order=created_at.desc&limit=30"); });
 }
+function fetchOwnSongs(){
+  /* My Songs is identity-based: the posts whose recorded contact — the
+     submitter email stored on the post at upload time — is the signed-in
+     email, in EVERY status, so live, held and blocked all show. Never
+     matched by singer name, so a same-named stranger's songs can never
+     appear here, and these are the songs that show under the matched
+     profile in the main app. */
+  var email = signedInEmail().trim().toLowerCase();
+  if (!email) return Promise.resolve([]);
+  var sel = "id,title,singer,category,status,audio_url,link,created_at,description,tags,hashtags,mood,contact";
+  return rest("posts?select=" + sel + "&contact=eq." + encodeURIComponent(email) + "&order=created_at.desc&limit=100")
+    .then(function(r){
+      if (r.ok && Array.isArray(r.json)) return r.json;
+      return rest("posts?select=id,title,singer,category,status,audio_url,link,created_at,description,contact&contact=eq." + encodeURIComponent(email) + "&order=created_at.desc&limit=100")
+        .then(function(r2){ return (r2.ok && Array.isArray(r2.json)) ? r2.json : []; });
+    })
+    .catch(function(){ return []; });
+}
 function fmt(n){ return (n===null||n===undefined) ? "—" : Number(n).toLocaleString("en-IN"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
@@ -954,8 +993,8 @@ function loadDashboard(){
     var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
     catalogTitles = rows.map(function(x){ return (x.title||"").toLowerCase(); });
     renderTop(rows.slice(0,5));
-    renderSongs(rows);
-  }).catch(function(){ renderTop([]); renderSongs([]); });
+  }).catch(function(){ renderTop([]); });
+  fetchOwnSongs().then(function(own){ renderSongs(own); }).catch(function(){ renderSongs([]); });
 }
 function songRow(x, withLive){
   var hue = 0; var t = x.title||""; for (var i=0;i<t.length;i++) hue = (hue*31 + t.charCodeAt(i)) % 360;
@@ -1029,14 +1068,25 @@ function renderTop(rows){
   });
 }
 var lastRows = [];
+function renderHomeSongs(rows){
+  /* The Studio home's My Songs summary: own posts only (identity-matched
+     in fetchOwnSongs), latest five, each with its live/held/blocked
+     status. */
+  var box = $("homeSongs"); if (!box) return;
+  var live = 0, held = 0, blocked = 0;
+  rows.forEach(function(x){ if (x.status === "approved") live++; else if (x.status === "blocked") blocked++; else held++; });
+  var sum = $("homeSongsSummary");
+  if (sum) sum.textContent = rows.length ? (live + " live · " + held + " held · " + blocked + " blocked — your posted songs, matched to your profile by your email.") : "Your posted songs and their status — live, held or blocked.";
+  if (!rows.length) { box.innerHTML = '<p class="note">Nothing here yet — tap Upload Audio above and your first song will appear here and in the main app.</p>'; return; }
+  box.innerHTML = rows.slice(0, 5).map(function(x){
+    var st = x.status === "approved" ? '<span class="badge live">LIVE</span>' : (x.status === "blocked" ? '<span class="badge pend">BLOCKED</span>' : '<span class="badge held">HELD</span>');
+    return '<div class="song"><div><div class="t" style="font-size:14.5px">' + esc(x.title||"Untitled") + " " + st + '</div><div class="s">' + esc(x.singer||"") + (x.category ? " · " + esc(x.category) : "") + '</div></div></div>';
+  }).join("");
+}
 function renderSongs(rows){
   lastRows = rows.slice();
-  var mine = rows.slice();
-  if (myProfile && myProfile.name) {
-    var n = myProfile.name.toLowerCase();
-    var own = mine.filter(function(x){ return (x.singer||"").toLowerCase()===n || (x.creator_name||"").toLowerCase()===n; });
-    if (own.length) mine = own;
-  }
+  var mine = rows.filter(function(x){ return x.category !== "Message"; });
+  renderHomeSongs(mine);
   withStats(mine, function(rs){
     $("mySongs").innerHTML = rs.length ? rs.map(function(x){ return songRow(x,true); }).join("") : '<p class="note">No songs yet. Upload your first audio song above — once it is published it appears here and goes live in the listener app at the same time.</p>';
     bindPreview(); bindEdit(); bindManage(); bindShareLinks(); loadAudience(rs); loadInbox(rs); renderPlaylistPicker(); populateFeatured(rs); loadAnalytics(); loadDashExtras(); loadNotifications();
@@ -1091,14 +1141,17 @@ function setStep(n){
 }
 function renderLoginStage(){
   var open = window.sscGateOpen ? window.sscGateOpen() : false;
-  var lc = $("loginCard"), pc = $("profileCard");
+  var lc = $("loginCard"), pc = $("profileCard"), npc = $("noProfileCard");
   if (!lc || !pc) return;
   if (!pinVerified) {
-    lc.style.display = ""; pc.style.display = "none"; setStep(1);
+    /* Step 1: sign-in only — no profile form, no no-profile screen. */
+    lc.style.display = ""; pc.style.display = "none"; if (npc) npc.style.display = "none"; setStep(1);
   } else if (!open) {
-    lc.style.display = "none"; pc.style.display = ""; setStep(2);
+    /* Signed in, but no profile is matched to this email yet: the short
+       “create it in the main app” screen — never a creation form here. */
+    lc.style.display = "none"; pc.style.display = "none"; if (npc) npc.style.display = ""; setStep(2);
   } else {
-    lc.style.display = ""; pc.style.display = "";
+    lc.style.display = ""; pc.style.display = ""; if (npc) npc.style.display = "none";
     $("loginFormWrap").style.display = "none";
     $("loginDoneNote").style.display = "";
     setStep(3);
@@ -1133,29 +1186,98 @@ function applyTick(row){
   var t = $("profTick"); if (t) t.style.display = on ? "" : "none";
 }
 function findExistingProfile(){
-  /* Only ask the library for columns it actually has — naming a missing
-     column (email, location, home, interests) makes the whole read fail,
-     which used to hide an existing profile and trap a returning creator
-     on Step 2 forever. Profiles are keyed by this device, so the
-     device_id lookup is the match. */
-  var cols = "id,name,category,bio,photo";
+  /* The match is the signed-in EMAIL: the creator's one profile is the
+     row the main Sur Shoroni app saved for this same email, so the two
+     apps always share one profile. A row whose stored email belongs to
+     someone else is NEVER accepted — editing is own-profile-only. The
+     device_id lookup remains only as a fallback for a legacy row that
+     carries no email yet, and it is held to the same identity check.
+     Ask for every field the Edit Profile form shows; if the library
+     ever refuses the wide read, fall back to the narrow one so a
+     returning creator is never trapped outside the Studio. */
+  var email = signedInEmail().trim().toLowerCase();
+  var full = "id,device_id,name,category,bio,photo,cover,location,home,email,interests,featured_song,youtube_link,facebook_link,handle,verified";
+  var narrow = "id,device_id,name,category,bio,photo,email";
   function pick(r){ return (r.ok && Array.isArray(r.json) && r.json.length) ? r.json[0] : null; }
-  return rest("profiles?select=" + cols + "&device_id=eq." + encodeURIComponent(deviceId) + "&limit=1")
-    .then(pick).catch(function(){ return null; });
+  function mine(row){
+    if (!row) return null;
+    if (row.email && email && String(row.email).trim().toLowerCase() !== email) return null; /* another creator's profile — not ours to load or edit */
+    return row;
+  }
+  function q(sel, filter){ return rest("profiles?select=" + sel + "&" + filter + "&limit=1").then(pick).then(mine).catch(function(){ return null; }); }
+  var byEmail = email ? q(full, "email=eq." + encodeURIComponent(email)) : Promise.resolve(null);
+  return byEmail.then(function(row){
+    if (row) return row;
+    return q(full, "device_id=eq." + encodeURIComponent(deviceId)).then(function(r2){
+      if (r2) return r2;
+      if (email) return q(narrow, "email=eq." + encodeURIComponent(email));
+      return q(narrow, "device_id=eq." + encodeURIComponent(deviceId));
+    });
+  });
+}
+/* ---------- Profile identity: handle, form prefill, public card ---------- */
+function handleOf(name){ return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+var pendingPhotoData = "", pendingCoverData = "", pendingFeatured = "";
+function renderProfileCard(row){
+  if (!row) return;
+  if (row.name) $("profName").textContent = row.name;
+  if (row.bio) $("profBio").textContent = row.bio;
+  var handle = row.handle || (row.name ? handleOf(row.name) : "");
+  if (handle) { window.__sscHandle = handle; var pi = $("profId"); if (pi) pi.textContent = "@" + handle; }
+  var av = $("profAvatar");
+  if (row.photo) { av.textContent = ""; av.style.backgroundImage = "url(" + row.photo + ")"; av.style.backgroundSize = "cover"; av.style.backgroundPosition = "center"; }
+  else if (row.name) { av.style.backgroundImage = ""; av.textContent = row.name.slice(0, 1).toUpperCase(); }
+  if (row.cover) { var cv = $("profCover"); if (cv) { cv.style.backgroundImage = "url(" + row.cover + ")"; cv.style.backgroundSize = "cover"; cv.style.backgroundPosition = "center"; } }
+  if (row.featured_song) { $("profFeatured").style.display = ""; $("profFeatured").innerHTML = "Featured song: <b>" + esc(row.featured_song) + "</b>"; }
+  else { $("profFeatured").style.display = "none"; }
+  var links = [];
+  if (row.youtube_link) links.push('<a href="' + esc(row.youtube_link.indexOf("http") === 0 ? row.youtube_link : "https://" + row.youtube_link) + '" target="_blank" rel="noopener">YouTube</a>');
+  if (row.facebook_link) links.push('<a href="' + esc(row.facebook_link.indexOf("http") === 0 ? row.facebook_link : "https://" + row.facebook_link) + '" target="_blank" rel="noopener">Facebook</a>');
+  if (links.length) { $("profLinks").style.display = ""; $("profLinks").innerHTML = "Links: " + links.join(" · "); } else { $("profLinks").style.display = "none"; }
+  applyTick(row);
+}
+function applyProfile(row){
+  if (!row) return;
+  /* Own-profile-only: a row whose stored email is not the signed-in
+     email is another creator's profile — never load it into this
+     creator's form, card or identity. */
+  var em = signedInEmail().trim().toLowerCase();
+  if (row.email && em && String(row.email).trim().toLowerCase() !== em) return;
+  myProfile = row;
+  var us = $("upSinger"); if (us && !us.value && row.name) us.value = row.name; /* uploads carry the matched profile's name by default */
+  if (row.name) $("pName").value = row.name;
+  if (row.category) $("pCategory").value = row.category;
+  $("pBio").value = row.bio || "";
+  $("pLocation").value = row.location || "";
+  $("pHome").value = row.home || "";
+  $("pYt").value = row.youtube_link || "";
+  $("pFb").value = row.facebook_link || "";
+  if (row.featured_song) { pendingFeatured = row.featured_song; var fs = $("pFeatured"); if (fs) fs.value = row.featured_song; }
+  var ints = String(row.interests || "").split(",").map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean);
+  document.querySelectorAll("#interestChips .chip").forEach(function(c){ c.setAttribute("aria-pressed", ints.indexOf(c.textContent.trim().toLowerCase()) !== -1 ? "true" : "false"); });
+  renderProfileCard(row);
+}
+function setProfileFormMode(editing){
+  var t = $("profileCardTitle"), n = $("profileCardNote"), b = $("saveProfileBtn");
+  if (!editing) return;
+  if (t) t.textContent = "Edit your creator profile";
+  if (n) n.textContent = "This is your own saved profile — the one matched to your sign-in email — filled in exactly as it is now. Change anything, including your name, and tap Save changes. Saving updates this same profile (no duplicate is created), your Creator ID is rebuilt from your new name, and your own songs are re-credited to the new name.";
+  if (b) b.textContent = "Save changes";
 }
 $("pinBtn").addEventListener("click", function(){
   var pin = $("loginPin").value.trim(); var st = $("loginStatus"); st.className = "status";
   if (!/^\d{4}$/.test(pin)) { st.textContent = "Your PIN must be exactly 4 digits."; st.classList.add("err"); return; }
   /* Step 1 is complete (email code + PIN verified) — but the Studio does
-     NOT open yet. Step 2 comes next: the creator profile. A returning
-     creator whose profile already exists goes straight to Step 3;
-     everyone else — the owner included — creates their own profile first.
-     No profile is pre-made or pre-filled for anyone. Owner powers (held
-     review, messages inbox, owner stats) attach to the official owner
-     login itself, not to any ready-made profile. */
+     NOT open yet. Step 2 is the match: the creator profile saved in the
+     main Sur Shoroni app for THIS SAME EMAIL is found and shared — one
+     profile across both apps. There is no profile-creation form in the
+     Creator app: with no matched profile, the short “create it in the
+     main app first” screen shows instead. Owner powers (held review,
+     messages inbox, owner stats) attach to the official owner login
+     itself, not to any ready-made profile. */
   pinVerified = true;
   if (window.sscSetSignedIn) window.sscSetSignedIn(true);
-  st.textContent = "PIN verified. Checking whether you already have a creator profile…";
+  st.textContent = "PIN verified. Matching your Sur Shoroni profile by your email…";
   function openStudio(){
     if (window.sscSetProfileDone) window.sscSetProfileDone(true);
     toast("Signed in to Sur Shoroni Creator");
@@ -1165,24 +1287,14 @@ $("pinBtn").addEventListener("click", function(){
   }
   findExistingProfile().then(function(row){
     if (row) {
-      myProfile = row;
-      if (row.name) {
-        $("pName").value = row.name;
-        $("profName").textContent = row.name;
-        $("profAvatar").textContent = row.name.slice(0, 1).toUpperCase();
-      }
-      if (row.category) $("pCategory").value = row.category;
-      if (row.bio) { $("pBio").value = row.bio; $("profBio").textContent = row.bio; }
-      if (row.location) $("pLocation").value = row.location;
-      if (row.home) $("pHome").value = row.home;
-      applyTick(row);
-      st.textContent = "Welcome back — your creator profile was found, so the Studio is open.";
+      applyProfile(row);
+      setProfileFormMode(true);
+      st.textContent = "Welcome back — your profile was matched by your email, so the Studio is open.";
       openStudio();
     } else {
-      $("profileStatus").textContent = "Signed in and verified. Now create your own creator profile — Step 2 of 3. The Studio opens as soon as you save it.";
-      st.textContent = "Verified — you are signed in. Step 2: create your own creator profile.";
+      st.textContent = "Verified — you are signed in. No creator profile is matched to this email yet.";
       renderLoginStage();
-      toast("Verified — now create your creator profile");
+      toast("Create your profile in the Sur Shoroni app first");
     }
   });
 });
@@ -1190,60 +1302,161 @@ $("pinBtn").addEventListener("click", function(){
 /* ---------- Profile save ---------- */
 var chips = document.querySelectorAll("#interestChips .chip");
 for (var ci=0; ci<chips.length; ci++) chips[ci].addEventListener("click", function(){ this.setAttribute("aria-pressed", this.getAttribute("aria-pressed")==="true" ? "false" : "true"); });
+/* ---------- Profile save (UPDATE the signed-in creator's own row) ----------
+   Own-profile-only: this save exists only behind sign-in, and it writes
+   ONLY the row matched to the signed-in identity — a PATCH on the matched
+   profile's own id when one is loaded, otherwise an upsert on this
+   device's device_id. It can never write another creator's row. The
+   Creator ID/handle is rebuilt from the new name; if another profile
+   already uses that handle, the old handle is kept and the creator is
+   told plainly. Songs stay attached across a name change BY IDENTITY:
+   only posts whose recorded owner identity (the contact email or
+   device_id stored on the post) matches THIS creator — and whose singer
+   still equals the old name — are re-credited; a same-named stranger's
+   songs and identity-less legacy posts are never touched. */
 $("saveProfileBtn").addEventListener("click", function(){
   var st = $("profileStatus"); st.className = "status";
+  if (!pinVerified) { st.textContent = "Sign in first — each creator can edit only their own profile, the one matched to their email."; st.classList.add("err"); return; }
   var name = $("pName").value.trim();
   if (!name) { st.textContent = "Please enter your creator name first."; st.classList.add("err"); return; }
+  var oldName = (myProfile && myProfile.name) ? myProfile.name : "";
+  var oldHandle = (myProfile && myProfile.handle) ? myProfile.handle : (oldName ? handleOf(oldName) : "");
+  var wantedHandle = handleOf(name) || oldHandle;
   var interests = []; document.querySelectorAll('#interestChips .chip[aria-pressed="true"]').forEach(function(c){ interests.push(c.textContent); });
-  var baseRow = { device_id: deviceId, name: name, category: $("pCategory").value, bio: $("pBio").value.trim(), location: $("pLocation").value.trim(), home: $("pHome").value.trim(), email: $("loginEmail").value.trim(), interests: interests.join(", ") };
-  var row = {}; for (var bk in baseRow) row[bk] = baseRow[bk];
-  row.featured_song = $("pFeatured").value || "";
-  row.youtube_link = $("pYt").value.trim();
-  row.facebook_link = $("pFb").value.trim();
-  myProfile = baseRow;
-  $("profName").textContent = name; if (baseRow.bio) $("profBio").textContent = baseRow.bio;
-  var feat = $("pFeatured").value;
-  if (feat) { $("profFeatured").style.display = ""; $("profFeatured").innerHTML = "Featured song: <b>" + esc(feat) + "</b>"; } else { $("profFeatured").style.display = "none"; }
-  var links = [];
-  if (row.youtube_link) links.push('<a href="' + esc(row.youtube_link.indexOf("http") === 0 ? row.youtube_link : "https://" + row.youtube_link) + '" target="_blank" rel="noopener">YouTube</a>');
-  if (row.facebook_link) links.push('<a href="' + esc(row.facebook_link.indexOf("http") === 0 ? row.facebook_link : "https://" + row.facebook_link) + '" target="_blank" rel="noopener">Facebook</a>');
-  if (links.length) { $("profLinks").style.display = ""; $("profLinks").innerHTML = "Links: " + links.join(" · "); } else { $("profLinks").style.display = "none"; }
-  applyTick(myProfile);
-  $("profAvatar").textContent = name.slice(0,1).toUpperCase();
   st.textContent = "Saving your creator profile…";
-  /* The shared library's profiles table does not carry every field this
-     form collects (it has no email, location, home, interests,
-     featured_song or link columns — a POST naming one is refused with
-     PGRST204 and nothing is saved at all). So save in a way that always
-     lands: send the full row, and whenever the server names a column it
-     does not have, drop just that field and send again, until the core
-     profile (device, name, category, bio) is stored. Fields the library
-     cannot hold stay visible on this screen, exactly as before. */
+  /* Save in a way that always lands: send the full row, and whenever the
+     server names a column it does not have, drop just that field and send
+     again, until the profile is stored. */
   var dropped = [];
   function attemptSave(payload){
-    return rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: payload })
-      .then(function(r){
+    /* The write targets ONLY the signed-in creator's own row: a PATCH on
+       the matched profile's id when editing the existing profile (the
+       payload carries no device_id then, so the write cannot be
+       re-targeted at another row or device); the device_id upsert is
+       only the fallback when no matched profile is loaded. */
+    function send(p){
+      if (myProfile && myProfile.id) return rest("profiles?id=eq." + encodeURIComponent(myProfile.id), { method:"PATCH", headers:{ "Prefer":"return=representation" }, body: p });
+      return rest("profiles?on_conflict=device_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body: p });
+    }
+    function go(p){
+      return send(p).then(function(r){
         if (r.ok) return { ok:true, dropped:dropped };
         var msg = (r.json && r.json.message) || "";
         var m = /Could not find the '([A-Za-z0-9_]+)' column/.exec(msg);
-        if (m && Object.prototype.hasOwnProperty.call(payload, m[1])) {
-          var next = {}; for (var k in payload) if (k !== m[1]) next[k] = payload[k];
+        if (m && Object.prototype.hasOwnProperty.call(p, m[1])) {
+          var next = {}; for (var k in p) if (k !== m[1]) next[k] = p[k];
           dropped.push(m[1]);
-          return attemptSave(next);
+          return go(next);
         }
         return { ok:false, reason: srvReason(r) };
       });
-  }
-  attemptSave(row).then(function(res){
-    if (res.ok) {
-      if (res.dropped.length) st.textContent = "Creator profile saved. Some details (such as location, links and interests) show on this screen — the library does not have fields for them yet, so they are not published to your public profile yet.";
-      else st.textContent = "Creator profile saved. It is the profile listeners see when they open your artist page.";
-      toast("Creator profile saved"); profileSavedUnlock();
-    } else {
-      st.textContent = "Profile kept on this screen — the library refused the save: " + res.reason + ". Please try again.";
-      st.classList.add("err");
     }
-  }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
+    return go(payload);
+  }
+  function buildRow(finalHandle){
+    var row = { name: name, category: $("pCategory").value, bio: $("pBio").value.trim(), location: $("pLocation").value.trim(), home: $("pHome").value.trim(), email: signedInEmail() || $("loginEmail").value.trim(), interests: interests.join(", "), featured_song: $("pFeatured").value || "", youtube_link: $("pYt").value.trim(), facebook_link: $("pFb").value.trim(), handle: finalHandle };
+    if (!(myProfile && myProfile.id)) row.device_id = deviceId; /* identity key only on the create/upsert path */
+    var photoVal = pendingPhotoData || (myProfile && myProfile.photo) || "";
+    if (photoVal) row.photo = photoVal;
+    var coverVal = pendingCoverData || (myProfile && myProfile.cover) || "";
+    if (coverVal) row.cover = coverVal;
+    return row;
+  }
+  /* Re-credit this creator's own songs after a rename — by IDENTITY only.
+     A post is touched only when BOTH hold: (a) the owner identity recorded
+     on the post itself — its contact (submitter email) or its device_id —
+     matches THIS signed-in creator, and (b) its singer text still equals
+     the old profile name. Each matching post is then updated by its own
+     id. A post whose singer merely matches the old name but belongs to
+     someone else is never touched, and a legacy post carrying no owner
+     identity is left exactly as it is. Resolves { ok, updated | reason }
+     so the caller can await it before reporting success. */
+  function reattributeSongs(){
+    var email = (signedInEmail() || (myProfile && myProfile.email) || "").trim().toLowerCase();
+    function owns(p){
+      var c = String((p && p.contact) || "").trim().toLowerCase();
+      if (email && c && c === email) return true;
+      if (p && p.device_id && deviceId && p.device_id === deviceId) return true;
+      return false;
+    }
+    function patchMine(list){
+      if (!list.length) return Promise.resolve({ ok:true, updated:0 });
+      return Promise.all(list.map(function(p){
+        return rest("posts?id=eq." + encodeURIComponent(p.id), { method:"PATCH", body:{ singer: name } })
+          .then(function(r){ return r.ok ? "" : srvReason(r); })
+          .catch(function(){ return "network problem while updating a song credit"; });
+      })).then(function(errs){
+        var bad = errs.filter(Boolean);
+        return bad.length ? { ok:false, reason: bad[0] } : { ok:true, updated: list.length };
+      });
+    }
+    function pick(r){
+      if (!r.ok || !Array.isArray(r.json)) return null;
+      return r.json.filter(function(p){ return p && owns(p) && String(p.singer || "").trim() === oldName; });
+    }
+    return rest("posts?select=id,singer,contact,device_id&limit=1000")
+      .then(function(r){
+        var mine = pick(r);
+        if (mine) return patchMine(mine);
+        /* The library may have no device_id column on posts — read again
+           with the identity field it does store (the contact email). */
+        return rest("posts?select=id,singer,contact&limit=1000").then(function(r2){
+          var mine2 = pick(r2);
+          if (mine2) return patchMine(mine2);
+          return { ok:false, reason: srvReason(r2) };
+        });
+      })
+      .catch(function(){ return { ok:false, reason:"network problem while reading your songs" }; });
+  }
+  function doSave(finalHandle, handleNote){
+    var row = buildRow(finalHandle);
+    attemptSave(row).then(function(res){
+      if (res.ok) {
+        var saved = {}; for (var k in row) saved[k] = row[k];
+        if (myProfile) for (var mk in myProfile) if (!(mk in saved)) saved[mk] = myProfile[mk];
+        pendingPhotoData = ""; pendingCoverData = "";
+        applyProfile(saved);
+        setProfileFormMode(true);
+        var renamed = !!oldName && oldName !== name;
+        var finishSave = function(creditNote, creditFailed){
+          var msg = renamed
+            ? "Profile saved — your name is now “" + name + "”. The new name shows on your profile page and in the top bar."
+            : "Creator profile saved. It is the profile listeners see when they open your artist page.";
+          if (handleNote) msg += " " + handleNote;
+          if (creditNote) msg += " " + creditNote;
+          if (res.dropped.length) msg += " Some details show on this screen only — the library has no field for them yet.";
+          st.textContent = msg;
+          if (creditFailed) st.classList.add("err");
+          toast("Creator profile saved");
+          profileSavedUnlock();
+        };
+        if (renamed) {
+          /* Wait for the song-credit update BEFORE reporting success, so
+             the message tells the truth about both halves of the rename. */
+          st.textContent = "Profile saved — now updating the singer name on your own songs…";
+          reattributeSongs().then(function(rr){
+            loadDashboard();
+            if (rr.ok) finishSave(rr.updated ? ("The singer credit on " + rr.updated + (rr.updated === 1 ? " song" : " songs") + " now shows the new name.") : "Your songs already carry the new name.", false);
+            else finishSave("Your name was saved, but the singer credit on your songs could not be updated: " + rr.reason + ". Your songs keep the old credit for now — save your profile again to retry.", true);
+          });
+        } else {
+          finishSave("", false);
+        }
+      } else {
+        st.textContent = "Profile kept on this screen — the library refused the save: " + res.reason + ". Please try again.";
+        st.classList.add("err");
+      }
+    }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
+  }
+  if (wantedHandle && oldHandle && wantedHandle !== oldHandle) {
+    rest("profiles?select=id,device_id,handle&handle=eq." + encodeURIComponent(wantedHandle) + "&limit=5").then(function(r){
+      var taken = r.ok && Array.isArray(r.json) && r.json.some(function(x){ return x.device_id !== deviceId; });
+      if (taken) doSave(oldHandle, "Your Creator ID stays @" + oldHandle + " — @" + wantedHandle + " is already used by another creator.");
+      else doSave(wantedHandle, "");
+    }).catch(function(){ doSave(wantedHandle, ""); });
+  } else {
+    doSave(wantedHandle || oldHandle, "");
+  }
 });
 $("switchAccountBtn").addEventListener("click", function(){
   session = null;
@@ -1251,7 +1464,44 @@ $("switchAccountBtn").addEventListener("click", function(){
   if (window.sscSetSignedIn) window.sscSetSignedIn(false);
   toast("Signed out — sign in with a different email");
 });
-$("editProfileBtn").addEventListener("click", function(){ location.hash = "login"; });
+var switch2 = $("switchAccountBtn2");
+if (switch2) switch2.addEventListener("click", function(){
+  session = null;
+  resetLoginUI();
+  if (window.sscSetSignedIn) window.sscSetSignedIn(false);
+  toast("Signed out — sign in with a different email");
+});
+/* “Check again” on the no-profile screen: re-run the email match — once
+   the creator has made their profile in the main app with this same
+   email, the match lands and the Studio opens, no re-login needed. */
+var recheckBtn = $("recheckProfileBtn");
+if (recheckBtn) recheckBtn.addEventListener("click", function(){
+  var st = $("noProfileStatus"); st.className = "status";
+  st.textContent = "Checking again for a profile with your email…";
+  findExistingProfile().then(function(row){
+    if (row) {
+      applyProfile(row);
+      setProfileFormMode(true);
+      if (window.sscSetProfileDone) window.sscSetProfileDone(true);
+      toast("Profile found — the Studio is open");
+      openStudioLoads();
+      renderLoginStage();
+      location.hash = "dashboard";
+    } else {
+      st.textContent = "Still no profile matched to this email. Create it in the Sur Shoroni app with this same email, then check again.";
+      st.classList.add("err");
+    }
+  });
+});
+$("editProfileBtn").addEventListener("click", function(){
+  /* Own profile only: the Edit form opens solely for the signed-in
+     creator, prefilled from the profile matched to their own email —
+     re-read first so the form never shows stale data. There is no edit
+     path to anyone else's profile anywhere in this app. */
+  if (!pinVerified) { toast("Sign in first — you can edit only your own profile"); return; }
+  setProfileFormMode(true);
+  findExistingProfile().then(function(row){ if (row) applyProfile(row); location.hash = "login"; });
+});
 $("copyProfileLinkBtn").addEventListener("click", function(){
   var name = ($("profName").textContent || "Sur Shoroni").trim();
   var link = LISTENER + "?creator=" + encodeURIComponent(name.toLowerCase().replace(/\s+/g,"-"));
@@ -1311,16 +1561,36 @@ function bindEdit(){
     $("uploadStatus").textContent = "Editing this song's metadata in the form above. Change anything, then tap Upload & Run AI Guard — with no new file chosen, only the metadata is saved and the AI re-runs the audience matching.";
   });
 }
-/* ---------- Profile photo / cover previews ---------- */
-function previewInto(inputId, apply){
+/* ---------- Profile photo / cover: preview now, persist on Save ----------
+   A chosen image is downscaled to a compact data URL held in memory; the
+   Save sends it in the profiles row's photo/cover field, so the picture
+   itself is stored with the profile and comes back on every device and
+   after every reload — not just a one-screen preview. */
+function fileToDataURL(file, maxDim, cb){
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    var w = img.naturalWidth || 1, h = img.naturalHeight || 1;
+    var scale = Math.min(1, maxDim / Math.max(w, h));
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(h * scale));
+    try { cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); cb(cv.toDataURL("image/jpeg", 0.85)); }
+    catch (e) { cb(""); }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); cb(""); };
+  img.src = url;
+}
+function previewInto(inputId, apply, maxDim, setData){
   var el = $(inputId); if (!el) return;
   el.addEventListener("change", function(){
     var f = this.files && this.files[0]; if (!f) return;
     var url = URL.createObjectURL(f); apply(url);
+    fileToDataURL(f, maxDim, setData);
   });
 }
-previewInto("pPhoto", function(url){ var a=$("profAvatar"); a.textContent=""; a.style.backgroundImage="url("+url+")"; a.style.backgroundSize="cover"; a.style.backgroundPosition="center"; });
-previewInto("pCover", function(url){ var c=$("profCover"); c.style.backgroundImage="url("+url+")"; c.style.backgroundSize="cover"; c.style.backgroundPosition="center"; });
+previewInto("pPhoto", function(url){ var a=$("profAvatar"); a.textContent=""; a.style.backgroundImage="url("+url+")"; a.style.backgroundSize="cover"; a.style.backgroundPosition="center"; }, 320, function(d){ if (d) pendingPhotoData = d; });
+previewInto("pCover", function(url){ var c=$("profCover"); c.style.backgroundImage="url("+url+")"; c.style.backgroundSize="cover"; c.style.backgroundPosition="center"; }, 1024, function(d){ if (d) pendingCoverData = d; });
 
 /* ---------- Upload + AI Copyright Guard (resumable, long audio in parts) ---------- */
 var PER_FILE_LIMIT = 50 * 1024 * 1024; /* song-audio bucket per-file limit: 50 MB (52428800 bytes), verified on the backend */
@@ -1479,7 +1749,7 @@ $("uploadBtn").addEventListener("click", function(){
       var reason = srvReason(r);
       var orig = null; lastRows.forEach(function(x){ if (String(x.id)===String(editingPostId)) orig = x; });
       if (!orig) { st.textContent = "Metadata could not be saved. Server said: " + reason; st.classList.add("err"); return; }
-      var nrow = { title:patch.title, singer:patch.singer, category:patch.category, description:patch.description, tags:patch.tags, hashtags:patch.hashtags, mood:patch.mood, status: orig.status === "approved" ? "approved" : "pending", audio_url: orig.audio_url || "", submitter_name: myProfile ? myProfile.name : patch.singer, contact: $("loginEmail").value.trim() };
+      var nrow = { title:patch.title, singer:patch.singer, category:patch.category, description:patch.description, tags:patch.tags, hashtags:patch.hashtags, mood:patch.mood, status: orig.status === "approved" ? "approved" : "pending", audio_url: orig.audio_url || "", submitter_name: myProfile ? myProfile.name : patch.singer, contact: signedInEmail() || $("loginEmail").value.trim() };
       insertPostRow(nrow).then(function(res){
         if (res.ok) { st.textContent = "Saved as a new song entry with your updated details. The library refused a direct edit to the old entry (server: " + reason + "), so the full updated entry was written fresh, with its audio link kept. The old entry is unchanged — you can hide it from My Songs."; editingPostId = null; loadDashboard(); }
         else { st.textContent = "Metadata could not be saved. Edit refused — server: " + reason + " · Fresh entry also refused — server: " + (res.firstReason ? res.firstReason + " · then: " : "") + res.reason; st.classList.add("err"); }
@@ -1539,7 +1809,7 @@ $("uploadBtn").addEventListener("click", function(){
     /* The song entry is written ONCE, with audio_url and all metadata in the
        initial INSERT — the flow never inserts first and patches audio_url in
        later, because posts UPDATE is owner-only and would kill the publish. */
-    var row = { title:title, singer:singer, category:$("upCategory").value, description:desc, tags:$("upTags").value.trim(), hashtags:$("upHashtags").value.trim(), mood:$("upMood").value, status:status, audio_url: partUrls[0] || "", cover_url:"", submitter_name: myProfile ? myProfile.name : singer, contact: $("loginEmail").value.trim() };
+    var row = { title:title, singer:singer, category:$("upCategory").value, description:desc, tags:$("upTags").value.trim(), hashtags:$("upHashtags").value.trim(), mood:$("upMood").value, status:status, audio_url: partUrls[0] || "", cover_url:"", submitter_name: myProfile ? myProfile.name : singer, contact: signedInEmail() || $("loginEmail").value.trim() };
     function onSaved(savedJson, usedRow, fellBack, firstReason){
       btn.disabled = false;
       var savedRow = (savedJson && savedJson[0]) ? savedJson[0] : usedRow;
@@ -1907,9 +2177,9 @@ $("refreshInboxBtn").addEventListener("click", function(){ loadInbox(lastRows); 
 /* ---------- Analytics + dashboard extras + notifications ---------- */
 function populateFeatured(rows){
   var sel = $("pFeatured"); if (!sel) return;
-  var cur = sel.value;
+  var cur = sel.value || pendingFeatured;
   sel.innerHTML = '<option value="">No featured song</option>' + (rows || []).map(function(x){ return '<option value="' + esc(x.title||"") + '">' + esc(x.title||"Untitled") + '</option>'; }).join("");
-  if (cur) sel.value = cur;
+  if (cur) { sel.value = cur; if (sel.value === cur) pendingFeatured = ""; }
 }
 function loadAnalytics(){
   fetchPosts().then(function(r){
@@ -2395,7 +2665,7 @@ loadNotifications();
       if (bg) { top.style.backgroundImage = bg; top.textContent = ""; }
       else { top.style.backgroundImage = ""; top.textContent = (name || "S").slice(0, 1).toUpperCase(); }
     }
-    if (idEl && name) idEl.textContent = "@" + slug(name);
+    if (idEl && name) idEl.textContent = "@" + (window.__sscHandle || slug(name));
   }
   var pn = $("profName"), pa = $("profAvatar");
   if (window.MutationObserver) {
@@ -2422,7 +2692,7 @@ loadNotifications();
         var n = nameInput.value.trim(); if (!n) return;
         var top = $("topAvatar"), tn = $("topName"), idEl = $("profId");
         if (tn) tn.textContent = n;
-        if (idEl) idEl.textContent = "@" + slug(n);
+        if (idEl) idEl.textContent = "@" + (window.__sscHandle || slug(n));
         if (top && !top.style.backgroundImage) top.textContent = n.slice(0, 1).toUpperCase();
         syncIdentity();
       }, 80);

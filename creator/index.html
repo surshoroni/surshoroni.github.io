@@ -183,6 +183,105 @@ footer{padding:34px 0 90px;color:var(--muted);font-size:13.5px}
   .song .nums{display:none}
 }
 @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .progress i{transition:none} }
+
+/* ===== App shell: app bar + one screen at a time + tab bar (native-app layout) ===== */
+html{scroll-behavior:auto}
+body{-webkit-tap-highlight-color:transparent}
+header.top{box-shadow:0 2px 14px rgba(4,10,28,.25)}
+.top-in{flex-wrap:nowrap;padding:10px 0}
+.top nav{display:none}
+.emblem{width:42px;height:42px;font-size:16px}
+.lockup .brand{font-size:15.5px}
+main.wrap{max-width:920px;min-height:62vh}
+section.block{padding:22px 0 10px;display:none}
+section.block.active{display:block;animation:screenIn .22s ease-out}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec-head h2{font-size:23px}
+#offlineBar{top:65px !important}
+.navscrim{position:fixed;inset:0;background:rgba(4,10,28,.55);z-index:66;display:none}
+.navscrim.show{display:block}
+.appnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--navy);color:#eef2fb;border-radius:18px 18px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-height:82vh;overflow-y:auto;box-shadow:0 -18px 44px rgba(0,0,0,.4)}
+.appnav.open{transform:none}
+.appnav-head{display:flex;align-items:center;justify-content:space-between;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:17px;padding:6px 6px 10px;color:#fff}
+.appnav-head button{background:rgba(255,255,255,.12);border:0;color:#fff;width:38px;height:38px;min-height:38px;border-radius:50%;font-size:15px;cursor:pointer}
+.appnav .nav-group{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--gold-bright);margin:14px 6px 6px;text-transform:uppercase}
+.appnav a{display:flex;align-items:center;gap:12px;color:#dbe4f7;text-decoration:none;font-weight:600;font-size:15.5px;padding:12px 10px;border-radius:11px}
+.appnav a .ni{width:24px;text-align:center;font-size:17px;color:var(--gold-bright);flex:none}
+.appnav a.active{background:rgba(201,168,106,.18);color:#fff}
+.appnav a .badge{margin-left:auto}
+.bottombar{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:65;background:var(--navy);border-top:2px solid var(--gold);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(4,10,28,.25)}
+.bottombar a,.bottombar button{flex:1;color:#aebadd;text-decoration:none;text-align:center;font-size:11px;font-weight:700;padding:9px 2px 10px;background:none;border:0;font-family:inherit;cursor:pointer;min-height:52px}
+.bottombar a span,.bottombar button span{display:block;font-size:19px;line-height:1.25}
+.bottombar a.active{color:var(--gold-bright)}
+.tabwrap{position:relative}
+.tabdot{position:absolute;top:0;right:calc(50% - 17px);width:9px;height:9px;border-radius:50%;background:#ff5a4d}
+@media (max-width:1023px){
+  .bottombar{display:flex}
+  body{padding-bottom:70px}
+}
+@media (min-width:1024px){
+  .bottombar{display:none}
+  .navscrim{display:none !important}
+  .appnav{top:0;bottom:0;left:0;right:auto;width:250px;transform:none;border-radius:0;padding:86px 14px 20px;max-height:none;box-shadow:6px 0 24px rgba(4,10,28,.18);z-index:30}
+  .appnav-head{display:none}
+  body{padding-left:250px}
+}
+@media (prefers-reduced-motion: reduce){
+  section.block.active{animation:none}
+  .appnav{transition:none}
+}
+
+/* ===== JioSaavn-style shell: top bar identity, create tab, mini player ===== */
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:9px}
+.iconbtn{display:grid;place-items:center;width:42px;height:42px;min-height:42px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:19px;border:0;cursor:pointer;flex:none}
+.iconbtn.active{color:var(--gold-bright)}
+.topavatar{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#221806;display:grid;place-items:center;font-weight:800;font-family:"Bricolage Grotesque",sans-serif;text-decoration:none;font-size:17px;background-size:cover;background-position:center;border:2px solid var(--gold-bright);flex:none}
+.topname{color:#fff;font-weight:700;font-size:14.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:1024px){ #moreBtn{display:none} }
+@media (max-width:719px){ .topname{display:none} }
+@media (max-width:560px){ .lockup .sub{display:none} #installBtnTop{padding:8px 10px;font-size:12.5px;min-height:38px} }
+.bottombar a.create span{background:var(--gold);color:#221806;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;margin:0 auto;font-size:21px}
+.miniplayer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:64;background:var(--surface);border-top:2px solid var(--gold);align-items:center;gap:12px;padding:10px 14px;box-shadow:0 -8px 24px rgba(4,10,28,.22)}
+.miniplayer .mp-thumb{width:44px;height:44px;border-radius:9px;background:var(--navy);color:var(--gold-bright);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;flex:none}
+.mp-info{flex:1;min-width:0}
+.mp-title{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-sub{font-size:12px;color:var(--muted)}
+.miniplayer button{width:42px;height:42px;min-height:42px;border-radius:50%;border:0;cursor:pointer;font-size:14px;flex:none}
+#mpToggle{background:var(--gold);color:#221806}
+#mpClose{background:var(--surface2);color:var(--ink)}
+.mp-prog{position:absolute;top:0;left:0;height:3px;width:100%}
+.mp-prog i{display:block;height:100%;width:0;background:var(--gold)}
+@media (min-width:1024px){ .miniplayer{bottom:0;left:250px} }
+
+/* ===== JioSaavn-style profile page ===== */
+.jio-profile{border-radius:18px}
+.jio-profile .cover{height:54px;border-radius:17px 17px 0 0}
+.jio-profile .profile-body{padding:16px 22px 22px;text-align:center}
+.jio-profile .handle{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:17.5px;margin:0 0 14px;color:var(--ink)}
+.jio-profile .avatar{width:112px;height:112px;font-size:42px;margin:0 auto}
+.jio-profile .profile-body h3.name{font-size:23px;margin:14px 0 2px}
+.jio-profile .bio{margin-left:auto;margin-right:auto}
+.jio-stats{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14.5px;color:var(--muted);margin:14px 0 0}
+.jio-stats b{color:var(--ink);font-size:16.5px}
+.jio-actions{display:flex;gap:12px;align-items:center;margin-top:16px}
+.jio-actions .round{width:48px;height:48px;min-height:48px;border-radius:50%;flex:none;font-size:19px;padding:0;display:grid;place-items:center}
+.jio-actions .editbtn{flex:1}
+.persona{background:var(--surface2);border-radius:14px;padding:16px;text-align:left;margin-top:18px}
+.jio-sec{text-align:left;margin-top:24px}
+.jio-sec h3{font-size:20px;margin-bottom:6px}
+.pl-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pl-row:last-child{border-bottom:0}
+.pl-thumb{width:46px;height:46px;border-radius:9px;background:var(--navy);color:var(--gold-bright);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+
+@media (max-width:560px){
+  .top-actions{gap:6px}
+  .top-actions a[href="#settings"]{display:none}
+  .iconbtn{width:38px;height:38px;min-height:38px;font-size:17px}
+  .topavatar{width:38px;height:38px;font-size:15px}
+  .emblem{width:38px;height:38px;font-size:15px}
+  .lockup .brand{letter-spacing:.16em;font-size:14px}
+  .top-in{gap:10px}
+}
 </style>
 </head>
 <body>
@@ -193,65 +292,39 @@ footer{padding:34px 0 90px;color:var(--muted);font-size:13.5px}
       <div class="brand">SUR SHORONI</div>
       <div class="sub">C R E A T O R &nbsp; A P P</div>
     </div>
-    <nav aria-label="Creator sections">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#analytics">Analytics</a>
-      <a href="#notifications">Notifications <span class="badge held" id="ntfNavBadge" style="display:none"></span></a>
-      <a href="#upload">Upload</a>
-      <a href="#songs">My Songs</a>
-      <a href="#trending">Trending</a>
-      <a href="#inbox">Comments <span class="badge held" id="cmtNavBadge" style="display:none"></span></a>
-      <a href="#messages">Messages <span class="badge held" id="msgNavBadge" style="display:none"></span></a>
-      <a href="#mythreads">My Messages</a>
-      <a href="#held">Held by AI <span class="badge held" id="heldNavBadge" style="display:none"></span></a>
-      <a href="#playlists">Playlists</a>
-      
-      <a href="#profile">Profile</a>
-      <a href="#settings">Settings</a>
-    </nav>
+    <div class="top-actions">
+      <button type="button" id="moreBtn" class="iconbtn" aria-label="Open menu">&#9776;</button>
+      <button class="btn btn-gold btn-sm" id="installBtnTop" type="button">Install App</button>
+      <a class="iconbtn" data-nav="settings" href="#settings" aria-label="Settings">&#9881;&#65038;</a>
+      <span class="topname" id="topName">Sur Shoroni</span>
+      <a class="topavatar" data-nav="profile" href="#profile" id="topAvatar" aria-label="Your creator profile">S</a>
+    </div>
   </div>
 </header>
 <div id="offlineBar" style="display:none;background:#b42318;color:#fff;text-align:center;padding:11px 14px;font-weight:600;font-size:14px;position:sticky;top:0;z-index:50">You are offline. Sur Shoroni Creator runs online only — login, dashboard, uploads and review need internet. Any upload in progress is paused and will resume when you are back online.</div>
 
-<div class="hero">
-  <div class="wrap">
-    <span class="pill">FOR CREATORS ONLY</span>
-    <h1>Your songs. Your creator home. <em>Sur Shoroni Creator.</em></h1>
-    <p class="lead">This is the creator app of Sur Shoroni — the companion to the main Sur Shoroni listening app. Upload your audio songs, pass the AI Copyright Guard, watch your plays, likes and followers grow, and manage your songs, profile and Page — all in one professional creator app.</p>
-    <div class="hero-cta">
-      <a class="btn btn-gold" href="#upload">+ Upload a Song</a>
-      <button class="btn btn-ghost" id="installBtnTop" style="color:#fff;border-color:rgba(255,255,255,.4)" type="button">Install App</button>
-    </div>
-  </div>
-</div>
-
-<div class="wrap">
-  <div class="apps" role="group" aria-label="The two Sur Shoroni apps explained">
-    <div class="app-card this">
-      <div class="tag">THIS APP — YOU ARE HERE</div>
-      <h3>Sur Shoroni Creator</h3>
-      <p>For anyone who <b>uploads songs</b>. The moment you release a song here, you are a creator.</p>
-      <ul>
-        <li>Upload audio songs with the AI Copyright Guard</li>
-        <li>Creator dashboard, per-song stats and followers</li>
-        <li>The AI's decision for every song — live automatically, held, or blocked</li>
-        <li>Reply to listener comments right here — your reply appears on the same song in the listener app, under their comment</li>
-        <li>Your professional creator profile and Page</li>
-      </ul>
-    </div>
-    <div class="app-card other">
-      <div class="tag">THE OTHER APP</div>
-      <h3>Sur Shoroni (Listener App)</h3>
-      <p>For the general public who only want to <b>listen</b>, with or without a listener profile.</p>
-      <ul>
-        <li>Listen to songs, one after another, hands-free</li>
-        <li>AI recommendations matched to each listener's taste</li>
-        <li>Follow creators and open their artist pages</li>
-        <li>Songs published in Sur Shoroni Creator appear there automatically — each published song gets its own Live link in My Songs below</li>
-      </ul>
-    </div>
-  </div>
-</div>
+<div class="navscrim" id="navScrim"></div>
+<nav class="appnav" id="appNav" aria-label="Creator app menu">
+  <div class="appnav-head"><span>Menu</span><button type="button" id="navClose" aria-label="Close menu">&#10005;</button></div>
+  <div class="nav-group">Home</div>
+  <a data-nav="dashboard" href="#dashboard"><span class="ni">&#8962;</span>Home</a>
+  <a data-nav="upload" href="#upload"><span class="ni">&#65291;</span>Upload</a>
+  <a data-nav="songs" href="#songs"><span class="ni">&#9834;</span>My Songs</a>
+  <a data-nav="trending" href="#trending"><span class="ni">&#8599;</span>Trending</a>
+  <a data-nav="analytics" href="#analytics"><span class="ni">&#9700;</span>Analytics</a>
+  <div class="nav-group">Audience</div>
+  <a data-nav="inbox" href="#inbox"><span class="ni">&#9998;</span>Comments <span class="badge held" id="cmtNavBadge" style="display:none"></span></a>
+  <a data-nav="notifications" href="#notifications"><span class="ni">&#10022;</span>Notifications <span class="badge held" id="ntfNavBadge" style="display:none"></span></a>
+  <a data-nav="messages" href="#messages"><span class="ni">&#9993;</span>Messages <span class="badge held" id="msgNavBadge" style="display:none"></span></a>
+  <a data-nav="mythreads" href="#mythreads"><span class="ni">&#8617;</span>My Messages &amp; Appeals</a>
+  <a data-nav="playlists" href="#playlists"><span class="ni">&#9776;</span>Playlists</a>
+  <div class="nav-group">Manage</div>
+  <a data-nav="review" href="#review"><span class="ni">&#10003;</span>AI Decisions</a>
+  <a data-nav="held" href="#held"><span class="ni">&#9873;</span>Held by AI <span class="badge held" id="heldNavBadge" style="display:none"></span></a>
+  <a data-nav="profile" href="#profile"><span class="ni">&#9673;</span>Profile &amp; Page</a>
+  <a data-nav="settings" href="#settings"><span class="ni">&#9881;&#65038;</span>Settings</a>
+  <a data-nav="login" href="#login"><span class="ni">&#8594;</span>Sign in / Profile setup</a>
+</nav>
 
 <main class="wrap">
 
@@ -283,6 +356,7 @@ footer{padding:34px 0 90px;color:var(--muted);font-size:13.5px}
       <h3 style="font-size:19px">Step 2 · Your creator profile</h3>
       <label class="f" for="pName">Creator / artist name</label>
       <input type="text" id="pName" placeholder="e.g. Sur Shoroni" />
+      <p class="note" id="idPreview" style="margin-top:6px">Your Creator ID: <b>@sur-shoroni</b> &mdash; created from your name the moment you save. It becomes your @handle on your profile and in the top bar.</p>
       <label class="f" for="pCategory">Category</label>
       <select id="pCategory">
         <option>Music</option><option>Sad Songs</option><option>Romantic Songs</option><option>Baul Songs</option><option>Folk</option><option>Devotional</option><option>Modern Song</option><option>Vlogs</option><option>Other</option>
@@ -558,31 +632,45 @@ footer{padding:34px 0 90px;color:var(--muted);font-size:13.5px}
 <!-- PROFILE & PAGE -->
 <section class="block" id="profile">
   <div class="sec-head"><h2>Creator profile &amp; Page</h2><span class="hint">The official Sur Shoroni owner profile is shown here as the public example. Save your own profile above and this card becomes yours — this is how the public sees a creator in the listener app.</span></div>
-  <div class="card profile-card">
+  <div class="card profile-card jio-profile">
     <div class="cover" id="profCover" aria-hidden="true"></div>
     <div class="profile-body">
+      <p class="handle" id="profId">@sur-shoroni</p>
       <div class="avatar" id="profAvatar" aria-hidden="true">SS</div>
-      <h3><span id="profName">Sur Shoroni</span><span class="tick" id="profTick" title="Verified official profile" aria-label="Verified">✓</span></h3>
+      <h3 class="name"><span id="profName">Sur Shoroni</span><span class="tick" id="profTick" title="Verified official profile" aria-label="Verified">✓</span></h3>
       <p class="bio" id="profBio">Official creator home of Sur Shoroni songs. New audio songs are released here first and play in the Sur Shoroni listener app.</p>
       <p class="bio" id="profFeatured" style="display:none"></p>
       <p class="bio" id="profLinks" style="display:none"></p>
-      <div class="meta-row">
-        <span><b id="profSongs">284</b> songs</span>
-        <span><b id="profFollowers">—</b> followers</span>
-        <span><b>Music</b> category</span>
+      <div class="jio-stats">
+        <span><b id="profSongs">284</b> Songs</span><span aria-hidden="true">&bull;</span>
+        <span><b id="profFollowers">&mdash;</b> Followers</span><span aria-hidden="true">&bull;</span>
+        <span><b>&mdash;</b> Following</span>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-navy btn-sm" id="editProfileBtn" type="button">Edit profile</button>
+      <p class="note" style="margin:4px 0 0">Music &middot; Following is not tracked yet, so it shows &mdash; rather than a made-up number.</p>
+      <div class="jio-actions">
+        <button class="btn btn-ghost round" id="copyProfileLinkBtn" type="button" aria-label="Share profile link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M6 9l6-6 6 6"/><path d="M4 15v5h16v-5"/></svg></button>
+        <button class="btn btn-ghost editbtn" id="editProfileBtn" type="button">Edit</button>
+        <button class="btn btn-ghost round" id="profMoreBtn" type="button" aria-label="More profile options">&#8942;</button>
+      </div>
+      <div id="profMore" style="display:none;margin-top:12px">
         <button class="btn btn-gold btn-sm" id="createPageBtn" type="button">+ Create a Page</button>
-        <button class="btn btn-ghost btn-sm" id="copyProfileLinkBtn" type="button">Copy profile link</button>
+        <a class="btn btn-ghost btn-sm" href="#songs">My songs</a>
+        <a class="btn btn-ghost btn-sm" href="#settings">Settings</a>
       </div>
       <p class="status" id="pageStatus" role="status"></p>
-      <div id="pageBox" style="display:none;margin-top:12px;background:var(--surface2);border-radius:11px;padding:14px">
+      <div id="pageBox" style="display:none;margin-top:12px;background:var(--surface2);border-radius:11px;padding:14px;text-align:left">
         <h4 style="margin:0 0 4px;font-size:16px">Your Page</h4>
         <p class="note" style="margin:0">Your Page publicly shows your songs count and details to everyone: <b id="pageSongs">284 songs</b> released under Sur Shoroni, with plays, likes and comments on every song.</p>
       </div>
-      <h3 style="font-size:17px;margin-top:22px">Profile status &amp; problems</h3>
-      <p style="font-size:14.5px;color:var(--muted);margin:4px 0 0">Policy standing: <b style="color:var(--good)">Good standing</b>. No policy problems are recorded on this profile. If a song is ever held, the reason and the fix appear here: open the held song, correct the title, credits or file, and submit it again for review.</p>
+      <div class="persona">
+        <h3 style="font-size:17px;margin-bottom:4px">Profile status &amp; problems</h3>
+        <p style="font-size:14.5px;color:var(--muted);margin:0">Policy standing: <b style="color:var(--good)">Good standing</b>. No policy problems are recorded on this profile. If a song is ever held, the reason and the fix appear here: open the held song, correct the title, credits or file, and submit it again for review.</p>
+      </div>
+      <div class="jio-sec">
+        <h3>Public playlists</h3>
+        <div id="profPlaylists"><p class="note">Playlists you create appear here and on your public creator page in the listener app.</p></div>
+        <div style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="#playlists">Manage playlists</a></div>
+      </div>
     </div>
   </div>
 </section>
@@ -623,26 +711,32 @@ footer{padding:34px 0 90px;color:var(--muted);font-size:13.5px}
     <p>Signed in as a creator on this device. <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Log out</button></p>
     <p class="status" id="logoutStatus" role="status"></p>
   </details>
+  <details>
+    <summary>About the two Sur Shoroni apps</summary>
+    <p><b>Sur Shoroni Creator (this app)</b> is for anyone who uploads songs: upload audio songs with the AI Copyright Guard, follow your plays, likes and followers, reply to listener comments, and manage your songs, profile and Page.</p>
+    <p><b>Sur Shoroni (the listener app)</b> is for the general public who only want to listen. Songs published here appear there automatically — each published song gets its own Live link in My Songs.</p>
+  </details>
   <div style="margin-top:14px"><button class="btn btn-gold" id="installBtn2" type="button">Install App</button></div>
+  <p class="note" style="margin-top:16px">Sur Shoroni Creator &middot; Songs you publish here go live in the Sur Shoroni listener app automatically — the two apps share one library. Use each song's own Live link in My Songs to open, copy or share that song.</p>
 </section>
 
 </main>
 
-<footer>
-  <div class="wrap">
-    <p><b style="letter-spacing:.3em">SUR SHORONI</b> &nbsp;·&nbsp; CREATOR APP</p>
-    <p>Creators work here in Sur Shoroni Creator. Listeners hear the published songs in the Sur Shoroni listener app — the two apps share one library, so a song published here is live there at once, automatically. Use each song's own Live link in My Songs to open, copy or share that song.</p>
-  </div>
-</footer>
 
-<nav class="bottombar" aria-label="Creator quick nav">
-  <a href="#dashboard"><span>▦</span>Dashboard</a>
-  <a href="#upload"><span>＋</span>Upload</a>
-  <a href="#songs"><span>♪</span>My Songs</a>
-  <a href="#inbox"><span>✎</span>Comments</a>
 
-  <a href="#notifications"><span>✉</span>Alerts</a>
-  <a href="#profile"><span>◉</span>Profile</a>
+<div class="miniplayer" id="miniPlayer" style="display:none">
+  <div class="mp-prog"><i id="mpProg"></i></div>
+  <div class="mp-thumb" id="mpThumb">S</div>
+  <div class="mp-info"><div class="mp-title" id="mpTitle">Song preview</div><div class="mp-sub">Preview &middot; Sur Shoroni Creator</div></div>
+  <button type="button" id="mpToggle" aria-label="Play or pause">&#9654;</button>
+  <button type="button" id="mpClose" aria-label="Close player">&#10005;</button>
+</div>
+<nav class="bottombar" aria-label="Creator app tabs">
+  <a data-nav="dashboard" href="#dashboard"><span>&#8962;</span>Home</a>
+  <a data-nav="upload" href="#upload" class="create"><span>&#65291;</span>Create</a>
+  <a data-nav="inbox" href="#inbox"><span class="tabwrap">&#9998;<i class="tabdot" id="cmtTabDot" style="display:none"></i></span>Comments</a>
+  <a data-nav="messages" href="#messages"><span class="tabwrap">&#9993;<i class="tabdot" id="msgTabDot" style="display:none"></i></span>Messages</a>
+  <a data-nav="profile" href="#profile"><span>&#9673;</span>Profile</a>
 </nav>
 <div class="install-overlay" id="installDialog" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle">
   <div class="install-dialog">
@@ -666,6 +760,43 @@ footer{padding:34px 0 90px;color:var(--muted);font-size:13.5px}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script>
+/* App screen router: one screen at a time, switched by the tab bar / side menu,
+   exactly like a native app. Hash links anywhere in the app switch screens. */
+(function(){
+  "use strict";
+  var SCREENS = ["login","dashboard","analytics","upload","review","held","songs","inbox","notifications","messages","mythreads","playlists","trending","profile","settings"];
+  var current = "";
+  var nav = document.getElementById("appNav");
+  var scrim = document.getElementById("navScrim");
+  function closeSheet(){ if (nav) nav.classList.remove("open"); if (scrim) scrim.classList.remove("show"); }
+  function show(id){
+    if (SCREENS.indexOf(id) === -1) { if (current) { closeSheet(); return; } id = "login"; }
+    current = id;
+    for (var i = 0; i < SCREENS.length; i++) {
+      var el = document.getElementById(SCREENS[i]);
+      if (el) el.classList.toggle("active", SCREENS[i] === id);
+    }
+    var links = document.querySelectorAll("[data-nav]");
+    for (var j = 0; j < links.length; j++) links[j].classList.toggle("active", links[j].getAttribute("data-nav") === id);
+    closeSheet();
+    window.scrollTo(0, 0);
+  }
+  function fromHash(){ show((location.hash || "").replace(/^#\/?/, "")); }
+  window.addEventListener("hashchange", fromHash);
+  var more = document.getElementById("moreBtn");
+  if (more) more.addEventListener("click", function(){ if (nav) nav.classList.add("open"); if (scrim) scrim.classList.add("show"); });
+  var closeBtn = document.getElementById("navClose");
+  if (closeBtn) closeBtn.addEventListener("click", closeSheet);
+  if (scrim) scrim.addEventListener("click", closeSheet);
+  if (nav) nav.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("a")) closeSheet(); });
+  var dot = document.getElementById("ntfTabDot"), src = document.getElementById("ntfNavBadge");
+  function syncDot(){ if (dot && src) dot.style.display = (src.style.display !== "none" && src.textContent) ? "block" : "none"; }
+  if (src && window.MutationObserver) new MutationObserver(syncDot).observe(src, { attributes:true, childList:true, characterData:true, subtree:true });
+  syncDot();
+  fromHash();
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 <script>
 (function(){
@@ -894,7 +1025,7 @@ $("pinBtn").addEventListener("click", function(){
     $("profAvatar").textContent = "SS";
     st.textContent = "Welcome, owner. You signed in with the official Sur Shoroni email, so this is the official Sur Shoroni owner profile — the verified profile listeners see. Update your creator details on the right any time.";
   }
-  document.getElementById("dashboard").scrollIntoView({ behavior:"smooth" });
+  location.hash = "dashboard";
 });
 
 /* ---------- Profile save ---------- */
@@ -931,7 +1062,7 @@ $("saveProfileBtn").addEventListener("click", function(){
         }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
     }).catch(function(){ st.textContent = "Profile kept on this screen — network problem while saving. Please try again."; st.classList.add("err"); });
 });
-$("editProfileBtn").addEventListener("click", function(){ document.getElementById("login").scrollIntoView({ behavior:"smooth" }); });
+$("editProfileBtn").addEventListener("click", function(){ location.hash = "login"; });
 $("copyProfileLinkBtn").addEventListener("click", function(){
   var name = ($("profName").textContent || "Sur Shoroni").trim();
   var link = LISTENER + "?creator=" + encodeURIComponent(name.toLowerCase().replace(/\s+/g,"-"));
@@ -2053,6 +2184,113 @@ loadPlaylists();
 loadAnalytics();
 loadDashExtras();
 loadNotifications();
+})();
+</script>
+<script>
+/* JioSaavn-style shell extras: the creator's ID (name + round avatar) lives in
+   the top bar and follows the saved profile; song previews play in the mini
+   player above the tab bar. */
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function slug(n){ return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  function syncIdentity(){
+    var nameEl = $("profName"); if (!nameEl) return;
+    var name = nameEl.textContent.trim();
+    var av = $("profAvatar"), top = $("topAvatar"), tn = $("topName"), idEl = $("profId");
+    if (tn && name) tn.textContent = name;
+    if (top) {
+      var bg = av ? av.style.backgroundImage : "";
+      if (bg) { top.style.backgroundImage = bg; top.textContent = ""; }
+      else { top.style.backgroundImage = ""; top.textContent = (name || "S").slice(0, 1).toUpperCase(); }
+    }
+    if (idEl && name) idEl.textContent = "@" + slug(name);
+  }
+  var pn = $("profName"), pa = $("profAvatar");
+  if (window.MutationObserver) {
+    if (pn) new MutationObserver(syncIdentity).observe(pn, { childList:true, characterData:true, subtree:true });
+    if (pa) new MutationObserver(syncIdentity).observe(pa, { attributes:true, attributeFilter:["style"], childList:true, characterData:true, subtree:true });
+  }
+  window.addEventListener("hashchange", syncIdentity);
+  syncIdentity();
+  /* The ID is created from the name typed in the profile form: typing shows
+     the @handle live under the name field, and saving applies that name,
+     handle and initial to the profile card and the top bar at once. */
+  var nameInput = $("pName"), idPv = $("idPreview");
+  function previewId(){
+    if (!nameInput || !idPv) return;
+    var n = nameInput.value.trim();
+    idPv.innerHTML = n ? ("Your Creator ID: <b>@" + slug(n) + "</b> &mdash; created from your name the moment you save. It becomes your @handle on your profile and in the top bar.")
+                       : "Your Creator ID: <b>@your-name</b> &mdash; type your creator name and your @handle is created from it when you save.";
+  }
+  if (nameInput) {
+    nameInput.addEventListener("input", previewId);
+    var saveBtn = $("saveProfileBtn");
+    if (saveBtn) saveBtn.addEventListener("click", function(){
+      setTimeout(function(){
+        var n = nameInput.value.trim(); if (!n) return;
+        var top = $("topAvatar"), tn = $("topName"), idEl = $("profId");
+        if (tn) tn.textContent = n;
+        if (idEl) idEl.textContent = "@" + slug(n);
+        if (top && !top.style.backgroundImage) top.textContent = n.slice(0, 1).toUpperCase();
+        syncIdentity();
+      }, 80);
+    });
+  }
+  [["cmtTabDot","cmtNavBadge"],["msgTabDot","msgNavBadge"]].forEach(function(pair){
+    var dot = $(pair[0]), src = $(pair[1]); if (!dot || !src) return;
+    function sync(){ dot.style.display = (src.style.display !== "none" && src.textContent) ? "block" : "none"; }
+    if (window.MutationObserver) new MutationObserver(sync).observe(src, { attributes:true, childList:true, characterData:true, subtree:true });
+    sync();
+  });
+  var player = $("previewPlayer"), bar = $("miniPlayer");
+  if (player && bar) {
+    var title = $("mpTitle"), thumb = $("mpThumb"), toggle = $("mpToggle"), prog = $("mpProg");
+    document.addEventListener("click", function(e){
+      var a = e.target.closest ? e.target.closest("[data-play]") : null;
+      if (!a) return;
+      setTimeout(function(){
+        var box = $("previewBox"); if (box) box.style.display = "none";
+        title.textContent = a.getAttribute("data-title") || "Song preview";
+        thumb.textContent = (title.textContent || "S").slice(0, 1).toUpperCase();
+        bar.style.display = "flex";
+        icon();
+      }, 30);
+    });
+    function icon(){ toggle.textContent = player.paused ? "\u25B6" : "\u275A\u275A"; }
+    toggle.addEventListener("click", function(){ if (player.paused) { player.play().catch(function(){}); } else { player.pause(); } });
+    $("mpClose").addEventListener("click", function(){ player.pause(); bar.style.display = "none"; });
+    player.addEventListener("play", icon);
+    player.addEventListener("pause", icon);
+    player.addEventListener("timeupdate", function(){ if (player.duration) prog.style.width = (player.currentTime / player.duration * 100) + "%"; });
+    player.addEventListener("ended", function(){ prog.style.width = "0%"; icon(); });
+    icon();
+  }
+})();
+</script>
+<script>
+/* JioSaavn profile extras: the three-dot menu and the Public Playlists list,
+   mirrored live from the Playlists screen so both always agree. */
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  var mb = $("profMoreBtn"), mp = $("profMore");
+  if (mb && mp) mb.addEventListener("click", function(){ mp.style.display = mp.style.display === "none" ? "block" : "none"; });
+  var pl = $("plList"), target = $("profPlaylists");
+  function mirror(){
+    if (!pl || !target) return;
+    var rows = pl.querySelectorAll(".song .t");
+    if (!rows.length) { target.innerHTML = '<p class="note">Playlists you create appear here and on your public creator page in the listener app.</p>'; return; }
+    var html = "";
+    rows.forEach(function(t){
+      var name = t.textContent.trim();
+      html += '<div class="pl-row"><div class="pl-thumb">' + esc(name.slice(0, 1).toUpperCase()) + '</div><div><div style="font-weight:700">' + esc(name) + '</div><div class="note">Public playlist</div></div></div>';
+    });
+    target.innerHTML = html;
+  }
+  if (pl && window.MutationObserver) new MutationObserver(mirror).observe(pl, { childList:true, subtree:true });
+  mirror();
 })();
 </script>
 </body>

@@ -433,19 +433,10 @@ details.showmore>summary{color:var(--gold-ink);letter-spacing:.04em}
   <a data-nav="dashboard" href="#dashboard"><span class="ni">&#8962;</span>Dashboard</a>
   <a data-nav="songs" href="#songs"><span class="ni">&#9834;</span>Content</a>
   <a data-nav="analytics" href="#analytics"><span class="ni">&#9700;</span>Analytics</a>
-  <a data-nav="inbox" href="#inbox"><span class="ni">&#9998;</span>Community · Comments <span class="badge held" id="cmtNavBadge" style="display:none"></span></a>
-  <a data-nav="upload" href="#upload"><span class="ni">&#65291;</span>Upload a song</a>
-  <a data-nav="trending" href="#trending"><span class="ni">&#8599;</span>Trending</a>
-  <a data-nav="playlists" href="#playlists"><span class="ni">&#9776;</span>Playlists</a>
-  <div class="nav-group">Channel</div>
+  <a data-nav="inbox" href="#inbox"><span class="ni">&#9998;</span>Community (Comments) <span class="badge held" id="cmtNavBadge" style="display:none"></span></a>
   <a data-nav="review" href="#review"><span class="ni">&#9873;</span>Copyright</a>
-  <a data-nav="held" href="#held"><span class="ni">&#9873;</span>Held by AI <span class="badge held" id="heldNavBadge" style="display:none"></span></a>
-  <a data-nav="profile" href="#profile"><span class="ni">&#9673;</span>Customization · Profile &amp; Page</a>
-  <a data-nav="notifications" href="#notifications"><span class="ni">&#10022;</span>Notifications <span class="badge held" id="ntfNavBadge" style="display:none"></span></a>
-  <a data-nav="messages" href="#messages"><span class="ni">&#9993;</span>Messages <span class="badge held" id="msgNavBadge" style="display:none"></span></a>
-  <a data-nav="mythreads" href="#mythreads"><span class="ni">&#8617;</span>My Messages &amp; Appeals</a>
+  <a data-nav="profile" href="#profile"><span class="ni">&#9673;</span>Customization (Profile &amp; Page)</a>
   <a data-nav="settings" href="#settings"><span class="ni">&#9881;&#65038;</span>Settings</a>
-  <a data-nav="login" href="#login"><span class="ni">&#8594;</span>Sign in</a>
 </nav>
 
 <main class="wrap">
@@ -600,7 +591,8 @@ details.showmore>summary{color:var(--gold-ink);letter-spacing:.04em}
   <div class="card" style="margin-top:16px">
     <h3 style="font-size:19px;margin-bottom:4px">Latest comments</h3>
     <p class="note" id="dashInbox" style="margin:0 0 10px">Listener comments on your songs land in your Community inbox — unreplied comments first. Reply there and the listener sees your answer on the song in the main app.</p>
-    <a class="btn btn-navy btn-sm" href="#inbox">Open Community · Comments</a>
+    <div id="dashLatestComments"><p class="note">Loading latest comments…</p></div>
+    <div style="margin-top:10px"><a class="btn btn-navy btn-sm" href="#inbox">Open Community (Comments)</a></div>
   </div>
 
   <div class="grid two" style="margin-top:16px">
@@ -804,6 +796,7 @@ details.showmore>summary{color:var(--gold-ink);letter-spacing:.04em}
     <p class="status" id="reviewStatus" role="status"></p>
     <p class="note">Blocked uploads never appear here — the Guard stops them before any entry is created, and the uploader sees the matched song at upload time. Listeners only ever hear songs the AI approved, or songs the owner released from the Held list below.</p>
     <button class="btn btn-ghost btn-sm" id="refreshReviewBtn" type="button">Refresh log</button>
+    <a class="btn btn-ghost btn-sm" href="#held" style="margin-left:8px">Held by AI — songs waiting for the owner</a>
   </div>
 </section>
 
@@ -927,7 +920,7 @@ details.showmore>summary{color:var(--gold-ink);letter-spacing:.04em}
 
 <!-- COMMENTS INBOX -->
 <section class="block" id="inbox">
-  <div class="sec-head"><h2>Community · Comments <span class="badge held" id="cmtBadge" style="display:none"></span></h2><span class="hint">Like YouTube Studio's Community tab: every listener comment on your songs lands here. Reply as the creator and your reply is posted to that same song in the Sur Shoroni listener app, under the listener's comment — the listener sees it right where they commented.</span></div>
+  <div class="sec-head"><h2>Community (Comments) <span class="badge held" id="cmtBadge" style="display:none"></span></h2><span class="hint">Like YouTube Studio's Community tab: every listener comment on your songs lands here. Reply as the creator and your reply is posted to that same song in the Sur Shoroni listener app, under the listener's comment — the listener sees it right where they commented.</span></div>
   <div class="card">
     <div class="chips" id="inboxFilters" role="group" aria-label="Filter comments">
       <button type="button" class="chip" data-cfilter="all" aria-pressed="true">All comments</button>
@@ -1009,7 +1002,7 @@ details.showmore>summary{color:var(--gold-ink);letter-spacing:.04em}
 
 <!-- PROFILE & PAGE -->
 <section class="block" id="profile">
-  <div class="sec-head"><h2>Customization · Profile &amp; Page</h2><span class="hint">Your channel's layout and identity — photo, cover, name, handle, bio and links. This is the same shared profile listeners see in the main Sur Shoroni app, matched by your sign-in email; editing it here updates it there. Nothing here is pre-made for anyone.</span></div>
+  <div class="sec-head"><h2>Customization (Profile &amp; Page)</h2><span class="hint">Your channel's layout and identity — photo, cover, name, handle, bio and links. This is the same shared profile listeners see in the main Sur Shoroni app, matched by your sign-in email; editing it here updates it there. Nothing here is pre-made for anyone.</span></div>
   <div class="card profile-card jio-profile">
     <div class="cover" id="profCover" aria-hidden="true"></div>
     <div class="profile-body">
@@ -1063,6 +1056,7 @@ details.showmore>summary{color:var(--gold-ink);letter-spacing:.04em}
     <p style="margin:0 0 8px">Signed in as a creator on this device.</p>
     <button class="btn btn-ghost" id="logoutBtnSettings" type="button">Log out</button>
     <p class="status" id="logoutStatusSettings" role="status"></p>
+    <p class="note" style="margin-top:10px">Inboxes: <a href="#messages">Messages — Help Center messages sent to Sur Shoroni (owner)</a> · <a href="#mythreads">My Messages &amp; Appeals — your private threads with the Sur Shoroni team</a> · <a href="#notifications">Notifications</a></p>
   </div>
   <details>
     <summary>Sur Shoroni Creator Policy</summary>
@@ -2406,7 +2400,7 @@ $("uploadBtn").addEventListener("click", function(){
   var title = $("upTitle").value.trim(), singer = $("upSinger").value.trim();
   var v = $("guardVerdict"); v.className = "verdict"; v.style.display = "none";
   appealTarget = null; $("appealBox").style.display = "none"; $("appealStatus").textContent = "";
-  publishTarget = null; $("publishBox").style.display = "none"; $("publishStatus").textContent = "";
+  publishTarget = null; window.__sscWizDraft = ""; $("publishBox").style.display = "none"; $("publishStatus").textContent = "";
   if (!chosenFile && editingPostId) {
     var patch = { title:title, singer:singer, category:$("upCategory").value, description:$("upDesc").value.trim(), tags:$("upTags").value.trim(), hashtags:$("upHashtags").value.trim(), mood:$("upMood").value };
     st.textContent = "Saving metadata and re-running audience matching…";
@@ -2495,6 +2489,7 @@ $("uploadBtn").addEventListener("click", function(){
         /* Passed the check: saved as a PRIVATE DRAFT. Not public, not in
            the main app — the Visibility step is what makes it live. */
         publishTarget = { id: savedRow.id, row: savedRow };
+        window.__sscWizDraft = savedRow.title || "your song"; /* so closing the wizard can honestly say the Private draft is kept */
         $("publishBox").style.display = "block";
         var vw = $("wizVisWait"); if (vw) vw.style.display = "none";
         if (window.__wizGo) window.__wizGo(4); /* advance: Checks done → Visibility */
@@ -2597,7 +2592,7 @@ function afterPublish(pubRow, note){
   var st = $("uploadStatus"); st.className = "status";
   st.innerHTML = "<b>Published — now public on Sur Shoroni.</b> Your song is live in the main Sur Shoroni app as a new public song. Listen: <a href=\"" + liveLink + "\" target=\"_blank\" rel=\"noopener\">" + esc(liveLink) + "</a>" + (note ? " (" + esc(note) + ")" : "");
   $("publishBox").style.display = "none";
-  publishTarget = null;
+  publishTarget = null; window.__sscWizDraft = "";
   toast("Published — live in the main app");
   loadDashboard(); loadHeld(); loadReviewQueue();
 }
@@ -2859,7 +2854,7 @@ function renderInbox(rows){
   var src = (rows && rows.length) ? rows : lastRows;
   var idx = keyIndex(src || []);
   var list = inboxComments.slice();
-  if (!list.length) { box.innerHTML = '<p class="note">No comments yet. When a listener comments on a song in the main Sur Shoroni app, it appears here — reply here and the listener sees your answer on that song, under their comment.</p>'; setCmtBadge(0); return; }
+  if (!list.length) { box.innerHTML = '<p class="note">No comments yet. When a listener comments on a song in the main Sur Shoroni app, it appears here — reply here and the listener sees your answer on that song, under their comment.</p>'; setCmtBadge(0); var dlc0 = $("dashLatestComments"); if (dlc0) dlc0.innerHTML = '<p class="note">No listener comments yet — when a listener comments on one of your songs in the main app, the newest ones appear here.</p>'; return; }
   var ids = {}; list.forEach(function(c){ ids[String(c.id)] = c; });
   var repliesOf = {};
   if (inboxThreaded) list.forEach(function(c){ if (c.parent_id && ids[String(c.parent_id)]) { var k = String(c.parent_id); (repliesOf[k] = repliesOf[k] || []).push(c); } });
@@ -2874,6 +2869,18 @@ function renderInbox(rows){
   setCmtBadge(waiting.length);
   var di = $("dashInbox");
   if (di) di.textContent = waiting.length ? (waiting.length + " listener comment(s) are waiting for your reply. Open the Comments inbox to answer — your reply appears on the song in the main app, under the listener's comment.") : "Listener comments on your songs land in your Comments inbox — reply there and the listener sees your answer on the song in the main app. Nothing is waiting for a reply right now.";
+  /* Dashboard "Latest comments" card: the newest listener comments on
+     YOUR songs (same shared-library comments as the Community inbox),
+     newest first — name, song, text and time, with a straight link to
+     reply in Community. */
+  var dlc = $("dashLatestComments");
+  if (dlc) {
+    var latest = tops.filter(function(c){ return !isCreatorComment(c); }).slice(0, 3);
+    dlc.innerHTML = latest.length ? latest.map(function(c){
+      var song = idx[c.song_key];
+      return '<div class="song"><div style="flex:1;min-width:0"><div class="t" style="font-size:14.5px">' + esc(c.name || "Listener") + (song ? ' <span style="color:var(--muted);font-weight:600">on “' + esc(song.title || "a song") + '”</span>' : '') + '</div><div class="s">“' + esc(String(c.text || "").slice(0, 110)) + '”' + (c.created_at ? ' · ' + esc(fmtTime(c.created_at)) : '') + ' · <a href="#inbox">Reply</a></div></div></div>';
+    }).join("") : '<p class="note">No listener comments yet — when a listener comments on one of your songs in the main app, the newest ones appear here.</p>';
+  }
   var show = tops;
   if (inboxFilter === "waiting") show = waiting;
   if (inboxFilter === "replies") show = list.filter(function(c){ return isCreatorComment(c); });
@@ -3699,7 +3706,11 @@ loadNotifications();
      means here) — closing just takes the creator to Content to see it.
      Before Checks there is no song yet, and the creator is told so. */
   var closeBtn = $("wizCloseBtn");
-  if (closeBtn) closeBtn.addEventListener("click", function(){ location.hash = "songs"; });
+  if (closeBtn) closeBtn.addEventListener("click", function(){
+    if (window.__sscWizDraft) toast("Kept as a Private draft — “" + window.__sscWizDraft + "” is in your Content, only you can see it. Publish it from there any time.");
+    else toast("Closed — no song was uploaded yet, so no draft was created. Your typed details stay in the wizard if you come back.");
+    location.hash = "songs";
+  });
   var saveDraftBtn = $("wizSaveDraftBtn");
   if (saveDraftBtn) saveDraftBtn.addEventListener("click", function(){
     /* The draft row already exists (Checks saved it); choosing Private

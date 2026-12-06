@@ -323,9 +323,91 @@ body.locked .miniplayer{display:none !important}
 #login .appmark .appicon{width:92px;height:92px;border-radius:24px;border:2.5px solid var(--gold);background-color:var(--navy2);background-size:cover;background-position:center;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:32px;color:var(--gold-bright);box-shadow:0 14px 30px rgba(10,22,51,.28)}
 #login .appmark h2{font-size:25px;margin:13px 0 3px}
 #login .appmark p{margin:0;color:var(--muted);font-size:14.5px;max-width:430px}
+
+/* ===== Real-app shell: branded splash + fixed frame + press feedback =====
+   Like the main Sur Shoroni app: the app opens on its own branded splash,
+   then lives in a fixed frame — header pinned at the top, tab bar pinned
+   at the bottom, and ONLY the middle screen scrolls. No web-page feel. */
+.splash{position:fixed;inset:0;z-index:200;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .38s ease,visibility .38s}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash .s-emblem{width:104px;height:104px;border-radius:28px;border:2.5px solid var(--gold);background-color:var(--navy2);background-size:cover;background-position:center;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:36px;color:var(--gold-bright);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.splash .s-brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:.34em;font-size:19px;margin-left:.34em}
+.splash .s-sub{letter-spacing:.42em;font-size:11px;color:var(--gold-bright);font-weight:700;margin-left:.42em}
+.splash .s-tag{color:#c3cfea;font-size:14px;max-width:320px;margin:2px 0 0}
+.splash .s-bar{width:150px;height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:10px}
+.splash .s-bar i{display:block;height:100%;width:40%;background:var(--gold);border-radius:99px;animation:sload 1s ease-in-out infinite alternate}
+@keyframes sload{from{transform:translateX(-60%)}to{transform:translateX(260%)}}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+header.top{flex:none;position:relative}
+#offlineBar{flex:none}
+main.wrap{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.btn:active,.chip:active,.iconbtn:active{transform:scale(.97)}
+.bottombar a:active,.bottombar button:active{transform:scale(.94)}
+.bottombar a,.bottombar button,.btn,.chip,.iconbtn{transition:transform .08s ease}
+.song [data-edit],.song [data-publish]{font-weight:700}
+@media (prefers-reduced-motion: reduce){ .splash{transition:none} .splash .s-bar i{animation:none} .btn,.chip,.iconbtn,.bottombar a,.bottombar button{transition:none} }
+
+/* ===== Content groups: Drafts vs Published (YouTube Studio style) ===== */
+.group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:20px 0 2px}
+.group-head h3{font-size:18.5px;margin:0}
+.group-head .note{margin:0}
+.group-head:first-child{margin-top:4px}
+.badge.draftb{background:var(--warn-bg);color:var(--warn)}
+.badge.pubb{background:var(--good-bg);color:var(--good)}
+.flowline{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.flowline span{flex:1;min-width:140px;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--surface)}
+.flowline span b{display:block;color:var(--ink);font-size:13.5px}
+.flowline span.on{border-color:var(--gold);background:var(--surface2);color:var(--ink)}
+
+/* ===== Edit Details — the SEO Studio screen ===== */
+.seo-scorebox{background:var(--surface2);border-radius:12px;padding:16px;margin-top:16px}
+.seo-score-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.seo-score-num{font-family:"Bricolage Grotesque",sans-serif;font-size:34px;font-weight:800}
+.seo-bar{height:12px;background:var(--surface);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.seo-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s ease}
+.seo-checks{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.seo-checks li{padding:5px 0 5px 26px;position:relative;color:var(--muted)}
+.seo-checks li:before{content:"○";position:absolute;left:4px;font-weight:800}
+.seo-checks li.ok{color:var(--ink)}
+.seo-checks li.ok:before{content:"✓";color:var(--good)}
+.fcount{font-weight:600;font-size:12px;color:var(--muted);float:right}
+.seo-coverprev{width:100%;max-width:340px;aspect-ratio:16/9;border-radius:12px;border:1.5px solid var(--line);background:var(--navy);color:var(--gold-bright);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:30px;background-size:cover;background-position:center;margin-top:6px}
+
+/* ===== Upload wizard (YouTube Studio order: Details → Song elements → Checks → Visibility) ===== */
+.wizsteps{list-style:none;display:flex;gap:6px;margin:0 0 16px;padding:0}
+.wizsteps li{flex:1;border:1.5px solid var(--line);border-radius:11px;padding:9px 10px;font-size:12.5px;font-weight:800;color:var(--muted);background:var(--surface);text-align:center}
+.wizsteps li small{display:block;font-weight:600;font-size:11px;margin-top:1px}
+.wizsteps li.on{border-color:var(--gold);color:var(--ink);background:var(--surface2)}
+.wizsteps li.done{color:var(--good);border-color:var(--good)}
+.wizpanel{display:none}
+.wizpanel.on{display:block;animation:screenIn .22s ease-out}
+.wiznav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.wiznav .spacer{flex:1}
+details.showmore{margin-top:6px}
+details.showmore>summary{color:var(--gold-ink);letter-spacing:.04em}
+.charcount{font-size:12px;color:var(--muted);font-weight:600;float:right}
+.charcount.over{color:var(--bad)}
+/* ===== Song page (Content row tap): tabs Details / Analytics / Comments ===== */
+.sp-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.sp-thumb{width:64px;height:64px;border-radius:12px;flex:none;display:grid;place-items:center;color:var(--gold-bright);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;background-size:cover;background-position:center}
+.sp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.sp-tabs .chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sp-panel{display:none}
+.sp-panel.on{display:block}
+.sp-savebar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--surface);padding:10px 0;border-bottom:1.5px solid var(--gold)}
+.sp-savebar .t{font-weight:800;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song .t a.open-link{text-decoration:none}
+.song .t a.open-link:hover{text-decoration:underline}
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="s-emblem" style="background-image:url(icons/icon-512.png)">SS</div>
+  <div><div class="s-brand">SUR SHORONI</div><div class="s-sub">C R E A T O R</div></div>
+  <p class="s-tag">Your Studio — upload in the main app, do the full SEO here, then Publish.</p>
+  <div class="s-bar"><i></i></div>
+</div>
 <header class="top">
   <div class="wrap top-in">
     <div class="emblem" aria-hidden="true">SS</div>
@@ -349,22 +431,12 @@ body.locked .miniplayer{display:none !important}
   <div class="appnav-head"><span>Menu</span><button type="button" id="navClose" aria-label="Close menu">&#10005;</button></div>
   <div class="nav-group">Studio</div>
   <a data-nav="dashboard" href="#dashboard"><span class="ni">&#8962;</span>Dashboard</a>
-  <a data-nav="upload" href="#upload"><span class="ni">&#65291;</span>Upload</a>
   <a data-nav="songs" href="#songs"><span class="ni">&#9834;</span>Content</a>
-  <a data-nav="trending" href="#trending"><span class="ni">&#8599;</span>Trending</a>
   <a data-nav="analytics" href="#analytics"><span class="ni">&#9700;</span>Analytics</a>
-  <div class="nav-group">Audience</div>
-  <a data-nav="inbox" href="#inbox"><span class="ni">&#9998;</span>Comments <span class="badge held" id="cmtNavBadge" style="display:none"></span></a>
-  <a data-nav="notifications" href="#notifications"><span class="ni">&#10022;</span>Notifications <span class="badge held" id="ntfNavBadge" style="display:none"></span></a>
-  <a data-nav="messages" href="#messages"><span class="ni">&#9993;</span>Messages <span class="badge held" id="msgNavBadge" style="display:none"></span></a>
-  <a data-nav="mythreads" href="#mythreads"><span class="ni">&#8617;</span>My Messages &amp; Appeals</a>
-  <a data-nav="playlists" href="#playlists"><span class="ni">&#9776;</span>Playlists</a>
-  <div class="nav-group">Manage</div>
-  <a data-nav="review" href="#review"><span class="ni">&#10003;</span>AI Decisions</a>
-  <a data-nav="held" href="#held"><span class="ni">&#9873;</span>Held by AI <span class="badge held" id="heldNavBadge" style="display:none"></span></a>
-  <a data-nav="profile" href="#profile"><span class="ni">&#9673;</span>Profile &amp; Page</a>
+  <a data-nav="inbox" href="#inbox"><span class="ni">&#9998;</span>Community (Comments) <span class="badge held" id="cmtNavBadge" style="display:none"></span></a>
+  <a data-nav="review" href="#review"><span class="ni">&#9873;</span>Copyright</a>
+  <a data-nav="profile" href="#profile"><span class="ni">&#9673;</span>Customization (Profile &amp; Page)</a>
   <a data-nav="settings" href="#settings"><span class="ni">&#9881;&#65038;</span>Settings</a>
-  <a data-nav="login" href="#login"><span class="ni">&#8594;</span>Sign in</a>
 </nav>
 
 <main class="wrap">
@@ -492,6 +564,7 @@ body.locked .miniplayer{display:none !important}
     <div class="card stat"><div class="num" id="dvComments">—</div><div class="lbl">COMMENTS</div><div class="sub">Listener comments on your songs</div></div>
     <div class="card stat"><div class="num" id="dvFollowers">—</div><div class="lbl">CREATOR PROFILES</div><div class="sub">Profiles created in the Sur Shoroni library — the library does not record per-creator followers separately yet</div></div>
     <div class="card stat"><div class="num" id="dvSongs">—</div><div class="lbl">YOUR SONGS</div><div class="sub">Songs posted with your sign-in email</div></div>
+    <div class="card stat"><div class="num" id="dv28">—</div><div class="lbl">VIEWS · LAST 28 DAYS</div><div class="sub">Play starts on your songs in the last 28 days, counted from real recorded plays</div></div>
     <div class="card stat"><div class="num" id="dvHeld">—</div><div class="lbl">HELD / BLOCKED</div><div class="sub">Your songs the AI is holding or has blocked</div></div>
     <div class="card stat"><div class="num">—</div><div class="lbl">WATCH / LISTENING TIME</div><div class="sub">Sur Shoroni records every play start (counted as a view). How long each listener stayed with a song is not recorded yet, and it is never estimated or invented here.</div></div>
   </div>
@@ -516,9 +589,25 @@ body.locked .miniplayer{display:none !important}
 
   <!-- Comments inbox summary -->
   <div class="card" style="margin-top:16px">
-    <h3 style="font-size:19px;margin-bottom:4px">Comments</h3>
-    <p class="note" id="dashInbox" style="margin:0 0 10px">Listener comments on your songs land in your Comments inbox — reply there and the listener sees your answer on the song in the main app.</p>
-    <a class="btn btn-navy btn-sm" href="#inbox">Open Comments inbox</a>
+    <h3 style="font-size:19px;margin-bottom:4px">Latest comments</h3>
+    <p class="note" id="dashInbox" style="margin:0 0 10px">Listener comments on your songs land in your Community inbox — unreplied comments first. Reply there and the listener sees your answer on the song in the main app.</p>
+    <div id="dashLatestComments"><p class="note">Loading latest comments…</p></div>
+    <div style="margin-top:10px"><a class="btn btn-navy btn-sm" href="#inbox">Open Community (Comments)</a></div>
+  </div>
+
+  <div class="grid two" style="margin-top:16px">
+    <!-- Policy / copyright status (Studio Dashboard card) -->
+    <div class="card">
+      <h3 style="font-size:19px;margin-bottom:4px">Copyright &amp; policy status</h3>
+      <div id="dashPolicy"><p class="note">Loading your copyright status…</p></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#review">Open Copyright</a><a class="btn btn-ghost btn-sm" href="#held">Held songs</a></div>
+    </div>
+    <!-- Important notifications (Studio Dashboard card) -->
+    <div class="card">
+      <h3 style="font-size:19px;margin-bottom:4px">Important notifications</h3>
+      <div id="dashNotif"><p class="note">Loading notifications…</p></div>
+      <div style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="#notifications">Open Notifications</a></div>
+    </div>
   </div>
 
   <!-- Upload -->
@@ -531,7 +620,7 @@ body.locked .miniplayer{display:none !important}
 
 <!-- ANALYTICS (own stats — a compact secondary section) -->
 <section class="block" id="analytics">
-  <div class="sec-head"><h2>Your stats</h2><span class="hint">Live counts from the shared Sur Shoroni library — the same library the listener app plays from.</span></div>
+  <div class="sec-head"><h2>Analytics</h2><span class="hint">Channel analytics — live counts from the shared Sur Shoroni library, the same library the listener app plays from. Per-song analytics live on each song's own page in Content.</span></div>
   <div class="grid stats">
     <div class="card stat"><div class="num" id="stSongs">—</div><div class="lbl">SONGS IN SHARED LIBRARY</div><div class="sub">Published songs the listener app plays from</div></div>
     <div class="card stat"><div class="num" id="stPlays">—</div><div class="lbl">TOTAL PLAYS</div><div class="sub">Recorded across all songs</div></div>
@@ -583,16 +672,19 @@ body.locked .miniplayer{display:none !important}
   </div>
 </section>
 
-<!-- UPLOAD -->
+<!-- UPLOAD — the Studio wizard, YouTube order: Details → Song elements → Checks → Visibility.
+     "Upload" (the file is imported and saved) is NOT "Publish" (listeners can play it).
+     Leaving this flow before Visibility keeps the song as a PRIVATE DRAFT in Content. -->
 <section class="block" id="upload">
-  <div class="sec-head"><h2>Upload a song</h2><span class="hint">Audio only — MP3, M4A, WAV, OGG or WEBM. Very long audio is welcome.</span></div>
-  <ol class="steps3">
-    <li class="on">Step 1 · Upload<small>Choose your audio file — the percentage counts as it goes</small></li>
-    <li class="on">Step 2 · Details<small>Title, description, hashtags, tags, category, mood, singer, cover</small></li>
-    <li class="on">Step 3 · AI check<small>The Copyright Guard checks: pass, hold or block</small></li>
-    <li class="on">Step 4 · Publish<small>Public only when you tap Publish — before that it is a private draft</small></li>
+  <div class="sec-head"><h2>Upload a song</h2><span class="hint">Audio only — MP3, M4A, WAV, OGG or WEBM. Very long audio is welcome. Uploading saves a private draft; only Publish makes it public.</span><span style="margin-left:auto"><button class="btn btn-ghost btn-sm" id="wizCloseBtn" type="button" aria-label="Close upload">&#10005; Close</button></span></div>
+  <ol class="wizsteps" id="wizSteps">
+    <li data-wizstep="1" class="on">1 · Details<small>Title, description, cover</small></li>
+    <li data-wizstep="2">2 · Song elements<small>Playlist, pinned comment</small></li>
+    <li data-wizstep="3">3 · Checks<small>AI Copyright Guard</small></li>
+    <li data-wizstep="4">4 · Visibility<small>Public or Private draft</small></li>
   </ol>
   <div class="card">
+  <div class="wizpanel on" data-wizpanel="1" id="wizDetails">
     <div style="background:var(--surface2);border-radius:11px;padding:14px 16px;margin-bottom:16px">
       <h3 style="font-size:16.5px;margin-bottom:4px">Long audio — even hours long</h3>
       <p class="note" style="margin:0">Uploads are <b>resumable</b>: if your connection drops, tap Resume and the upload continues where it stopped — it never restarts from zero. One file — and each part of a long recording — can be up to <b>50 MB</b> (the song-audio storage per-part limit). A longer recording uploads automatically as numbered parts — Part 1, Part 2, Part 3 — saved under <b>one song entry</b> with the same title, description, hashtags, tags and category, and it <b>plays continuously as one song</b> in the listener app. Very long songs are held by the AI for a deeper check, because a full copyright check is not possible on them; the owner can release them as an exception after review. Free storage is about 1 GB in total and does fill up — it is not unlimited.</p>
@@ -609,7 +701,7 @@ body.locked .miniplayer{display:none !important}
       <p class="note" id="fileInfo" style="margin-top:8px"></p>
     </div>
     <div class="grid two" style="gap:14px">
-      <div><label class="f" for="upTitle">Song title *</label><input type="text" id="upTitle" placeholder="Song title" /></div>
+      <div><label class="f" for="upTitle">Song title * <span class="charcount" id="upTitleCount">0 / 100</span></label><input type="text" id="upTitle" placeholder="Song title" maxlength="100" /></div>
       <div><label class="f" for="upSinger">Singer *</label><input type="text" id="upSinger" placeholder="Singer name" /></div>
     </div>
     <div class="grid two" style="gap:14px">
@@ -617,8 +709,10 @@ body.locked .miniplayer{display:none !important}
         <select id="upCategory"><option value="">Choose a category…</option><option>Music</option><option>Sad Songs</option><option>Romantic Songs</option><option>Baul Songs</option><option>Folk</option><option>Devotional</option><option>Modern Song</option><option>Vlogs</option><option>Other</option></select></div>
       <div><label class="f" for="upCover">Cover image (optional)</label><input type="file" id="upCover" accept="image/*" /></div>
     </div>
-    <label class="f" for="upDesc">Description</label>
-    <textarea id="upDesc" placeholder="A line or two about this song…"></textarea>
+    <label class="f" for="upDesc">Description <span class="charcount" id="upDescCount">0 / 5000</span></label>
+    <textarea id="upDesc" placeholder="A line or two about this song…" maxlength="5000"></textarea>
+    <details class="showmore">
+      <summary>SHOW MORE — advanced SEO fields</summary>
     <div class="grid two" style="gap:14px">
       <div><label class="f" for="upMood">Mood</label>
         <select id="upMood"><option>Sad</option><option>Romantic</option><option>Happy</option><option>Devotional</option><option>Folk</option><option>Energetic</option><option>Calm</option></select></div>
@@ -626,8 +720,27 @@ body.locked .miniplayer{display:none !important}
     </div>
     <label class="f" for="upHashtags">Hashtags</label>
     <input type="text" id="upHashtags" placeholder="#SurShoroni #BengaliSong" />
+    </details>
     <p class="note">Title, description, hashtags, tags, category, mood and singer are saved with your song. The AI reads the mood, theme and keywords in them to build the song's audience profile — and to send it to the listeners whose taste matches.</p>
+    <div style="margin-top:12px"><button class="btn btn-ghost" id="prepBtn" type="button">AI SEO help — suggest title, description, hashtags &amp; tags</button></div>
+    <div class="wiznav"><span class="note">Step 1 of 4 · Details</span><span class="spacer"></span><button class="btn btn-navy" type="button" data-wiznext="2">Next: Song elements &#8594;</button></div>
+  </div><!-- /wizpanel 1 Details -->
 
+  <div class="wizpanel" data-wizpanel="2" id="wizElements">
+    <h3 style="font-size:18px;margin-bottom:4px">Song elements</h3>
+    <p class="note" style="margin:0 0 6px">Like YouTube's Video elements step — set up how this song connects to the rest of your channel. Everything here is optional and can be changed later on the song's own page.</p>
+    <label class="f" for="wizPlaylist">Add to a playlist</label>
+    <select id="wizPlaylist"><option value="">No playlist</option></select>
+    <label class="f" for="wizPin">Pinned comment (posted on this song as you, the creator)</label>
+    <textarea id="wizPin" placeholder="e.g. Thank you for listening — this is my new song, tell me how it felt…" style="min-height:64px"></textarea>
+    <label class="f">Link related songs (your own songs, named in this song's description)</label>
+    <div id="wizRel"><p class="note">Your other songs will appear here to choose from.</p></div>
+    <div class="wiznav"><button class="btn btn-ghost" type="button" data-wiznext="1">&#8592; Back: Details</button><span class="spacer"></span><span class="note">Step 2 of 4 · Song elements</span><button class="btn btn-navy" type="button" data-wiznext="3">Next: Checks &#8594;</button></div>
+  </div><!-- /wizpanel 2 Song elements -->
+
+  <div class="wizpanel" data-wizpanel="3" id="wizChecks">
+    <h3 style="font-size:18px;margin-bottom:4px">Checks — AI Copyright Guard</h3>
+    <p class="note" style="margin:0">Just like YouTube's Checks step, the copyright check runs <b>before</b> publishing and the result is <b>private — only you see it</b>, so a problem can be fixed before any listener arrives. Tap the button: your audio uploads (the percentage counts as it goes), the Guard checks it, and a song that passes is saved as a <b>private draft</b> — uploaded, but <b>not published</b>.</p>
     <div style="margin-top:20px">
       <div style="display:flex;align-items:baseline;gap:14px"><span class="pct" id="upPct">0%</span><span class="note" id="upStage">Upload progress will count here, step by step.</span></div>
       <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upBarWrap"><i id="upBar"></i></div>
@@ -642,18 +755,28 @@ body.locked .miniplayer{display:none !important}
       <p class="status" id="appealStatus" role="status"></p>
     </div>
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-gold" id="uploadBtn" type="button">Upload &amp; Run AI Check</button>
-      <button class="btn btn-ghost" id="prepBtn" type="button">Suggest title, description, hashtags &amp; tags with AI</button>
+      <button class="btn btn-gold" id="uploadBtn" type="button">Upload file &amp; Run Checks</button>
     </div>
     <p class="status" id="uploadStatus" role="status"></p>
+    <div class="wiznav"><button class="btn btn-ghost" type="button" data-wiznext="2">&#8592; Back: Song elements</button><span class="spacer"></span><span class="note">Step 3 of 4 · Checks</span><button class="btn btn-navy" type="button" data-wiznext="4">Next: Visibility &#8594;</button></div>
+  </div><!-- /wizpanel 3 Checks -->
+
+  <div class="wizpanel" data-wizpanel="4" id="wizVisibility">
+    <h3 style="font-size:18px;margin-bottom:4px">Visibility</h3>
+    <p class="note" style="margin:0">Choose who can listen. <b>Public</b> = Publish — the song goes live in the main Sur Shoroni app for everyone. <b>Private draft</b> = Save — only you see it, here in Studio and in Content, until you publish it. Closing this upload before choosing keeps the uploaded song as a <b>Private draft</b> in Content — uploading is not publishing.</p>
     <div id="publishBox" style="display:none;margin-top:14px;background:var(--surface2);border:2px solid var(--gold);border-radius:11px;padding:16px">
-      <h3 style="font-size:17px;margin-bottom:4px">Step 4 · Publish</h3>
+      <h3 style="font-size:17px;margin-bottom:4px">Ready — your song passed Checks</h3>
       <p class="note" style="margin:0">Your song passed the AI check and is saved as a <b>private draft</b> — only you can see it, here and in your Content. It is <b>not public</b> and <b>not in the main app</b> yet. Choose the visibility, then tap Publish: the moment you publish, it appears in the main Sur Shoroni app as a new public song, and your Content shows it as Public with its Live link.</p>
       <label class="f" for="pubVis">Visibility</label>
       <select id="pubVis"><option value="approved">Public — everyone, in the main Sur Shoroni app</option><option value="draft">Private — keep as draft, only me</option></select>
-      <div style="margin-top:12px"><button class="btn btn-gold" id="publishBtn" type="button" style="min-height:52px;font-size:17px;padding:12px 30px">Publish</button></div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" id="publishBtn" type="button" style="min-height:52px;font-size:17px;padding:12px 30px">Publish</button><button class="btn btn-ghost" id="wizSaveDraftBtn" type="button">Save as Private draft</button></div>
       <p class="status" id="publishStatus" role="status"></p>
     </div>
+    <div id="wizVisWait" style="margin-top:14px;background:var(--surface2);border-radius:11px;padding:16px">
+      <p class="note" style="margin:0">Visibility opens once Checks finish: go back to <b>Checks</b> and tap <b>Upload file &amp; Run Checks</b>. A song that passes is saved as a private draft and the Publish button appears here. A held or blocked song can never be published — its Checks result explains why, privately, on the Checks step.</p>
+    </div>
+    <div class="wiznav"><button class="btn btn-ghost" type="button" data-wiznext="3">&#8592; Back: Checks</button><span class="spacer"></span><span class="note">Step 4 of 4 · Visibility</span></div>
+  </div><!-- /wizpanel 4 Visibility -->
     <p class="note">How publishing works — the YouTube Studio way: <b>(1)</b> upload your audio, <b>(2)</b> give all the details, <b>(3)</b> the AI Copyright Guard checks it — the AI, not the owner, gives routine permission. A song that passes is saved as a <b>private draft</b>: visible only to you in Content, never in the main app. <b>(4)</b> Only when <b>you tap Publish</b> (visibility: Public) does it become public and appear in the main app as a new song. A song that matches a copyrighted song is <b>blocked</b> at the check — you see the matched song and no entry is created. A suspected match is <b>held</b> unpublished, the owner is notified, and only the owner's release can publish it — held and blocked songs never reach Publish. Nothing is ever posted to Facebook or YouTube automatically.</p>
     <div id="prepOut" style="display:none;margin-top:14px">
       <h3 style="font-size:17px;margin-bottom:6px">AI post preparation</h3>
@@ -667,12 +790,13 @@ body.locked .miniplayer{display:none !important}
 
 <!-- AI DECISIONS LOG -->
 <section class="block" id="review">
-  <div class="sec-head"><h2>AI decisions</h2><span class="hint">The AI Copyright Guard decides every upload — routine permission is the AI's, not the owner's. This log shows recent decisions; the owner can override any of them.</span></div>
+  <div class="sec-head"><h2>Copyright</h2><span class="hint">Content detection, the Studio way: the AI Copyright Guard decides every upload — routine permission is the AI's, not the owner's. This log shows recent verdicts; held songs, matched songs and appeals are below and in Held by AI. Results are private to creators.</span></div>
   <div class="card">
     <div id="reviewList"><p class="note">Loading AI decisions…</p></div>
     <p class="status" id="reviewStatus" role="status"></p>
     <p class="note">Blocked uploads never appear here — the Guard stops them before any entry is created, and the uploader sees the matched song at upload time. Listeners only ever hear songs the AI approved, or songs the owner released from the Held list below.</p>
     <button class="btn btn-ghost btn-sm" id="refreshReviewBtn" type="button">Refresh log</button>
+    <a class="btn btn-ghost btn-sm" href="#held" style="margin-left:8px">Held by AI — songs waiting for the owner</a>
   </div>
 </section>
 
@@ -688,8 +812,15 @@ body.locked .miniplayer{display:none !important}
 
 <!-- MY SONGS -->
 <section class="block" id="songs">
-  <div class="sec-head"><h2>Content</h2><span class="hint">All your songs — matched to your profile by your sign-in email — each with its views, likes, comments and status: published, held or blocked. Published songs play in the listener app; use Edit details on any song to change its title, description, hashtags, tags, category, mood or singer.</span></div>
+  <div class="sec-head"><h2>Content</h2><span class="hint">All your songs — uploaded in the main Sur Shoroni app or here in Studio, they are the same songs on the same account, matched by your sign-in email. Tap any song to open its page: Details, Analytics, Comments, Copyright. Uploading is not publishing: a draft is private until you Publish it.</span><span style="margin-left:auto"><a class="btn btn-gold btn-sm" href="#upload">Upload a song</a></span></div>
   <div class="card">
+    <div class="chips" id="contentFilters" role="group" aria-label="Filter content" style="margin-top:0">
+      <button type="button" class="chip" data-ffilter="all" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-ffilter="public" aria-pressed="false">Public</button>
+      <button type="button" class="chip" data-ffilter="drafts" aria-pressed="false">Drafts</button>
+      <button type="button" class="chip" data-ffilter="held" aria-pressed="false">Held</button>
+    </div>
+    <p class="note" id="contentCounts" style="margin:2px 0 6px"></p>
     <div id="mySongs"><p class="note">Loading songs…</p></div>
     <div id="previewBox" style="display:none">
       <p class="note" id="previewTitle" style="margin-top:14px"></p>
@@ -698,9 +829,98 @@ body.locked .miniplayer{display:none !important}
   </div>
 </section>
 
+<!-- SONG PAGE — opened by tapping a song in Content. Tabs: Details / Analytics / Comments / Copyright.
+     Details edits SAVE onto the same song row: same link, same views, likes and comments — never a re-upload. -->
+<section class="block" id="songpage">
+  <div class="sec-head"><h2>Song</h2><span class="hint">One song, managed the Studio way. Edits save onto this same song — its link, views, likes and comments never change.</span><span style="margin-left:auto"><a class="btn btn-ghost btn-sm" href="#songs">&#8592; Back to Content</a></span></div>
+  <div class="card">
+    <div class="sp-head">
+      <div class="sp-thumb" id="spThumb" aria-hidden="true">S</div>
+      <div style="flex:1;min-width:180px">
+        <h3 id="spHeadTitle" style="font-size:20px">Song</h3>
+        <p class="note" id="spHeadMeta" style="margin:2px 0 0"></p>
+      </div>
+      <div id="spHeadActions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+    <div class="sp-tabs" role="group" aria-label="Song page tabs">
+      <button type="button" class="chip" data-sptab="details" aria-pressed="true">&#9998; Details</button>
+      <button type="button" class="chip" data-sptab="analytics" aria-pressed="false">&#9700; Analytics</button>
+      <button type="button" class="chip" data-sptab="comments" aria-pressed="false">&#9998; Comments</button>
+      <button type="button" class="chip" data-sptab="copyright" aria-pressed="false">&#9873; Copyright</button>
+    </div>
+
+    <div class="sp-panel on" data-sppanel="details">
+      <div class="sp-savebar"><span class="t">Details · SEO</span><button class="btn btn-gold btn-sm" id="spSaveTop" type="button">Save</button></div>
+      <label class="f" for="spTitle">Title <span class="charcount" id="spTitleCount">0 / 100</span></label>
+      <input type="text" id="spTitle" maxlength="100" placeholder="Song title" />
+      <label class="f" for="spDesc">Description <span class="charcount" id="spDescCount">0 / 5000</span></label>
+      <textarea id="spDesc" maxlength="5000" placeholder="Tell listeners about this song — words here are how search finds it…"></textarea>
+      <div class="grid two" style="gap:14px">
+        <div><label class="f" for="spSinger">Singer</label><input type="text" id="spSinger" placeholder="Singer name" /></div>
+        <div><label class="f" for="spCategory">Category</label>
+          <select id="spCategory"><option value="">Choose a category…</option><option>Music</option><option>Sad Songs</option><option>Romantic Songs</option><option>Baul Songs</option><option>Folk</option><option>Devotional</option><option>Modern Song</option><option>Vlogs</option><option>Other</option></select></div>
+      </div>
+      <label class="f" for="spCover">Cover photo (the song's thumbnail)</label>
+      <input type="file" id="spCover" accept="image/*" />
+      <div class="seo-coverprev" id="spCoverPrev" aria-hidden="true">S</div>
+      <details class="showmore">
+        <summary>SHOW MORE — advanced SEO fields</summary>
+        <div class="grid two" style="gap:14px">
+          <div><label class="f" for="spMood">Mood</label>
+            <select id="spMood"><option>Sad</option><option>Romantic</option><option>Happy</option><option>Devotional</option><option>Folk</option><option>Energetic</option><option>Calm</option></select></div>
+          <div><label class="f" for="spTags">Tags (comma separated)</label><input type="text" id="spTags" placeholder="e.g. bengali sad song, heartbreak, new song" /></div>
+        </div>
+        <label class="f" for="spHashtags">Hashtags</label>
+        <input type="text" id="spHashtags" placeholder="#SurShoroni #BengaliSong" />
+      </details>
+      <label class="f" for="spVis">Visibility</label>
+      <select id="spVis"><option value="approved">Public — live in the main Sur Shoroni app</option><option value="draft">Private — draft, Studio only</option><option value="held">Private — unpublished (held)</option></select>
+      <p class="note">Changing visibility to Public publishes this song; Private unpublishes it. A held or blocked song cannot be published from here — see the Copyright tab.</p>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" id="spAiBtn" type="button">AI SEO help — suggest title, description, hashtags &amp; tags</button>
+        <button class="btn btn-navy" id="spSaveBtn" type="button">Save changes</button>
+        <button class="btn btn-gold" id="spPublishBtn" type="button" style="display:none">Publish this draft</button>
+      </div>
+      <div class="seo-scorebox">
+        <div class="seo-score-top"><span class="seo-score-num" id="spSeoScore">—</span><span style="font-weight:700">SEO score</span><span class="note">From this song's own title, description, tags, hashtags, category and cover — fill the gaps and listeners find it faster.</span></div>
+        <div class="seo-bar"><i id="spSeoBar"></i></div>
+        <ul class="seo-checks" id="spSeoChecks"></ul>
+      </div>
+      <p class="status" id="spStatus" role="status"></p>
+    </div>
+
+    <div class="sp-panel" data-sppanel="analytics">
+      <h3 style="font-size:18px;margin:14px 0 4px">Analytics — this song</h3>
+      <p class="note" style="margin:0 0 8px">This song's real numbers from the shared library — the same plays, likes and comments listeners create in the main app.</p>
+      <div id="spAnalytics"><p class="note">Loading this song's numbers…</p></div>
+    </div>
+
+    <div class="sp-panel" data-sppanel="comments">
+      <h3 style="font-size:18px;margin:14px 0 4px">Comments — this song</h3>
+      <p class="note" style="margin:0 0 8px">Comments listeners left on this song in the main app. Reply here and your answer appears on the song in the main app, under their comment, with a Creator badge.</p>
+      <div id="spComments"><p class="note">Loading comments…</p></div>
+      <p class="status" id="spCommentStatus" role="status"></p>
+    </div>
+
+    <div class="sp-panel" data-sppanel="copyright">
+      <h3 style="font-size:18px;margin:14px 0 4px">Copyright — AI Guard status</h3>
+      <p class="note" style="margin:0 0 8px">Private to you — listeners never see this. The AI Copyright Guard's standing for this song, the matched song when there is one, and your appeal.</p>
+      <div class="verdict" id="spGuardVerdict" role="status"></div>
+      <div id="spAppealBox" style="display:none;margin-top:14px;background:var(--surface2);border-radius:11px;padding:14px 16px">
+        <h4 style="margin:0 0 4px;font-size:16px">Appeal — “This is my original song”</h4>
+        <p class="note" style="margin:0">Your appeal is a <b>private message</b> to the owner — only you and the Sur Shoroni team can see it. The owner decides: <b>Release</b> (publishes it) or <b>Keep Blocked</b>. Your appeals and the team's replies live in <a href="#mythreads">My Messages &amp; Appeals</a>.</p>
+        <label class="f" for="spAppealNote">Your note to the owner</label>
+        <textarea id="spAppealNote" placeholder="Explain why this song is your original — who wrote it, when you recorded it…"></textarea>
+        <div style="margin-top:10px"><button class="btn btn-navy btn-sm" id="spAppealBtn" type="button">Send appeal to the owner</button></div>
+        <p class="status" id="spAppealStatus" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- COMMENTS INBOX -->
 <section class="block" id="inbox">
-  <div class="sec-head"><h2>Comments inbox <span class="badge held" id="cmtBadge" style="display:none"></span></h2><span class="hint">Like YouTube Studio: every listener comment on your songs lands here. Reply as the creator and your reply is posted to that same song in the Sur Shoroni listener app, under the listener's comment — the listener sees it right where they commented.</span></div>
+  <div class="sec-head"><h2>Community (Comments) <span class="badge held" id="cmtBadge" style="display:none"></span></h2><span class="hint">Like YouTube Studio's Community tab: every listener comment on your songs lands here. Reply as the creator and your reply is posted to that same song in the Sur Shoroni listener app, under the listener's comment — the listener sees it right where they commented.</span></div>
   <div class="card">
     <div class="chips" id="inboxFilters" role="group" aria-label="Filter comments">
       <button type="button" class="chip" data-cfilter="all" aria-pressed="true">All comments</button>
@@ -782,7 +1002,7 @@ body.locked .miniplayer{display:none !important}
 
 <!-- PROFILE & PAGE -->
 <section class="block" id="profile">
-  <div class="sec-head"><h2>Creator profile &amp; Page</h2><span class="hint">This card shows the profile matched from the main Sur Shoroni app by your sign-in email — your own name, handle, photo and bio, exactly as the public sees them in the listener app. Nothing here is pre-made for anyone.</span></div>
+  <div class="sec-head"><h2>Customization (Profile &amp; Page)</h2><span class="hint">Your channel's layout and identity — photo, cover, name, handle, bio and links. This is the same shared profile listeners see in the main Sur Shoroni app, matched by your sign-in email; editing it here updates it there. Nothing here is pre-made for anyone.</span></div>
   <div class="card profile-card jio-profile">
     <div class="cover" id="profCover" aria-hidden="true"></div>
     <div class="profile-body">
@@ -836,10 +1056,11 @@ body.locked .miniplayer{display:none !important}
     <p style="margin:0 0 8px">Signed in as a creator on this device.</p>
     <button class="btn btn-ghost" id="logoutBtnSettings" type="button">Log out</button>
     <p class="status" id="logoutStatusSettings" role="status"></p>
+    <p class="note" style="margin-top:10px">Inboxes: <a href="#messages">Messages — Help Center messages sent to Sur Shoroni (owner)</a> · <a href="#mythreads">My Messages &amp; Appeals — your private threads with the Sur Shoroni team</a> · <a href="#notifications">Notifications</a></p>
   </div>
   <details>
     <summary>Sur Shoroni Creator Policy</summary>
-    <p>Upload only songs you own or have the right to release. The AI Copyright Guard checks every upload — the owner's uploads too — and the AI's decision is what publishes a song, not the owner's permission. A song that matches a copyrighted song is BLOCKED: the uploader sees exactly which song it matched, no entry is created, and it never reaches the listener app. An uncertain match is treated as copyright: the song is HELD and not published; the owner is notified in the Held list, the uploader may appeal, and only the owner's release can publish a held song. Only a clear song proceeds — automatically. Honest limit: matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service, planned for the final version. Repeated violations can pause a creator profile.</p>
+    <p>Upload only songs you own or have the right to release. The AI Copyright Guard checks every upload — the owner's uploads too — and the AI's decision is what allows a song to proceed to Publish, not the owner's permission. A song that matches a copyrighted song is BLOCKED: the uploader sees exactly which song it matched, no entry is created, and it never reaches the listener app. An uncertain match is treated as copyright: the song is HELD and not published; the owner is notified in the Held list, the uploader may appeal, and only the owner's release can publish a held song. Only a clear song proceeds — to the Visibility step, where the creator chooses Public (Publish) or Private (draft). Honest limit: matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service, planned for the final version. Repeated violations can pause a creator profile.</p>
   </details>
   
   <details>
@@ -892,9 +1113,10 @@ body.locked .miniplayer{display:none !important}
 </div>
 <nav class="bottombar" aria-label="Creator app tabs">
   <a data-nav="dashboard" href="#dashboard"><span>&#8962;</span>Dashboard</a>
+  <a data-nav="songs" href="#songs"><span>&#9834;</span>Content</a>
   <a data-nav="upload" href="#upload" class="create"><span>&#65291;</span>Create</a>
-  <a data-nav="inbox" href="#inbox"><span class="tabwrap">&#9998;<i class="tabdot" id="cmtTabDot" style="display:none"></i></span>Comments</a>
-  <a data-nav="messages" href="#messages"><span class="tabwrap">&#9993;<i class="tabdot" id="msgTabDot" style="display:none"></i></span>Messages</a>
+  <a data-nav="analytics" href="#analytics"><span>&#9700;</span>Analytics</a>
+  <a data-nav="inbox" href="#inbox"><span class="tabwrap">&#9998;<i class="tabdot" id="cmtTabDot" style="display:none"></i></span>Community</a>
   <a data-nav="profile" href="#profile"><span>&#9673;</span>Profile</a>
 </nav>
 <div class="install-overlay" id="installDialog" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle">
@@ -928,7 +1150,7 @@ body.locked .miniplayer{display:none !important}
    exactly like a native app. Hash links anywhere in the app switch screens. */
 (function(){
   "use strict";
-  var SCREENS = ["login","dashboard","analytics","upload","review","held","songs","inbox","notifications","messages","mythreads","playlists","trending","profile","settings"];
+  var SCREENS = ["login","dashboard","analytics","upload","review","held","songs","songpage","inbox","notifications","messages","mythreads","playlists","trending","profile","settings"];
   var current = "";
   var nav = document.getElementById("appNav");
   var scrim = document.getElementById("navScrim");
@@ -976,6 +1198,8 @@ body.locked .miniplayer{display:none !important}
     for (var j = 0; j < links.length; j++) links[j].classList.toggle("active", links[j].getAttribute("data-nav") === id);
     closeSheet();
     window.scrollTo(0, 0);
+    var mainEl = document.querySelector("main.wrap");
+    if (mainEl) mainEl.scrollTop = 0; /* fixed frame: only the middle scrolls */
   }
   function fromHash(){ show((location.hash || "").replace(/^#\/?/, "")); }
   window.addEventListener("hashchange", fromHash);
@@ -1101,25 +1325,43 @@ function loadDashboard(){
 }
 function songRow(x, withLive){
   var hue = 0; var t = x.title||""; for (var i=0;i<t.length;i++) hue = (hue*31 + t.charCodeAt(i)) % 360;
-  var st = x.status === "approved" ? '<span class="badge live">PUBLIC · LIVE</span>' : (x.status === "held" ? '<span class="badge held">HELD</span>' : (x.status === "blocked" ? '<span class="badge held">BLOCKED</span>' : (x.status === "draft" ? '<span class="badge pend">DRAFT</span>' : '<span class="badge pend">PENDING</span>')));
+  /* Studio visibility badges: PUBLISHED (live in the main app) vs DRAFT
+     (uploaded, Studio-only) — plus the AI states HELD / BLOCKED. */
+  var st = x.status === "approved" ? '<span class="badge pubb">PUBLISHED · PUBLIC</span>'
+    : (x.status === "held" ? '<span class="badge held">HELD BY AI</span>'
+    : (x.status === "blocked" ? '<span class="badge held">BLOCKED</span>'
+    : '<span class="badge draftb">DRAFT · PRIVATE</span>'));
+  var coverBg = x.cover_url ? 'background-image:url(' + esc(x.cover_url) + ');background-size:cover;background-position:center' : 'background:hsl(' + hue + ',42%,26%)';
+  var coverTxt = x.cover_url ? '' : esc((t||"S").slice(0,1).toUpperCase());
+  var dateTxt = x.created_at ? ' · ' + esc(fmtTime(x.created_at)) : '';
   var live = "";
-  if (withLive && x.status === "approved") live = ' · <a href="' + songLink(x) + '" target="_blank" rel="noopener"><b>Live on Sur Shoroni — listen</b></a><br><span style="word-break:break-all">' + esc(songLink(x)) + '</span> · <a href="#" data-copylink="' + esc(x.id) + '">Copy Link</a> · <a href="#trending" data-sharelink="' + esc(x.id) + '">Share</a>';
+  if (withLive && x.status === "approved") live = ' · <a href="' + songLink(x) + '" target="_blank" rel="noopener"><b>Live in main app — listen</b></a>';
   var playBtn = (x.audio_url && x.status === "approved") ? ' · <a href="#" data-play="' + esc(x.audio_url) + '" data-title="' + esc(x.title||"") + '">Preview</a>' : "";
   var meta = "";
   if (x.mood) meta += " · Mood: " + esc(x.mood);
   if (x.tags) meta += '<br>Tags: ' + esc(x.tags);
   if (x.hashtags) meta += '<br>' + esc(x.hashtags);
+  /* Row actions, Studio style: pencil = Details (SEO), chart = Analytics,
+     speech = Comments — all open this song's own page on that tab. The
+     three-dot menu holds View live / Copy link / Hide / Delete. */
   var publishBtn = (x.status === "draft" || x.status === "pending") ? ' · <a href="#" data-publish="' + esc(x.id) + '"><b>Publish</b></a>' : "";
-  var editBtn = publishBtn + ' · <a href="#upload" data-edit="' + esc(x.id) + '">Edit details</a>' +
-    ' · <a href="#" data-hide="' + esc(x.id) + '">Hide</a>' +
-    ' · <a href="#" data-del="' + esc(x.id) + '">Delete</a>' +
-    (x.status === "blocked" ? '<br><span style="color:var(--bad)">Blocked by the AI Copyright Guard or the owner — this song matched a protected song or broke the Creator Policy. Fix: upload your own original recording with your own title and credits, then submit again.</span>' : '') +
-    (x.status === "held" ? '<br>Held by the AI as suspected copyright — unpublished. The owner can release it as an exception from the Held list; if the title, credits or file are wrong, edit the metadata and re-submit.' : '');
-  var vis = "";
-  if (withLive) vis = '<br>Visibility: <select data-vis="' + esc(x.id) + '" aria-label="Song visibility" style="width:auto;min-height:38px;padding:5px 8px;font-size:13px"><option value="approved"' + (x.status === "approved" ? " selected" : "") + '>Public — live in the listener app</option><option value="held"' + (x.status !== "approved" ? " selected" : "") + '>Private — unpublished</option><option value="unlisted">Unlisted</option></select> <span class="note">Unlisted is not a state the shared library supports yet — choosing it keeps the song exactly as it is.</span>';
-  return '<div class="song"><div class="thumb" style="background:hsl(' + hue + ',42%,26%)">' + esc((t||"S").slice(0,1).toUpperCase()) + '</div>' +
-    '<div><div class="t">' + esc(x.title||"Untitled") + st + '</div><div class="s">' + esc(x.singer||"") + (x.category ? " · " + esc(x.category) : "") + live + playBtn + editBtn + vis + meta + '</div></div>' +
-    '<div class="nums"><b>' + fmt(x._plays) + '</b> plays<br><b>' + fmt(x._likes) + '</b> likes · <a href="#inbox" title="Open the comments inbox to read and reply"><b>' + fmt(x._comments) + '</b> comments</a></div></div>';
+  var actions = '<br><span class="rowacts">' +
+    '<a href="#songpage" data-edit="' + esc(x.id) + '" title="Details — edit title, description, SEO">&#9998; Details</a>' +
+    ' · <a href="#songpage" data-an="' + esc(x.id) + '" title="Analytics — this song&#39;s numbers">&#9700; Analytics</a>' +
+    ' · <a href="#songpage" data-cm="' + esc(x.id) + '" title="Comments — this song&#39;s comments">&#9998; Comments</a>' +
+    publishBtn +
+    ' · <a href="#" data-menu="' + esc(x.id) + '" aria-label="More actions for this song">&#8942; More</a></span>' +
+    '<span class="rowmenu" id="rowmenu-' + esc(x.id) + '" style="display:none"><br>' +
+    (x.status === "approved" ? '<a href="' + songLink(x) + '" target="_blank" rel="noopener">View on Sur Shoroni (Live)</a> · ' : '') +
+    '<a href="#" data-copylink="' + esc(x.id) + '">Copy song link</a>' +
+    ' · <a href="#trending" data-sharelink="' + esc(x.id) + '">Share texts</a>' +
+    ' · <a href="#" data-hide="' + esc(x.id) + '">Hide (unpublish)</a>' +
+    ' · <a href="#" data-del="' + esc(x.id) + '">Delete song</a></span>' +
+    (x.status === "blocked" ? '<br><span style="color:var(--bad)">Blocked by the AI Copyright Guard — this song matched a protected song. Open the song page&#39;s Copyright tab for the matched song and the appeal.</span>' : '') +
+    (x.status === "held" ? '<br>Held by the AI as suspected copyright — unpublished, visible only here. Open the song page&#39;s Copyright tab for the reason and your appeal.' : '');
+  return '<div class="song"><div class="thumb" style="' + coverBg + '">' + coverTxt + '</div>' +
+    '<div style="flex:1;min-width:0"><div class="t"><a class="open-link" href="#songpage" data-open="' + esc(x.id) + '">' + esc(x.title||"Untitled") + '</a>' + st + '</div><div class="s">' + esc(x.singer||"") + (x.category ? " · " + esc(x.category) : "") + dateTxt + live + playBtn + actions + meta + '</div></div>' +
+    '<div class="nums"><b>' + fmt(x._plays) + '</b> views<br><b>' + fmt(x._likes) + '</b> likes · <b>' + fmt(x._comments) + '</b> comments</div></div>';
 }
 function primaryKey(x){
   if (x.link) {
@@ -1184,7 +1426,7 @@ function renderHomeSongs(rows){
   var sum = $("dashContentSummary");
   if (sum) sum.textContent = rows.length ? (live + " public · " + drafts + " draft · " + held + " held · " + blocked + " blocked — your songs, matched to your profile by your sign-in email, each with its real views, likes and comments. Drafts are visible only to you — tap Publish on a draft to make it public.") : "Your songs with their views, likes, comments and status — public, draft, held or blocked.";
   var box = $("dashContent");
-  if (box && !rows.length) box.innerHTML = '<p class="note">Nothing here yet — tap Upload Audio and your first song will appear here, and in the main app the moment the AI approves it.</p>';
+  if (box && !rows.length) box.innerHTML = '<p class="note">Nothing here yet — upload a song and, once it passes Checks, it will appear here as a private draft. It reaches the main app only when you Publish it.</p>';
 }
 function renderDashContent(rows){
   /* Dashboard Content rows + channel totals, from the SAME real tallies
@@ -1198,7 +1440,7 @@ function renderDashContent(rows){
   if ($("dvSongs")) $("dvSongs").textContent = fmt(rows.length);
   if ($("dvHeld")) $("dvHeld").textContent = fmt(heldBlocked);
   var box = $("dashContent"); if (!box) return;
-  if (!rows.length) { box.innerHTML = '<p class="note">Nothing here yet — tap Upload Audio and your first song will appear here, and in the main app the moment the AI approves it.</p>'; return; }
+  if (!rows.length) { box.innerHTML = '<p class="note">Nothing here yet — upload a song and, once it passes Checks, it will appear here as a private draft. It reaches the main app only when you Publish it.</p>'; return; }
   box.innerHTML = rows.slice(0, 8).map(function(x){ return songRow(x, true); }).join("");
   /* Latest content performance: rows arrive newest-first from the
      library, so rows[0] is his newest song, shown with its real
@@ -1207,16 +1449,50 @@ function renderDashContent(rows){
   if (dl) dl.innerHTML = songRow(rows[0], true);
   bindPreview(); bindEdit(); bindManage(); bindShareLinks();
 }
+var contentFilter = "all";
+var lastTallied = [];
+function contentGroupOf(x){
+  if (x.status === "approved") return "public";
+  if (x.status === "held" || x.status === "blocked") return "held";
+  return "drafts"; /* draft / pending — uploaded, Studio-only */
+}
+function renderContentList(rs){
+  var box = $("mySongs"); if (!box) return;
+  var counts = { all: rs.length, public: 0, drafts: 0, held: 0 };
+  rs.forEach(function(x){ counts[contentGroupOf(x)]++; });
+  var cc = $("contentCounts");
+  if (cc) cc.textContent = rs.length ? (counts.public + " published · " + counts.drafts + " draft" + (counts.drafts === 1 ? "" : "s") + " · " + counts.held + " held/blocked — every song you uploaded in the main app or in Studio, on this one account. Drafts are private: only you see them, here.") : "";
+  if (!rs.length) { box.innerHTML = '<p class="note">No songs yet. Upload in the main Sur Shoroni app or tap “Upload a song” here — the song appears in this Content list as a private draft, you finish its Details and SEO on its song page, and only Publish makes it public.</p>'; return; }
+  var show = rs.filter(function(x){ return contentFilter === "all" || contentGroupOf(x) === contentFilter; });
+  if (!show.length) { box.innerHTML = '<p class="note">No songs in this group yet — switch the filter above to see the rest of your Content.</p>'; return; }
+  if (contentFilter !== "all") { box.innerHTML = show.map(function(x){ return songRow(x, true); }).join(""); return; }
+  /* All: grouped the Studio way — Drafts first (they need you), then Published, then Held. */
+  var heads = { drafts: ["Drafts — private, Studio only", "Uploaded but not published. Open a draft, finish its Details & SEO, run Checks, then Publish."], public: ["Published — live in the main app", "Public songs. Every one has its Live link on its song page."], held: ["Held / Blocked by the AI", "Unpublished. The reason, the matched song and your appeal are on each song's Copyright tab."] };
+  var html = "";
+  ["drafts", "public", "held"].forEach(function(g){
+    var grp = show.filter(function(x){ return contentGroupOf(x) === g; });
+    if (!grp.length) return;
+    html += '<div class="group-head"><h3>' + heads[g][0] + '</h3><span class="note">' + heads[g][1] + '</span></div>' + grp.map(function(x){ return songRow(x, true); }).join("");
+  });
+  box.innerHTML = html;
+}
 function renderSongs(rows){
   lastRows = rows.slice();
   var mine = rows.filter(function(x){ return x.category !== "Message"; });
   renderHomeSongs(mine);
   withStats(mine, function(rs){
-    $("mySongs").innerHTML = rs.length ? rs.map(function(x){ return songRow(x,true); }).join("") : '<p class="note">No songs yet. Upload your first audio song above — once it is published it appears here and goes live in the listener app at the same time.</p>';
+    lastTallied = rs;
+    renderContentList(rs);
     renderDashContent(rs);
     bindPreview(); bindEdit(); bindManage(); bindShareLinks(); loadAudience(rs); loadInbox(rs); renderPlaylistPicker(); populateFeatured(rs); loadAnalytics(); loadDashExtras(); loadNotifications();
   });
 }
+document.querySelectorAll("#contentFilters .chip").forEach(function(ch){ ch.addEventListener("click", function(){
+  contentFilter = this.getAttribute("data-ffilter");
+  document.querySelectorAll("#contentFilters .chip").forEach(function(o){ o.setAttribute("aria-pressed", o === ch ? "true" : "false"); });
+  renderContentList(lastTallied);
+  bindPreview(); bindEdit(); bindManage(); bindShareLinks();
+}); });
 function bindPreview(){
   var links = document.querySelectorAll("[data-play]");
   for (var i=0;i<links.length;i++) links[i].addEventListener("click", function(e){
@@ -1661,45 +1937,50 @@ $("createPageBtn").addEventListener("click", function(){ $("pageBox").style.disp
 
 var editingPostId = null;
 function bindShareLinks(){
-  document.querySelectorAll("[data-copylink]").forEach(function(a){ a.addEventListener("click", function(e){
+  document.querySelectorAll("[data-copylink]").forEach(function(a){ if (a.dataset.bnd) return; a.dataset.bnd="1"; a.addEventListener("click", function(e){
     e.preventDefault();
     var id = this.getAttribute("data-copylink"); var song = null;
     lastRows.forEach(function(x){ if (String(x.id)===String(id)) song = x; });
     if (song && navigator.clipboard) navigator.clipboard.writeText(songLink(song)).then(function(){ toast("Song link copied"); });
   }); });
-  document.querySelectorAll("[data-sharelink]").forEach(function(a){ a.addEventListener("click", function(){
+  document.querySelectorAll("[data-sharelink]").forEach(function(a){ if (a.dataset.bnd) return; a.dataset.bnd="1"; a.addEventListener("click", function(){
     var id = this.getAttribute("data-sharelink"); var song = null;
     lastRows.forEach(function(x){ if (String(x.id)===String(id)) song = x; });
     if (song) setTimeout(function(){ makeShare(song); }, 350);
   }); });
 }
 function bindManage(){
-  document.querySelectorAll("[data-publish]").forEach(function(a){ a.addEventListener("click", function(e){
+  document.querySelectorAll("[data-menu]").forEach(function(a){ if (a.dataset.bnd) return; a.dataset.bnd = "1"; a.addEventListener("click", function(e){
+    e.preventDefault();
+    var m = document.getElementById("rowmenu-" + this.getAttribute("data-menu"));
+    if (m) m.style.display = m.style.display === "none" ? "" : "none";
+  }); });
+  document.querySelectorAll("[data-publish]").forEach(function(a){ if (a.dataset.bnd) return; a.dataset.bnd="1"; a.addEventListener("click", function(e){
     e.preventDefault();
     var id = this.getAttribute("data-publish"); var row = null;
     lastRows.forEach(function(x){ if (String(x.id)===String(id)) row = x; });
     if (!row) { toast("That draft could not be found — refresh and try again"); return; }
-    toast("Publishing “" + (row.title || "your song") + "”…");
-    publishRow({ id: row.id, row: row }, function(ok, note, pubRow){
+    toast("Running Checks, then publishing “" + (row.title || "your song") + "”…");
+    publishWithGuard({ id: row.id, row: row }, function(ok, note, pubRow){
       if (ok) afterPublish(pubRow || row, note);
       else toast("Publishing did not go through: " + note);
     });
   }); });
-  document.querySelectorAll("[data-hide]").forEach(function(a){ a.addEventListener("click", function(e){
+  document.querySelectorAll("[data-hide]").forEach(function(a){ if (a.dataset.bnd) return; a.dataset.bnd="1"; a.addEventListener("click", function(e){
     e.preventDefault();
     rest("posts?id=eq." + encodeURIComponent(this.getAttribute("data-hide")), { method:"PATCH", body:{ status:"held" } }).then(function(r){
       toast(r.ok ? "Song hidden — it is unpublished now" : "Hide was refused by the server: " + srvReason(r));
       if (r.ok) loadDashboard();
     });
   }); });
-  document.querySelectorAll("[data-del]").forEach(function(a){ a.addEventListener("click", function(e){
+  document.querySelectorAll("[data-del]").forEach(function(a){ if (a.dataset.bnd) return; a.dataset.bnd="1"; a.addEventListener("click", function(e){
     e.preventDefault();
     rest("posts?id=eq." + encodeURIComponent(this.getAttribute("data-del")), { method:"DELETE" }).then(function(r){
       toast(r.ok ? "Song deleted" : "Delete was refused by the server: " + srvReason(r));
       if (r.ok) loadDashboard();
     });
   }); });
-  document.querySelectorAll("[data-vis]").forEach(function(sel){ sel.addEventListener("change", function(){
+  document.querySelectorAll("[data-vis]").forEach(function(sel){ if (sel.dataset.bnd) return; sel.dataset.bnd="1"; sel.addEventListener("change", function(){
     var id = this.getAttribute("data-vis"); var val = this.value;
     if (val === "unlisted") { toast("Unlisted isn't a state the shared library supports yet — the song keeps its current visibility."); loadDashboard(); return; }
     rest("posts?id=eq." + encodeURIComponent(id), { method:"PATCH", body:{ status: val } }).then(function(r){
@@ -1709,19 +1990,240 @@ function bindManage(){
   }); });
 }
 function bindEdit(){
-  var links = document.querySelectorAll("[data-edit]");
-  for (var i=0;i<links.length;i++) links[i].addEventListener("click", function(){
-    var id = this.getAttribute("data-edit");
-    var row = null; lastRows.forEach(function(x){ if (String(x.id)===String(id)) row = x; });
-    if (!row) return;
-    editingPostId = id;
-    $("upTitle").value = row.title||""; $("upSinger").value = row.singer||"";
-    if (row.category) $("upCategory").value = row.category;
-    $("upDesc").value = row.description||""; $("upTags").value = row.tags||""; $("upHashtags").value = row.hashtags||"";
-    if (row.mood) $("upMood").value = row.mood;
-    $("uploadStatus").textContent = "Editing this song's metadata in the form above. Change anything, then tap Upload & Run AI Guard — with no new file chosen, only the metadata is saved and the AI re-runs the audience matching.";
+  /* Every row action opens THIS song's own page (Studio style):
+     Details (pencil) / Analytics / Comments / the title itself. */
+  function bind(sel, tab){
+    document.querySelectorAll(sel).forEach(function(a){
+      if (a.dataset.bnd) return; a.dataset.bnd = "1";
+      a.addEventListener("click", function(){ openSongPage(this.getAttribute(sel === "[data-edit]" ? "data-edit" : sel === "[data-an]" ? "data-an" : sel === "[data-cm]" ? "data-cm" : "data-open"), tab); });
+    });
+  }
+  bind("[data-edit]", "details"); bind("[data-open]", "details"); bind("[data-an]", "analytics"); bind("[data-cm]", "comments");
+}
+
+/* ---------- Song page: Details (SEO) / Analytics / Comments / Copyright ---------- */
+var spRow = null;
+var spCoverData = "";
+function spFind(id){
+  var row = null;
+  lastRows.forEach(function(x){ if (String(x.id) === String(id)) row = x; });
+  if (!row) lastTallied.forEach(function(x){ if (String(x.id) === String(id)) row = x; });
+  return row;
+}
+function spBadge(x){
+  return x.status === "approved" ? '<span class="badge pubb">PUBLISHED · PUBLIC</span>' : (x.status === "held" ? '<span class="badge held">HELD BY AI</span>' : (x.status === "blocked" ? '<span class="badge held">BLOCKED</span>' : '<span class="badge draftb">DRAFT · PRIVATE</span>'));
+}
+function spRenderHead(){
+  if (!spRow) return;
+  var hue = 0; var t = spRow.title || ""; for (var i = 0; i < t.length; i++) hue = (hue * 31 + t.charCodeAt(i)) % 360;
+  var th = $("spThumb");
+  if (spRow.cover_url) { th.style.background = ""; th.style.backgroundImage = "url(" + spRow.cover_url + ")"; th.style.backgroundSize = "cover"; th.style.backgroundPosition = "center"; th.textContent = ""; }
+  else { th.style.backgroundImage = ""; th.style.background = "hsl(" + hue + ",42%,26%)"; th.textContent = (t || "S").slice(0, 1).toUpperCase(); }
+  $("spHeadTitle").innerHTML = esc(spRow.title || "Untitled") + " " + spBadge(spRow);
+  $("spHeadMeta").textContent = (spRow.singer || "") + (spRow.category ? " · " + spRow.category : "") + (spRow.created_at ? " · " + fmtTime(spRow.created_at) : "") + " · " + fmt(spRow._plays) + " views · " + fmt(spRow._likes) + " likes · " + fmt(spRow._comments) + " comments";
+  $("spHeadActions").innerHTML = (spRow.status === "approved" ? '<a class="btn btn-navy btn-sm" href="' + songLink(spRow) + '" target="_blank" rel="noopener">View on Sur Shoroni (Live)</a>' : "") + (spRow.audio_url ? '<a class="btn btn-ghost btn-sm" href="#" data-play="' + esc(spRow.audio_url) + '" data-title="' + esc(spRow.title || "") + '">Preview</a>' : "");
+  bindPreview();
+  $("spPublishBtn").style.display = (spRow.status === "draft" || spRow.status === "pending") ? "" : "none";
+}
+function spSetTab(tab){
+  document.querySelectorAll("[data-sptab]").forEach(function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-sptab") === tab ? "true" : "false"); });
+  document.querySelectorAll("[data-sppanel]").forEach(function(p){ p.classList.toggle("on", p.getAttribute("data-sppanel") === tab); });
+  if (!spRow) return;
+  if (tab === "analytics") spRenderAnalytics();
+  if (tab === "comments") spRenderComments();
+  if (tab === "copyright") spRenderCopyright();
+}
+document.querySelectorAll("[data-sptab]").forEach(function(c){ c.addEventListener("click", function(){ spSetTab(this.getAttribute("data-sptab")); }); });
+function openSongPage(id, tab){
+  var row = spFind(id);
+  if (!row) { toast("That song could not be found — refresh Content and try again"); return; }
+  spRow = row; spCoverData = "";
+  editingPostId = String(row.id);
+  $("spTitle").value = row.title || ""; $("spSinger").value = row.singer || "";
+  $("spCategory").value = row.category || ""; $("spDesc").value = cleanDesc(row.description || "");
+  $("spTags").value = row.tags || ""; $("spHashtags").value = row.hashtags || "";
+  if (row.mood) $("spMood").value = row.mood;
+  $("spVis").value = row.status === "approved" ? "approved" : (row.status === "held" || row.status === "blocked" ? "held" : "draft");
+  var cp = $("spCoverPrev");
+  if (row.cover_url) { cp.style.backgroundImage = "url(" + row.cover_url + ")"; cp.textContent = ""; }
+  else { cp.style.backgroundImage = ""; cp.textContent = (row.title || "S").slice(0, 1).toUpperCase(); }
+  $("spStatus").textContent = ""; $("spStatus").className = "status";
+  spRenderHead(); spSeoUpdate();
+  if (location.hash !== "#songpage") location.hash = "songpage";
+  spSetTab(tab || "details");
+}
+function spSeoUpdate(){
+  var title = $("spTitle").value.trim(), desc = $("spDesc").value.trim(), tags = $("spTags").value.trim(), hash = $("spHashtags").value.trim(), cat = $("spCategory").value;
+  $("spTitleCount").textContent = $("spTitle").value.length + " / 100";
+  $("spDescCount").textContent = $("spDesc").value.length + " / 5000";
+  var checks = [
+    { ok: title.length >= 8, label: "Title is clear (8+ characters) — now " + title.length },
+    { ok: desc.length >= 40, label: "Description tells the story (40+ characters) — now " + desc.length },
+    { ok: tags.split(",").filter(function(s){ return s.trim(); }).length >= 3, label: "At least 3 tags for search" },
+    { ok: (hash.match(/#/g) || []).length >= 2, label: "At least 2 hashtags" },
+    { ok: !!cat, label: "Category chosen" },
+    { ok: !!(spCoverData || (spRow && spRow.cover_url)), label: "Cover photo set" }
+  ];
+  var score = Math.round(checks.filter(function(c){ return c.ok; }).length / checks.length * 100);
+  $("spSeoScore").textContent = score + "%";
+  $("spSeoBar").style.width = score + "%";
+  $("spSeoChecks").innerHTML = checks.map(function(c){ return '<li class="' + (c.ok ? "ok" : "") + '">' + esc(c.label) + "</li>"; }).join("");
+}
+["spTitle","spDesc","spTags","spHashtags","spCategory","spSinger","spMood"].forEach(function(id){
+  var el = $(id); if (el) { el.addEventListener("input", spSeoUpdate); el.addEventListener("change", spSeoUpdate); }
+});
+$("spCover").addEventListener("change", function(){
+  var f = this.files && this.files[0]; if (!f) return;
+  var url = URL.createObjectURL(f); var cp = $("spCoverPrev"); cp.style.backgroundImage = "url(" + url + ")"; cp.textContent = "";
+  fileToDataURL(f, 1024, function(d){ if (d) { spCoverData = d; spSeoUpdate(); } });
+});
+function spAiSuggest(){
+  if (!spRow) return;
+  var title = $("spTitle").value.trim() || spRow.title || "New Song", singer = $("spSinger").value.trim() || spRow.singer || "Sur Shoroni";
+  var cat = $("spCategory").value, mood = $("spMood").value;
+  var hay = (title + " " + singer + " " + mood).toLowerCase();
+  var suggested = cat || "Music";
+  if (!cat) {
+    if (hay.indexOf("sad") !== -1 || hay.indexOf("dukkho") !== -1 || hay.indexOf("biroho") !== -1) suggested = "Sad Songs";
+    else if (hay.indexOf("romantic") !== -1 || hay.indexOf("prem") !== -1 || hay.indexOf("bhalobasa") !== -1) suggested = "Romantic Songs";
+    else if (hay.indexOf("baul") !== -1) suggested = "Baul Songs";
+    else if (hay.indexOf("folk") !== -1 || hay.indexOf("polli") !== -1) suggested = "Folk";
+    else if (hay.indexOf("devotional") !== -1 || hay.indexOf("bhakti") !== -1 || hay.indexOf("kirtan") !== -1) suggested = "Devotional";
+    $("spCategory").value = suggested; cat = suggested;
+  }
+  if ($("spDesc").value.trim().length < 40) $("spDesc").value = "Listen to “" + title + "” by " + singer + " on Sur Shoroni — a " + mood.toLowerCase() + " " + cat.toLowerCase() + " song. Sing along, share it with someone who loves " + cat.toLowerCase() + ", and follow " + singer + " for more songs like this.";
+  $("spTags").value = title.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim() + ", " + singer.toLowerCase() + ", " + cat.toLowerCase() + ", bengali song, " + mood.toLowerCase() + " song, sur shoroni";
+  $("spHashtags").value = "#" + title.replace(/[^A-Za-z0-9]/g, "") + " #" + singer.replace(/[^A-Za-z0-9]/g, "") + " #SurShoroni #" + cat.replace(/[^A-Za-z0-9]/g, "") + " #BengaliSong";
+  spSeoUpdate();
+  var st = $("spStatus"); st.className = "status"; st.textContent = "AI SEO suggestions filled in — every field stays editable. Review them, then tap Save: the main app and search pick up the new title, description, tags and hashtags at once.";
+}
+$("spAiBtn").addEventListener("click", spAiSuggest);
+function spSave(){
+  if (!spRow) return;
+  var st = $("spStatus"); st.className = "status";
+  var title = $("spTitle").value.trim(), singer = $("spSinger").value.trim();
+  if (!title || !singer) { st.textContent = "Title and singer are needed before saving."; st.classList.add("err"); return; }
+  var wantVis = $("spVis").value;
+  if (wantVis === "approved" && (spRow.status === "held" || spRow.status === "blocked")) { st.textContent = "This song is " + spRow.status.toUpperCase() + " by the AI Copyright Guard — it cannot be made Public from Details. See the Copyright tab for the reason and the appeal; only the owner's release can publish it."; st.classList.add("err"); return; }
+  var patch = { title: title, singer: singer, category: $("spCategory").value, description: $("spDesc").value.trim(), tags: $("spTags").value.trim(), hashtags: $("spHashtags").value.trim(), mood: $("spMood").value };
+  /* The editor shows a clean description (system lines hidden); a held
+     song's [AI HOLD] reason lines are part of its record, so they are
+     carried back onto the saved description untouched. */
+  var holdKeep = descTagLines(spRow.description || "", "[AI HOLD]");
+  if (holdKeep.length) patch.description = (patch.description ? patch.description + "\n" : "") + holdKeep.map(function(l){ return "[AI HOLD] " + l; }).join("\n");
+  if (wantVis === "approved" && spRow.status !== "approved") {
+    var verdict = guardCheck(title);
+    if (verdict.level !== "allow") { st.textContent = "Checks first: the AI Copyright Guard " + (verdict.level === "block" ? "BLOCKED this title — matched “" + (verdict.matched || "") + "”. It cannot be published." : "is HOLDING this song: " + (verdict.reason || "suspected copyright") + ". It stays unpublished."); st.classList.add("err"); return; }
+    patch.status = "approved";
+  }
+  if (wantVis !== "approved" && spRow.status === "approved") patch.status = "held";
+  if (wantVis === "draft" && (spRow.status === "draft" || spRow.status === "pending")) patch.status = spRow.status;
+  if (spCoverData) patch.cover_url = spCoverData;
+  st.textContent = "Saving onto this same song…";
+  /* Save = UPDATE the same row (never a re-upload): the song keeps its
+     link, views, likes and comments. If the server names a column it
+     does not have, drop just that field and retry; any other refusal is
+     shown with the server's real reason — never faked as saved. */
+  var dropped = [];
+  function attempt(p){
+    return rest("posts?id=eq." + encodeURIComponent(spRow.id), { method: "PATCH", headers: { "Prefer": "return=representation" }, body: p }).then(function(r){
+      if (r.ok) return { ok: true };
+      var msg = (r.json && r.json.message) || "";
+      var m = /Could not find the '([A-Za-z0-9_]+)' column/.exec(msg);
+      if (m && Object.prototype.hasOwnProperty.call(p, m[1])) {
+        var next = {}; for (var k in p) if (k !== m[1]) next[k] = p[k];
+        dropped.push(m[1]);
+        return attempt(next);
+      }
+      return { ok: false, reason: srvReason(r) };
+    });
+  }
+  attempt(patch).then(function(res){
+    if (!res.ok) { st.textContent = "Save was refused by the server: " + res.reason + ". Nothing was changed — the song keeps its old details."; st.classList.add("err"); return; }
+    for (var k in patch) spRow[k] = patch[k];
+    if (patch.cover_url) spRow.cover_url = patch.cover_url;
+    spCoverData = "";
+    st.textContent = "Saved — this same song now shows the new details in the main app, and search finds it by the new tags, hashtags and description words. Its link, views, likes and comments are unchanged." + (dropped.length ? " (The library has no field for: " + dropped.join(", ") + " — that part could not be stored.)" : "");
+    toast("Song details saved");
+    spRenderHead(); spSeoUpdate();
+    loadDashboard();
+  }).catch(function(){ st.textContent = "Network problem while saving. Please try again."; st.classList.add("err"); });
+}
+$("spSaveBtn").addEventListener("click", spSave);
+$("spSaveTop").addEventListener("click", spSave);
+$("spPublishBtn").addEventListener("click", function(){
+  if (!spRow) return;
+  var st = $("spStatus"); st.className = "status"; st.textContent = "Running Checks, then publishing…";
+  publishWithGuard({ id: spRow.id, row: spRow }, function(ok, note, pubRow){
+    if (ok) {
+      spRow.status = "approved";
+      st.innerHTML = "Published — this song is now <b>Public</b> and live in the main app: <a href=\"" + songLink(pubRow || spRow) + "\" target=\"_blank\" rel=\"noopener\">" + esc(songLink(pubRow || spRow)) + "</a>" + (note ? " (" + esc(note) + ")" : "");
+      toast("Published — live in the main app");
+      spRenderHead(); loadDashboard();
+    } else { st.textContent = "Not published: " + note; st.classList.add("err"); }
+  });
+});
+function spRenderAnalytics(){
+  var box = $("spAnalytics"); if (!box || !spRow) return;
+  withStats([spRow], function(rs){
+    var x = rs[0];
+    box.innerHTML = '<div class="grid stats">' +
+      '<div class="card stat"><div class="num">' + fmt(x._plays) + '</div><div class="lbl">VIEWS (PLAY STARTS)</div><div class="sub">Every play start in the main app counts as one view</div></div>' +
+      '<div class="card stat"><div class="num">' + fmt(x._likes) + '</div><div class="lbl">LIKES</div><div class="sub">Likes on this song</div></div>' +
+      '<div class="card stat"><div class="num">' + fmt(x._comments) + '</div><div class="lbl">COMMENTS</div><div class="sub">Listener comments on this song — read and reply on the Comments tab</div></div>' +
+      '<div class="card stat"><div class="num">—</div><div class="lbl">LISTENING TIME</div><div class="sub">Play starts are recorded; how long each listener stayed is not recorded yet, and is never invented here.</div></div></div>' +
+      '<p class="note" style="margin-top:10px">Status: ' + (x.status === "approved" ? "Published — live in the main app." : x.status === "held" ? "Held by the AI — unpublished." : x.status === "blocked" ? "Blocked by the AI — never published." : "Draft — private, Studio only, until you Publish it.") + ' Song link (never changes when you edit details): ' + esc(songLink(x)) + '</p>';
   });
 }
+function spRenderComments(){
+  var box = $("spComments"); if (!box || !spRow) return;
+  box.innerHTML = '<p class="note">Loading comments…</p>';
+  function use(rows, threaded){
+    var idx = keyIndex([spRow]);
+    var mine = rows.filter(function(c){ return !!idx[c.song_key]; });
+    if (!mine.length) { box.innerHTML = '<p class="note">No comments on this song yet. When a listener comments in the main app, it appears here and in Community.</p>'; return; }
+    var ids = {}; mine.forEach(function(c){ ids[String(c.id)] = c; });
+    var repliesOf = {};
+    if (threaded) mine.forEach(function(c){ if (c.parent_id && ids[String(c.parent_id)]) { var k = String(c.parent_id); (repliesOf[k] = repliesOf[k] || []).push(c); } });
+    var tops = mine.filter(function(c){ return !(threaded && c.parent_id && ids[String(c.parent_id)]); });
+    box.innerHTML = tops.map(function(c){ return commentHtml(c, idx, repliesOf, !!(repliesOf[String(c.id)] && repliesOf[String(c.id)].length)); }).join("");
+    bindInboxActions(box);
+  }
+  rest("comments?select=id,song_key,name,text,created_at,parent_id&order=created_at.desc&limit=200").then(function(r){
+    if (r.ok && Array.isArray(r.json)) { use(r.json, true); return; }
+    rest("comments?select=id,song_key,name,text,created_at&order=created_at.desc&limit=200").then(function(r2){ use((r2.ok && Array.isArray(r2.json)) ? r2.json : [], false); }).catch(function(){ box.innerHTML = '<p class="note">Comments could not load just now.</p>'; });
+  }).catch(function(){
+    rest("comments?select=id,song_key,name,text,created_at&order=created_at.desc&limit=200").then(function(r2){ use((r2.ok && Array.isArray(r2.json)) ? r2.json : [], false); }).catch(function(){ box.innerHTML = '<p class="note">Comments could not load just now.</p>'; });
+  });
+}
+function spRenderCopyright(){
+  if (!spRow) return;
+  var v = $("spGuardVerdict"); v.className = "verdict show";
+  var holdLines = descTagLines(spRow.description || "", "[AI HOLD]");
+  if (spRow.status === "approved") { v.classList.add("allow"); v.textContent = "AI Copyright Guard: PASSED — this song is published and live. No copyright problem is recorded for it."; }
+  else if (spRow.status === "blocked") { v.classList.add("block"); v.textContent = "AI Copyright Guard: BLOCKED — this song matched a protected song" + (holdLines.length ? ": " + holdLines.join(" · ") : "") + ". It cannot be published. If it is truly your original, appeal below — the owner decides."; }
+  else if (spRow.status === "held") { v.classList.add("hold"); v.textContent = "AI Copyright Guard: HELD — suspected copyright" + (holdLines.length ? ": " + holdLines.join(" · ") : "") + ". The song stays unpublished; the owner was notified and can Release it or Keep it Blocked. You can appeal below."; }
+  else {
+    var verdict = guardCheck(spRow.title || "");
+    v.classList.add(verdict.level); v.textContent = "Draft — Checks preview on the current title: " + verdict.text + " Publishing re-runs Checks first; a draft is never public before that.";
+  }
+  var showAppeal = spRow.status === "held" || spRow.status === "blocked";
+  $("spAppealBox").style.display = showAppeal ? "block" : "none";
+  if (showAppeal) appealTarget = { type: spRow.status === "held" ? "held" : "blocked", id: spRow.id, title: spRow.title, singer: spRow.singer, matched: holdLines.join(" · ") };
+}
+$("spAppealBtn").addEventListener("click", function(){
+  var st = $("spAppealStatus"); st.className = "status";
+  var note = $("spAppealNote").value.trim();
+  if (!spRow) { st.textContent = "Open a held or blocked song first."; st.classList.add("err"); return; }
+  if (!note) { st.textContent = "Write a short note for the owner first — why is this song your original?"; st.classList.add("err"); return; }
+  if (!signedInEmail()) { st.textContent = "Sign in first — an appeal is a private message tied to your account."; st.classList.add("err"); return; }
+  var holdLines = descTagLines(spRow.description || "", "[AI HOLD]");
+  st.textContent = "Sending your appeal…";
+  saveAppealThread({ type: spRow.status === "held" ? "held" : "blocked", title: spRow.title, singer: spRow.singer, matched: holdLines.join(" · ") }, note).then(function(ok){
+    if (ok) { st.textContent = "Appeal sent privately to the owner. Follow it in My Messages & Appeals — the owner decides: Release or Keep Blocked."; toast("Appeal sent to the owner"); }
+    else { st.textContent = "The appeal could not be sent just now. Please try again."; st.classList.add("err"); }
+  });
+});
 /* ---------- Profile photo / cover: preview now, persist on Save ----------
    A chosen image is downscaled to a compact data URL held in memory; the
    Save sends it in the profiles row's photo/cover field, so the picture
@@ -1898,7 +2400,7 @@ $("uploadBtn").addEventListener("click", function(){
   var title = $("upTitle").value.trim(), singer = $("upSinger").value.trim();
   var v = $("guardVerdict"); v.className = "verdict"; v.style.display = "none";
   appealTarget = null; $("appealBox").style.display = "none"; $("appealStatus").textContent = "";
-  publishTarget = null; $("publishBox").style.display = "none"; $("publishStatus").textContent = "";
+  publishTarget = null; window.__sscWizDraft = ""; $("publishBox").style.display = "none"; $("publishStatus").textContent = "";
   if (!chosenFile && editingPostId) {
     var patch = { title:title, singer:singer, category:$("upCategory").value, description:$("upDesc").value.trim(), tags:$("upTags").value.trim(), hashtags:$("upHashtags").value.trim(), mood:$("upMood").value };
     st.textContent = "Saving metadata and re-running audience matching…";
@@ -1969,6 +2471,10 @@ $("uploadBtn").addEventListener("click", function(){
     $("pauseBtn").style.display = "none"; $("resumeBtn").style.display = "none";
     setProgress(100, "Upload complete — saving your song entry…");
     var desc = $("upDesc").value.trim();
+    /* Song elements step: related songs chosen in the wizard are named
+       in this song's description, so the link is saved with the song. */
+    var relTitles = []; document.querySelectorAll(".wizRelPick:checked").forEach(function(c){ relTitles.push(c.value); });
+    if (relTitles.length) desc = (desc ? desc + "\n" : "") + "Related songs: " + relTitles.join(" · ");
     if (parts > 1) desc = (desc ? desc + "\n" : "") + "Parts (" + parts + ", plays as one song): " + partUrls.join(" | ");
     if (status === "held") desc = (desc ? desc + "\n" : "") + "[AI HOLD] " + (verdict.reason || "Suspected copyright — held for a deeper check") + (verdict.matched ? " · Matched song: " + verdict.matched : "");
     /* The song entry is written ONCE, with audio_url and all metadata in the
@@ -1978,11 +2484,15 @@ $("uploadBtn").addEventListener("click", function(){
     function onSaved(savedJson, usedRow, fellBack, firstReason){
       btn.disabled = false;
       var savedRow = (savedJson && savedJson[0]) ? savedJson[0] : usedRow;
+      applySongElements(savedRow);
       if (status === "draft") {
         /* Passed the check: saved as a PRIVATE DRAFT. Not public, not in
-           the main app — the Publish step (Step 4) is what makes it live. */
+           the main app — the Visibility step is what makes it live. */
         publishTarget = { id: savedRow.id, row: savedRow };
+        window.__sscWizDraft = savedRow.title || "your song"; /* so closing the wizard can honestly say the Private draft is kept */
         $("publishBox").style.display = "block";
+        var vw = $("wizVisWait"); if (vw) vw.style.display = "none";
+        if (window.__wizGo) window.__wizGo(4); /* advance: Checks done → Visibility */
         var pst = $("publishStatus"); if (pst) { pst.className = "status"; pst.textContent = ""; }
         if (!fellBack) { st.innerHTML = "<b>AI check passed — saved as a private draft.</b> Only you can see it, in your Content. It is <b>not public</b> and <b>not in the main app</b> yet. Choose Public below and tap <b>Publish</b> to make it live."; toast("Draft saved — ready to publish"); }
         else { st.innerHTML = "<b>AI check passed — saved as a private draft submission.</b> The server refused the direct draft write (server: " + esc(firstReason) + "), so the song was saved as a pending draft carrying its audio and all its details. It is <b>not public</b>. Tap <b>Publish</b> below to make it live."; toast("Draft saved — ready to publish"); }
@@ -2021,6 +2531,22 @@ $("uploadBtn").addEventListener("click", function(){
    and full details is inserted instead (the write creators are allowed),
    and the creator is told the draft copy remains to hide. */
 var publishTarget = null;
+/* Publish NEVER skips Checks: the AI Copyright Guard re-runs on the
+   song's current title first. Pass → publish. Held → stays unpublished
+   with the held reason (and is marked held). Blocked → cannot publish,
+   the matched song is named. This is the only road to Public. */
+function publishWithGuard(target, done){
+  if (!target || !target.row) { done(false, "no draft song to publish"); return; }
+  var row = target.row;
+  var verdict = guardCheck(row.title || "");
+  if (verdict.level === "block") { done(false, "the AI Copyright Guard BLOCKED this song — it matched “" + (verdict.matched || "a protected song") + "”, so it can never be published. See the Copyright tab on the song page for the appeal."); return; }
+  if (verdict.level === "hold") {
+    if (row.id && row.status !== "held") rest("posts?id=eq." + encodeURIComponent(row.id), { method:"PATCH", body:{ status:"held" } }).catch(function(){});
+    done(false, "the AI Copyright Guard is HOLDING this song: " + (verdict.reason || "suspected copyright") + ". It stays unpublished — the owner can release it from Held by AI, or appeal from the song page's Copyright tab.");
+    return;
+  }
+  publishRow(target, done);
+}
 function publishRow(target, done){
   if (!target || !target.row) { done(false, "no draft song to publish"); return; }
   var row = target.row;
@@ -2038,12 +2564,35 @@ function publishRow(target, done){
     }).catch(function(){ insertCopy(); });
   } else insertCopy();
 }
+/* Song elements (wizard step 2) applied once the song entry exists:
+   playlist membership is written to the shared playlists row, and the
+   pinned comment is posted on the song as the creator. Both are
+   best-effort on top of the saved song — the song itself is already
+   saved as a draft either way, and a refusal is never hidden: the
+   playlist/comment simply stays unset, changeable later from the
+   Playlists screen and the song page's Comments tab. */
+function applySongElements(savedRow){
+  try {
+    if (!savedRow || !savedRow.id) return;
+    var wp = $("wizPlaylist");
+    if (wp && wp.value && typeof myPlaylists !== "undefined") {
+      var pl = null; myPlaylists.forEach(function(p){ if (String(p.id) === String(wp.value)) pl = p; });
+      if (pl) {
+        var keys = String(pl.song_keys || "").split(",").map(function(k){ return k.trim(); }).filter(function(k){ return k; });
+        var key = primaryKey(savedRow);
+        if (keys.indexOf(key) === -1) { keys.push(key); rest("playlists?id=eq." + encodeURIComponent(pl.id), { method: "PATCH", body: { song_keys: keys.join(",") } }).then(function(r){ if (r.ok) { pl.song_keys = keys.join(","); renderPlaylists(); } }).catch(function(){}); }
+      }
+    }
+    var pin = $("wizPin");
+    if (pin && pin.value.trim()) postCreatorReply(primaryKey(savedRow), null, pin.value.trim(), function(){});
+  } catch (e) {}
+}
 function afterPublish(pubRow, note){
   var liveLink = songLink(pubRow);
   var st = $("uploadStatus"); st.className = "status";
   st.innerHTML = "<b>Published — now public on Sur Shoroni.</b> Your song is live in the main Sur Shoroni app as a new public song. Listen: <a href=\"" + liveLink + "\" target=\"_blank\" rel=\"noopener\">" + esc(liveLink) + "</a>" + (note ? " (" + esc(note) + ")" : "");
   $("publishBox").style.display = "none";
-  publishTarget = null;
+  publishTarget = null; window.__sscWizDraft = "";
   toast("Published — live in the main app");
   loadDashboard(); loadHeld(); loadReviewQueue();
 }
@@ -2051,9 +2600,9 @@ $("publishBtn").addEventListener("click", function(){
   var st = $("publishStatus"); st.className = "status";
   if (!publishTarget) { st.textContent = "There is no draft waiting to publish — upload a song and pass the AI check first."; st.classList.add("err"); return; }
   if ($("pubVis").value !== "approved") { st.textContent = "Visibility is set to Private — your song stays a private draft that only you can see. Choose “Public” and tap Publish to make it live."; return; }
-  st.textContent = "Publishing…";
+  st.textContent = "Running Checks, then publishing…";
   var btn = $("publishBtn"); btn.disabled = true;
-  publishRow(publishTarget, function(ok, note, pubRow){
+  publishWithGuard(publishTarget, function(ok, note, pubRow){
     btn.disabled = false;
     if (ok) { st.textContent = ""; afterPublish(pubRow || publishTarget.row, note); }
     else { st.textContent = "Publishing did not go through: " + note + ". Your song is still a private draft — nothing is public. Please try Publish again."; st.classList.add("err"); }
@@ -2305,7 +2854,7 @@ function renderInbox(rows){
   var src = (rows && rows.length) ? rows : lastRows;
   var idx = keyIndex(src || []);
   var list = inboxComments.slice();
-  if (!list.length) { box.innerHTML = '<p class="note">No comments yet. When a listener comments on a song in the main Sur Shoroni app, it appears here — reply here and the listener sees your answer on that song, under their comment.</p>'; setCmtBadge(0); return; }
+  if (!list.length) { box.innerHTML = '<p class="note">No comments yet. When a listener comments on a song in the main Sur Shoroni app, it appears here — reply here and the listener sees your answer on that song, under their comment.</p>'; setCmtBadge(0); var dlc0 = $("dashLatestComments"); if (dlc0) dlc0.innerHTML = '<p class="note">No listener comments yet — when a listener comments on one of your songs in the main app, the newest ones appear here.</p>'; return; }
   var ids = {}; list.forEach(function(c){ ids[String(c.id)] = c; });
   var repliesOf = {};
   if (inboxThreaded) list.forEach(function(c){ if (c.parent_id && ids[String(c.parent_id)]) { var k = String(c.parent_id); (repliesOf[k] = repliesOf[k] || []).push(c); } });
@@ -2320,6 +2869,18 @@ function renderInbox(rows){
   setCmtBadge(waiting.length);
   var di = $("dashInbox");
   if (di) di.textContent = waiting.length ? (waiting.length + " listener comment(s) are waiting for your reply. Open the Comments inbox to answer — your reply appears on the song in the main app, under the listener's comment.") : "Listener comments on your songs land in your Comments inbox — reply there and the listener sees your answer on the song in the main app. Nothing is waiting for a reply right now.";
+  /* Dashboard "Latest comments" card: the newest listener comments on
+     YOUR songs (same shared-library comments as the Community inbox),
+     newest first — name, song, text and time, with a straight link to
+     reply in Community. */
+  var dlc = $("dashLatestComments");
+  if (dlc) {
+    var latest = tops.filter(function(c){ return !isCreatorComment(c); }).slice(0, 3);
+    dlc.innerHTML = latest.length ? latest.map(function(c){
+      var song = idx[c.song_key];
+      return '<div class="song"><div style="flex:1;min-width:0"><div class="t" style="font-size:14.5px">' + esc(c.name || "Listener") + (song ? ' <span style="color:var(--muted);font-weight:600">on “' + esc(song.title || "a song") + '”</span>' : '') + '</div><div class="s">“' + esc(String(c.text || "").slice(0, 110)) + '”' + (c.created_at ? ' · ' + esc(fmtTime(c.created_at)) : '') + ' · <a href="#inbox">Reply</a></div></div></div>';
+    }).join("") : '<p class="note">No listener comments yet — when a listener comments on one of your songs in the main app, the newest ones appear here.</p>';
+  }
   var show = tops;
   if (inboxFilter === "waiting") show = waiting;
   if (inboxFilter === "replies") show = list.filter(function(c){ return isCreatorComment(c); });
@@ -2422,6 +2983,14 @@ function loadAnalytics(){
   }).catch(function(){});
   rest("plays?select=song_key,created_at&order=created_at.desc&limit=1000").then(function(r){
     var all = (r.ok && Array.isArray(r.json)) ? r.json : [];
+    /* Dashboard "last 28 days": real play starts on the creator's OWN
+       songs (matched by song key) inside the last 28 days. */
+    if ($("dv28")) {
+      var ownIdx = keyIndex(lastRows);
+      var since = Date.now() - 28 * 86400000, n28 = 0;
+      all.forEach(function(p){ if (ownIdx[p.song_key] && p.created_at && new Date(p.created_at).getTime() >= since) n28++; });
+      $("dv28").textContent = fmt(n28);
+    }
     /* Views by day: real plays bucketed by calendar day, last 7 days. */
     var vd = $("viewsByDay");
     if (vd) {
@@ -2449,6 +3018,13 @@ function loadAnalytics(){
 function loadDashExtras(){
   Promise.all([countOf("posts","status=eq.approved"), countOf("posts","status=eq.held"), countOf("posts","status=eq.blocked")]).then(function(v){
     if ($("aiSummary")) $("aiSummary").innerHTML = '<p style="margin:0;font-size:15px"><b>' + fmt(v[0]) + '</b> approved &amp; live · <b>' + fmt(v[1]) + '</b> held for a deeper check · <b>' + fmt(v[2]) + '</b> blocked. <a href="#review">Open AI decisions</a> · <a href="#held">Open Held list</a></p>';
+    var dp = $("dashPolicy");
+    if (dp) {
+      var heldN = v[1] || 0, blockN = v[2] || 0;
+      dp.innerHTML = (heldN + blockN) === 0
+        ? '<p style="margin:0;font-size:15px">Policy standing: <b style="color:var(--good)">Good standing</b> — no strikes, no held songs, nothing blocked. The AI Copyright Guard has no open problem on this channel.</p>'
+        : '<p style="margin:0;font-size:15px">Policy standing: <b>attention needed</b> — <b>' + fmt(heldN) + '</b> song(s) held by the AI as suspected copyright and <b>' + fmt(blockN) + '</b> blocked. Appeals and the owner\u2019s Release / Keep Blocked decisions live in Copyright and Held by AI.</p>';
+    }
   });
   fetchPosts().then(function(r){
     var rows = (r.ok && Array.isArray(r.json)) ? r.json : [];
@@ -2487,6 +3063,8 @@ function loadNotifications(){
     var label = items.length ? String(items.length) : "";
     ["ntfBadge","ntfNavBadge"].forEach(function(id){ var b = $(id); if (!b) return; b.textContent = label; b.style.display = items.length ? "" : "none"; });
     box.innerHTML = items.length ? items.map(function(i){ return '<div class="song"><div><div class="s" style="color:var(--ink);font-size:14.5px">' + i.html + "</div></div></div>"; }).join("") : '<p class="note">No notifications yet. New comments, AI decisions, messages and milestones will appear here.</p>';
+    var dn = $("dashNotif");
+    if (dn) dn.innerHTML = items.length ? items.slice(0, 3).map(function(i){ return '<div class="song"><div><div class="s" style="color:var(--ink);font-size:14.5px">' + i.html + "</div></div></div>"; }).join("") : '<p class="note">Nothing important right now. New comments, AI decisions and messages will appear here.</p>';
   });
 }
 $("refreshNtfBtn").addEventListener("click", loadNotifications);
@@ -2502,8 +3080,17 @@ function renderPlaylistPicker(){
   $("plSongs").innerHTML = lastRows.slice(0,20).map(function(x){
     return '<label style="display:flex;gap:9px;align-items:center;padding:8px 4px;font-size:14.5px"><input type="checkbox" class="plPick" value="' + esc(primaryKey(x)) + '" style="width:20px;height:20px"> ' + esc(x.title||"Untitled") + '</label>';
   }).join("");
+  /* The upload wizard's Song elements step offers the same songs as
+     "related songs" to link from the new song. */
+  var wr = $("wizRel");
+  if (wr) wr.innerHTML = lastRows.slice(0, 20).map(function(x){
+    return '<label style="display:flex;gap:9px;align-items:center;padding:8px 4px;font-size:14.5px"><input type="checkbox" class="wizRelPick" value="' + esc(x.title || "Untitled") + '" style="width:20px;height:20px"> ' + esc(x.title || "Untitled") + '</label>';
+  }).join("");
 }
 function renderPlaylists(){
+  /* The upload wizard's playlist picker mirrors the same saved playlists. */
+  var wp = $("wizPlaylist");
+  if (wp) { var curW = wp.value; wp.innerHTML = '<option value="">No playlist</option>' + myPlaylists.map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.title || "Untitled") + '</option>'; }).join(""); if (curW) wp.value = curW; }
   var box = $("plList");
   if (!myPlaylists.length) { box.innerHTML = '<p class="note">No saved playlists yet. Create one above — saved playlists appear here and on your public creator page.</p>'; return; }
   var byKey = {}; (lastRows || []).forEach(function(x){ byKey[primaryKey(x)] = x; });
@@ -2592,9 +3179,9 @@ $("plCreateBtn").addEventListener("click", function(){
 /* ---------- Ask AI ---------- */
 function aiReply(q){
   var s = q.toLowerCase();
-  if (s.indexOf("upload")!==-1) return "To upload: open Upload, choose your audio file (parts of up to 50 MB), add the title and singer, then tap Upload & Run AI Guard. The percentage counts up and the Guard decides: a unique song is approved by the AI and goes live in the main Sur Shoroni app automatically; a copyrighted song is blocked; an uncertain one is held as copyright — and you can appeal it from the same screen.";
-  if (s.indexOf("copyright")!==-1 || s.indexOf("guard")!==-1) return "The AI Copyright Guard checks every upload, including the owner's, and the AI — not the owner — gives routine permission. BLOCK: the song matched a copyrighted song in the catalog or blocklist — you see which song it matched, nothing is published and no entry is created. HOLD: the match is uncertain, so the AI treats it as copyright — the song stays unpublished, the owner is notified in his Held list with the reason and matched song, and the uploader can appeal; only the owner's release can publish it. ALLOW: clear — the AI permits it and the song publishes at once, live in the main Sur Shoroni app automatically. Matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service in the final version.";
-  if (s.indexOf("money")!==-1 || s.indexOf("earn")!==-1 || s.indexOf("monet")!==-1) return "Monetization is not part of Sur Shoroni Creator yet — the owner will add it later. For now, Sur Shoroni Creator is for uploading songs, tracking your stats and growing your audience.";
+  if (s.indexOf("upload")!==-1) return "To upload: open Upload, choose your audio file (parts of up to 50 MB), add the title and singer, then tap Upload & Run AI Guard. The percentage counts up and the Guard decides: a unique song passes Checks and is saved as a private draft — it goes live in the main Sur Shoroni app only when you tap Publish on the Visibility step; a copyrighted song is blocked; an uncertain one is held as copyright — and you can appeal it from the same screen.";
+  if (s.indexOf("copyright")!==-1 || s.indexOf("guard")!==-1) return "The AI Copyright Guard checks every upload, including the owner's, and the AI — not the owner — gives routine permission. BLOCK: the song matched a copyrighted song in the catalog or blocklist — you see which song it matched, nothing is published and no entry is created. HOLD: the match is uncertain, so the AI treats it as copyright — the song stays unpublished, the owner is notified in his Held list with the reason and matched song, and the uploader can appeal; only the owner's release can publish it. ALLOW: clear — the AI permits it; the song is saved as a private draft and publishes only when the creator taps Publish, which makes it live in the main Sur Shoroni app. Matching covers the Sur Shoroni catalog and blocklist with AI review; worldwide fingerprint matching needs an external service in the final version.";
+  if (s.indexOf("money")!==-1 || s.indexOf("earn")!==-1 || s.indexOf("monet")!==-1) return "Sur Shoroni Creator is for uploading songs, doing their full SEO in Studio, tracking your stats and growing your audience — that is the whole app. Ask me about uploading, the Copyright Guard, Content, Analytics or Community instead.";
   if (s.indexOf("comment")!==-1 || s.indexOf("reply")!==-1 || s.indexOf("replies")!==-1) return "Open the Comments inbox: every comment listeners post on your songs in the main Sur Shoroni app arrives there, because both apps share one comments library. Tap Reply on a comment, write your answer and post it — the reply is saved on the same song and appears in the listener app under the listener's comment, with a Creator badge. The filters show only comments still waiting for your reply; you can also heart a comment and hide abusive ones.";
   if (s.indexOf("analytic")!==-1 || s.indexOf("notification")!==-1) return "Analytics shows total and per-song plays, likes and comments, recent plays as they are recorded, and your audience's top categories and moods on the dashboard. Listening time, shares, geography and returning-vs-new listeners are labelled honestly as not tracked yet rather than guessed. Notifications gathers new comments, AI decisions, unread messages and live-song milestones in one list.";
     if (s.indexOf("stat")!==-1 || s.indexOf("play")!==-1 || s.indexOf("view")!==-1) return "Your dashboard shows total plays, likes and comments from the shared library, and My Songs shows the numbers song by song. Sur Shoroni records every play start (counted as a view); how long each listener stayed with a song is not recorded yet, and it is never estimated or invented here.";
@@ -3071,6 +3658,67 @@ loadNotifications();
   }
   if (pl && window.MutationObserver) new MutationObserver(mirror).observe(pl, { childList:true, subtree:true });
   mirror();
+})();
+</script>
+<script>
+/* Splash + Upload wizard navigation (pure DOM; the upload/save/publish
+   work itself lives in the main script). The splash is the app's own
+   branded opening — Sur Shoroni Creator, navy and gold — and it always
+   clears quickly so the sign-in gate is the first real screen. */
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  var splash = $("splash");
+  function hideSplash(){ if (splash) splash.classList.add("hide"); }
+  if (document.readyState === "complete") setTimeout(hideSplash, 650);
+  else window.addEventListener("load", function(){ setTimeout(hideSplash, 650); });
+  setTimeout(hideSplash, 2600); /* never trap anyone on the splash */
+  if (splash) splash.addEventListener("click", hideSplash);
+
+  /* ---- Wizard: Details(1) → Song elements(2) → Checks(3) → Visibility(4) ---- */
+  var wizStep = 1;
+  function wizGo(n){
+    wizStep = n;
+    document.querySelectorAll("[data-wizpanel]").forEach(function(p){ p.classList.toggle("on", parseInt(p.getAttribute("data-wizpanel"), 10) === n); });
+    document.querySelectorAll("#wizSteps li").forEach(function(li){
+      var s = parseInt(li.getAttribute("data-wizstep"), 10);
+      li.classList.toggle("on", s === n);
+      li.classList.toggle("done", s < n);
+    });
+    var mainEl = document.querySelector("main.wrap");
+    if (mainEl) mainEl.scrollTop = 0;
+  }
+  window.__wizGo = wizGo;
+  document.querySelectorAll("[data-wiznext]").forEach(function(b){
+    b.addEventListener("click", function(){ wizGo(parseInt(this.getAttribute("data-wiznext"), 10)); });
+  });
+  /* Character counters (YouTube limits: title 100, description 5000). */
+  function counter(inputId, countId, max){
+    var inp = $(inputId), c = $(countId);
+    if (!inp || !c) return;
+    function upd(){ c.textContent = inp.value.length + " / " + max; c.classList.toggle("over", inp.value.length > max); }
+    inp.addEventListener("input", upd); upd();
+  }
+  counter("upTitle", "upTitleCount", 100);
+  counter("upDesc", "upDescCount", 5000);
+  /* Closing the upload early: a song whose file already passed Checks is
+     ALREADY saved as a Private draft in Content (that is what "uploaded"
+     means here) — closing just takes the creator to Content to see it.
+     Before Checks there is no song yet, and the creator is told so. */
+  var closeBtn = $("wizCloseBtn");
+  if (closeBtn) closeBtn.addEventListener("click", function(){
+    if (window.__sscWizDraft) toast("Kept as a Private draft — “" + window.__sscWizDraft + "” is in your Content, only you can see it. Publish it from there any time.");
+    else toast("Closed — no song was uploaded yet, so no draft was created. Your typed details stay in the wizard if you come back.");
+    location.hash = "songs";
+  });
+  var saveDraftBtn = $("wizSaveDraftBtn");
+  if (saveDraftBtn) saveDraftBtn.addEventListener("click", function(){
+    /* The draft row already exists (Checks saved it); choosing Private
+       here simply keeps it private and returns to Content. */
+    var pb = $("publishBox"); if (pb) pb.style.display = "none";
+    var vw = $("wizVisWait"); if (vw) { vw.style.display = ""; vw.innerHTML = '<p class="note" style="margin:0"><b>Saved as a Private draft.</b> Your song is in <a href="#songs">Content</a> — only you can see it. Open it any time to finish its Details &amp; SEO and Publish it.</p>'; }
+    location.hash = "songs";
+  });
 })();
 </script>
 </body>

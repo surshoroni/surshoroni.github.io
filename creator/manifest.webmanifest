@@ -2,6 +2,7 @@
   "background_color": "#0a1633",
   "description": "Upload and manage your songs on Sur Shoroni.",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "icons": [
     {
       "purpose": "any",

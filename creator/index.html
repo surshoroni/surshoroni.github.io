@@ -19,7 +19,7 @@ window.__surshoroniCreatorDeferredPrompt = null;
 window.__surshoroniCreatorInstalled = false;
 window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); window.__surshoroniCreatorDeferredPrompt = e; window.dispatchEvent(new Event("surshoroni-creator-install-ready")); });
 window.addEventListener("appinstalled", function(){ window.__surshoroniCreatorDeferredPrompt = null; window.__surshoroniCreatorInstalled = true; window.dispatchEvent(new Event("surshoroni-creator-appinstalled")); });
-if ("serviceWorker" in navigator) { try { if (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") { navigator.serviceWorker.register("sw.js").catch(function(){}); } } catch(e){} }
+if ("serviceWorker" in navigator) { try { if (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function(){}); } } catch(e){} }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -316,6 +316,13 @@ body.locked .miniplayer{display:none !important}
 .install-hero-note b{color:#fff}
 .install-hero-installed{margin:4px 2px;color:#fff;font-size:16px;font-weight:600;line-height:1.5;text-align:center}
 .install-hero-installed .tick{color:var(--gold-bright);font-weight:800;margin-right:6px}
+/* App-style sign-in: the entry screen reads as an app's login screen —
+   the app icon and name first, then install, then the sign-in card —
+   not as the top of a long web page. */
+#login .appmark{display:flex;flex-direction:column;align-items:center;text-align:center;margin:2px 0 18px}
+#login .appmark .appicon{width:92px;height:92px;border-radius:24px;border:2.5px solid var(--gold);background-color:var(--navy2);background-size:cover;background-position:center;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:32px;color:var(--gold-bright);box-shadow:0 14px 30px rgba(10,22,51,.28)}
+#login .appmark h2{font-size:25px;margin:13px 0 3px}
+#login .appmark p{margin:0;color:var(--muted);font-size:14.5px;max-width:430px}
 </style>
 </head>
 <body>
@@ -364,6 +371,11 @@ body.locked .miniplayer{display:none !important}
 
 <!-- LOGIN / PROFILE -->
 <section class="block" id="login">
+  <div class="appmark">
+    <div class="appicon" style="background-image:url(icons/icon-512.png)" aria-hidden="true">SS</div>
+    <h2>Sur Shoroni Creator</h2>
+    <p>The creator app — upload your songs, pass the AI Copyright Guard, and follow your plays, likes and comments.</p>
+  </div>
   <div class="install-hero">
     <button class="btn btn-gold install-hero-btn" id="installBtnLogin" type="button">Install App</button>
     <p class="install-hero-note" id="installHeroNote"><b>Install the Creator app on your phone</b> — right here, before signing in. It opens full-screen with its own icon on your home screen.</p>
@@ -854,7 +866,7 @@ body.locked .miniplayer{display:none !important}
     <summary>Install &amp; sign-in</summary>
     <p><b>Creator Website — <a href="https://surshoroni.github.io/creator/" target="_blank" rel="noopener">surshoroni.github.io/creator/</a></b><br>
     This same Sur Shoroni Creator as a website. The installed app and the website are one and the same build: same login, same songs, same data — sign in on either and everything is there, so you can move between the app and the website freely. Open the Creator Website link above on any device to use the website, or install the app from it.</p>
-    <p><b>Install the Sur Shoroni Creator app:</b> on Android, tap Install App and accept the prompt, or open the browser menu and choose “Install app / Add to Home screen”. On iPhone, tap Share, then “Add to Home Screen”. Sur Shoroni Creator opens full-screen with its own icon, separate from the listener app.</p>
+    <p><b>Install the Sur Shoroni Creator app:</b> on Android, tap Install App and accept the prompt, or open the browser menu and choose “Install app / Add to Home screen”. On iPhone, tap Share, then “Add to Home Screen”. Sur Shoroni Creator opens full-screen with its own icon, separate from the listener app. If you opened this page inside WhatsApp, Facebook or another app's built-in browser, installing is not possible there — open the page in Chrome first, then install.</p>
     <p>Signed in as a creator on this device. <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Log out</button></p>
     <p class="status" id="logoutStatus" role="status"></p>
   </details>
@@ -889,11 +901,15 @@ body.locked .miniplayer{display:none !important}
   <div class="install-dialog">
     <h2 id="installDialogTitle">Install the Sur Shoroni Creator App</h2>
     <div class="dots" aria-hidden="true">⋮</div>
+    <div id="inAppWarn" style="display:none;background:#5b1a12;border:1.5px solid #ff8a70;border-radius:11px;padding:12px 14px;margin:12px 0 4px">
+      <p style="margin:0;font-size:14.5px;line-height:1.55;color:#ffe1d9"><b style="color:#fff">You opened this page inside another app</b> — WhatsApp, Facebook, Instagram or a similar in-app browser. Installing is not possible inside it: there is no Install option there, and that is why nothing happens when you try. Open this same page in <b style="color:#fff">Chrome</b> instead: tap <b style="color:#fff">&#8943;</b> or the <b style="color:#fff">Share</b> button and choose <b style="color:#fff">Open in Chrome</b> (or &#8220;Open in browser&#8221;), then tap <b style="color:#fff">Install App</b> there.</p>
+    </div>
     <h3>On Android (Chrome)</h3>
     <ol>
       <li>Tap <b>⋮</b> at the very top-right of Chrome, then tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
       <li>Tap <b>Install</b> — the Sur Shoroni Creator icon appears on your home screen.</li>
       <li>If the menu instead shows <b>Open Sur Shoroni Creator</b>, the app is already installed on this phone — close Chrome and open it from your home screen.</li>
+      <li>If the menu shows only <b>Add to Home screen</b> and no <b>Install app</b>, Chrome has not finished preparing the app yet: close this page completely, open the Creator link once more, wait a few seconds on the page, then tap the big <b>Install App</b> button on the page — the real install box appears.</li>
     </ol>
     <p style="margin:10px 0 0;font-size:13.5px;color:#dbe4f7">Tap <b>Got it</b> below to close this box first, then use the ⋮ menu.</p>
     <h3>On iPhone (Safari)</h3>
@@ -2768,7 +2784,19 @@ function checkInstalled(){
 }
 window.addEventListener("surshoroni-creator-appinstalled", markInstalled);
 window.addEventListener("appinstalled", markInstalled);
-function openInstallDialog(){ var d=$("installDialog"); if(d) d.classList.add("open"); }
+/* In-app browsers (the browser built into WhatsApp, Facebook, Instagram,
+   Messenger and other apps) can never install a web app: Chrome's install
+   prompt does not exist inside them, so every Install tap there dead-ends
+   in silence and the Creator looks like a plain web page forever. Detect
+   that case and say so plainly, with the way out (open in Chrome). */
+function inAppBrowser(){
+  var ua = navigator.userAgent || "";
+  return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|; wv\)/i.test(ua);
+}
+function openInstallDialog(){
+  var w=$("inAppWarn"); if(w) w.style.display = inAppBrowser() ? "block" : "none";
+  var d=$("installDialog"); if(d) d.classList.add("open");
+}
 function closeInstallDialog(){ var d=$("installDialog"); if(d) d.classList.remove("open"); }
 if ($("installDialogClose")) $("installDialogClose").addEventListener("click", closeInstallDialog);
 if ($("installDialog")) $("installDialog").addEventListener("click", function(e){ if(e.target===this) closeInstallDialog(); });
@@ -2827,6 +2855,9 @@ function installFallback(){
 }
 function doInstall(){
   if (isStandalone() || installCompleted || window.__surshoroniCreatorInstalled) { markInstalled(); return; }
+  /* Inside another app's built-in browser no install prompt can ever
+     appear — skip the waiting and show the way out straight away. */
+  if (inAppBrowser()) { openInstallDialog(); return; }
   /* Instant visible feedback on every tap, before anything async. */
   setInstallBusy(true);
   toast("Preparing install…");
@@ -2886,7 +2917,7 @@ try {
     navigator.serviceWorker.addEventListener("controllerchange", function(){
       if (hadController && !reloadedForUpdate) { reloadedForUpdate = true; location.reload(); }
     });
-    navigator.serviceWorker.register("sw.js").then(function(reg){
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function(reg){
       try { if (reg && reg.update) reg.update(); } catch(e){}
       try {
         if (reg && reg.waiting && navigator.serviceWorker.controller) {

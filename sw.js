@@ -4,7 +4,7 @@
    offline fallback. Supabase Auth/API calls and YouTube/Facebook embeds
    are NEVER cached: songs need the internet and must not appear to play
    offline. */
-var CACHE = 'sur-shoroni-shell-v7';
+var CACHE = 'sur-shoroni-shell-v8';
 var CACHE_PREFIX = 'sur-shoroni-shell-';
 var SHELL = [
   './',

@@ -1177,16 +1177,16 @@
       <section aria-labelledby="community-heading" id="community">
         <h2 id="community-heading">Community Posts</h2>
         <p class="lead small">
-          Songs published by creators in the Sur Shoroni Creator app
+          Songs published by creators right here in this app
           appear here for everyone, on every phone — tap a cover to play
-          it. A song goes public the moment its creator taps Publish,
-          after it passes the AI Copyright Guard.
+          it. A song goes public as soon as its creator sends it from
+          this app, after it passes the AI Copyright Guard.
         </p>
         <p class="count-line hidden" id="community-count" role="status"></p>
         <ul class="song-grid" id="community-grid"></ul>
         <div class="empty-box hidden" id="community-empty">
           <p style="font-weight:500;">No community songs yet.</p>
-          <p class="body">Songs shared by creators appear here as soon as they publish them in the Sur Shoroni Creator app.</p>
+          <p class="body">Songs shared by creators appear here as soon as they publish them in this app.</p>
         </div>
       </section>
 
@@ -1222,7 +1222,7 @@
           Every song in this app is audio uploaded by Sur Shoroni and its
           creators, and plays right here in the app — no other platform
           in between. A new song appears here as soon as its creator
-          publishes it in the Sur Shoroni Creator app: the AI Copyright
+          uploads it right here in this app: the AI Copyright
           Guard checks every upload and gives the permission.
         </p>
       </section>
@@ -1346,7 +1346,8 @@
           you can create yours right here: fill in your name, add your
           profile photo, pick your category and write a line about you
           below, and your profile is created and shared straight
-          away — then upload your songs in the Sur Shoroni Creator app.
+          away — then upload your songs right here in this app:
+          tap Create in the bottom bar.
         </p>
         <form class="upload-form" id="creator-form" novalidate>
           <div class="form-grid">
@@ -1416,16 +1417,16 @@
       <section aria-labelledby="upload-heading" id="upload">
         <h2 id="upload-heading">Upload Your Song</h2>
         <p class="lead">
-          Are you a singer? Release your song on Surshoroni. Uploading
-          happens in the Sur Shoroni Creator app — this app is where
-          everyone listens. The Creator app works like a studio: upload,
-          add the details, pass the AI check, then publish. It works the
-          same way for every creator, in three steps:
+          Are you a singer? Release your song on Surshoroni — right here
+          in this app. You never leave the app and nothing sends you to
+          another app or page: fill in the form below, choose your audio
+          file, and the AI Copyright Guard checks your song and sends it
+          to Surshoroni, all on this one screen, in three steps:
         </p>
         <div class="steps">
           <div class="step">
-            <p style="font-weight:500;">Step 1 — Upload in the Sur Shoroni Creator app</p>
-            <p class="body">Open the Creator app, choose your audio file and fill in the song title, singer, category and the other details. Until you publish it, your song stays a private draft that only you can see in the Creator app.</p>
+            <p style="font-weight:500;">Step 1 — Fill in the form and choose your audio file</p>
+            <p class="body">Write the song title, the singer's name and the category, add a description, hashtags and tags if you have them, and give your own name with a mobile number or email so Surshoroni can reply to you.</p>
           </div>
           <div class="step">
             <p style="font-weight:500;">Step 2 — The AI Copyright Guard checks your song</p>
@@ -1435,7 +1436,7 @@
               no person approves routine uploads. You get one of three
               results: <b>Blocked</b> — the song matches a copyrighted
               song; you are shown the matched song and the upload cannot
-              be published. <b>Held</b> — the guard suspects a copyright
+              be sent. <b>Held</b> — the guard suspects a copyright
               problem, so the song stays unpublished and the owner is
               notified; you can appeal, and only the owner's Release can
               publish a held song (or Keep Blocked leaves it unpublished).
@@ -1444,19 +1445,150 @@
             </p>
           </div>
           <div class="step">
-            <p style="font-weight:500;">Step 3 — Tap Publish in the Creator app</p>
+            <p style="font-weight:500;">Step 3 — Your song is sent to Surshoroni from this app</p>
             <p class="body">
-              When the guard passes your song, tap Publish in the Creator
-              app and it becomes public in this app straight away, under
-              your creator profile, where every play, like and comment
-              counts on your profile.
+              If your song passes or is held, it is sent straight to
+              Surshoroni from this screen — fast, with the progress
+              percentage shown as it goes. A passed song is published
+              here in this app under your creator profile, where every
+              play, like and comment counts on your profile. A held song
+              stays unpublished while the owner is notified.
             </p>
           </div>
         </div>
-        <div class="btn-row" style="justify-content:flex-start; margin-top:1.25rem;">
-          <a class="pill pill-gold" href="https://surshoroni.github.io/creator/" target="_blank" rel="noopener noreferrer">Open the Sur Shoroni Creator app to upload</a>
+        <form class="upload-form" id="upload-form" novalidate>
+          <p style="margin:0 0 1rem; font-family:var(--serif); font-size:1.125rem; color:var(--accent);">AI Copyright Guard</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="up-title">Song title *</label>
+              <input id="up-title" type="text" placeholder="e.g. Amar Notun Gaan" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="up-artist">Singer / artist name *</label>
+              <input id="up-artist" type="text" placeholder="Who sings this song?" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="up-category">Category *</label>
+              <select id="up-category">
+                <option value="">Choose a category…</option>
+                <option>Music</option>
+                <option>Folk Songs</option>
+                <option>Romantic Songs</option>
+                <option>Sad Songs</option>
+                <option>Devotional</option>
+                <option>Baul Songs</option>
+                <option>Dance</option>
+                <option>Live Performance</option>
+                <option>Vlogs</option>
+                <option>Comedy</option>
+                <option>Entertainment</option>
+                <option>Education</option>
+                <option>News</option>
+                <option>Other</option>
+              </select>
+              <span class="hint">Like YouTube categories: music releases choose Music, vloggers choose Vlogs — the category puts your song in front of the right listeners.</span>
+            </div>
+            <div class="field">
+              <label for="up-name">Your name *</label>
+              <input id="up-name" type="text" placeholder="Your full name" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="up-contact">Mobile number or email *</label>
+              <input id="up-contact" type="text" placeholder="So Surshoroni can reply to you" autocomplete="off" />
+            </div>
+            <div class="field field-full">
+              <label for="up-link">Direct audio link for this song (optional)</label>
+              <input id="up-link" type="url" placeholder="https://…" autocomplete="off" />
+              <span class="hint">Only if your audio file is already hosted online: paste its direct audio link here. Songs in this app are uploaded audio only — YouTube and Facebook links are not used.</span>
+            </div>
+            <div class="field field-full">
+              <label for="up-desc">Description (optional)</label>
+              <textarea id="up-desc" rows="3" placeholder="A line or two about this song — it is shown with the song and used in its post"></textarea>
+            </div>
+            <div class="field">
+              <label for="up-hashtags">Hashtags (optional)</label>
+              <input id="up-hashtags" type="text" placeholder="#BanglaGaan #NewSong" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="up-tags">Tags (optional)</label>
+              <input id="up-tags" type="text" placeholder="bangla gaan, bengali song, folk" autocomplete="off" />
+            </div>
+            <div class="field field-full">
+              <label for="up-file">Audio file</label>
+              <input id="up-file" type="file" accept="audio/*" />
+              <span class="hint" id="file-info">The file stays on your device — this page only reads its name, size, and length to check it.</span>
+              <audio id="up-preview" class="hidden" controls preload="metadata"></audio>
+            </div>
+            <div class="field field-full">
+              <label style="display:flex; gap:0.625rem; align-items:flex-start; font-weight:400; line-height:1.55; cursor:pointer;">
+                <input id="up-rights" type="checkbox" style="width:1.25rem; height:1.25rem; margin-top:0.15rem; flex-shrink:0; accent-color:var(--accent);" />
+                <span>I confirm this is my own song or I have full rights to release it on Surshoroni *</span>
+              </label>
+            </div>
+          </div>
+          <p class="fb-note hidden" id="upload-error" role="alert" style="color:#ef8a80; font-size:0.875rem;"></p>
+          <div class="btn-row" style="justify-content:flex-start; margin-top:1.25rem;">
+            <button class="pill pill-gold" type="submit" id="guard-submit">Post Your Song — fast AI copyright check</button>
+          </div>
+          <div class="hidden" id="guard-progress" role="status" aria-live="polite" style="margin-top:1rem;">
+            <div class="up-progress-head">
+              <span class="up-progress-pct" id="up-pct">0%</span>
+              <span class="up-progress-stage" id="up-stage">Starting…</span>
+            </div>
+            <div class="up-progress-track"><div class="up-progress-fill" id="up-fill"></div></div>
+            <ul style="margin:0.5rem 0 0; padding-left:1.25rem; color:var(--dim); font-size:0.875rem; line-height:1.8;">
+              <li class="hidden" data-gstep="0">Reading song details</li>
+              <li class="hidden" data-gstep="1">Matching against the songs uploaded here</li>
+              <li class="hidden" data-gstep="2">Checking copyright blocklist</li>
+              <li class="hidden" data-gstep="3">Reviewing singer name and audio file name</li>
+              <li class="hidden" data-gstep="4">Sending your song to Surshoroni</li>
+            </ul>
+          </div>
+        </form>
+
+        <div class="verdict hidden" id="verdict" role="status">
+          <h3 id="verdict-title"></h3>
+          <ul id="verdict-reasons"></ul>
+          <p class="fb-note" id="verdict-send-status" role="status" style="font-weight:600; color:var(--text);"></p>
+          <p class="fb-note hidden" id="verdict-send-note">
+            There is nothing else you need to do — your song has been sent
+            to Sur Shoroni from inside this app. If anything more is
+            needed, Surshoroni will contact you using the details you
+            gave above.
+          </p>
+
+          <div class="post-helper hidden" id="post-helper">
+            <h3 style="font-size:1.05rem;">AI Post Helper — your post text is ready</h3>
+            <p class="fb-note" style="margin-top:0.375rem;">
+              The AI has written the post for this song. Copy the title,
+              description, hashtags and tags, then paste them when the song
+              is posted on Facebook or YouTube. Nothing is posted
+              automatically — you stay in control.
+            </p>
+            <div class="field">
+              <label for="ph-title">Post title</label>
+              <textarea id="ph-title" rows="2" readonly></textarea>
+              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-title">Copy title</button></div>
+            </div>
+            <div class="field">
+              <label for="ph-desc">Description</label>
+              <textarea id="ph-desc" rows="6" readonly></textarea>
+              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-desc">Copy description</button></div>
+            </div>
+            <div class="field">
+              <label for="ph-tags-hash">Hashtags (for Facebook)</label>
+              <textarea id="ph-tags-hash" rows="2" readonly></textarea>
+              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-tags-hash">Copy hashtags</button></div>
+            </div>
+            <div class="field">
+              <label for="ph-tags-yt">Tags (for YouTube)</label>
+              <textarea id="ph-tags-yt" rows="2" readonly></textarea>
+              <div style="margin-top:0.375rem;"><button type="button" class="pill pill-sm pill-outline" data-copy="ph-tags-yt">Copy tags</button></div>
+            </div>
+            <p class="fb-note hidden" id="ph-status" role="status" style="color:#7ed492; margin-top:0.5rem;"></p>
+          </div>
         </div>
-        <p class="fb-note" style="margin-top:0.75rem;">Use the same email in the Creator app as your profile here — your published songs then appear under your own creator profile in this app.</p>
+
         <div class="steps" style="margin-top:1.25rem;">
           <div class="step">
             <p style="font-weight:500;">Sur Shoroni Copyright Policy for uploads</p>
@@ -3233,13 +3365,16 @@
       });
 
       // ---- Upload a Song + AI Copyright Guard ----
-      // Uploading now happens only in the Sur Shoroni Creator app:
-      // the AI Copyright Guard checks the song there, a unique song
-      // goes public when its creator taps Publish, a copyrighted song
-      // is blocked, and a suspected song is held unpublished with the
-      // owner notified (Release / Keep Blocked). This listener app no
-      // longer carries its own upload form, so the lookups below find
-      // no elements and the old handlers stay inert.
+      // Uploading happens right here in this app: the upload form is
+      // part of this app (the Create view), and nothing in the flow
+      // sends the uploader out to another app or page. The guard
+      // check runs on the visitor's own device: it compares the
+      // entered title (and the audio file's name) against this site's
+      // own uploaded-songs catalog and a blocklist of well-known
+      // copyrighted songs. A passed song is recorded as approved, so
+      // it goes public in this app (Community Posts and the
+      // creator's profile); a held song is recorded as pending —
+      // unpublished, owner notified; a blocked song is never sent.
       var upForm = document.getElementById("upload-form");
       var upTitle = document.getElementById("up-title");
       var upArtist = document.getElementById("up-artist");
@@ -3247,6 +3382,9 @@
       var upName = document.getElementById("up-name");
       var upContact = document.getElementById("up-contact");
       var upLink = document.getElementById("up-link");
+      var upDesc = document.getElementById("up-desc");
+      var upHashtags = document.getElementById("up-hashtags");
+      var upTags = document.getElementById("up-tags");
       var upFile = document.getElementById("up-file");
       var upRights = document.getElementById("up-rights");
       var fileInfo = document.getElementById("file-info");
@@ -3448,6 +3586,9 @@
         var name = upName.value.trim();
         var contact = upContact.value.trim();
         var link = upLink.value.trim();
+        var desc = upDesc ? upDesc.value.trim() : "";
+        var hashtags = upHashtags ? upHashtags.value.trim() : "";
+        var tags = upTags ? upTags.value.trim() : "";
         var problems = [];
         if (!title) problems.push("song title");
         if (!artist) problems.push("singer / artist name");
@@ -3496,7 +3637,8 @@
         var reasons = [];
         if (status === "ok") {
           reasons.push("No copyright match found: your title does not match any of the " + SONGS.length + " songs on this site or any well-known copyrighted song on the guard's blocklist.");
-          reasons.push("You confirmed the song is your own or fully rights-cleared. The AI Copyright Guard decides routine permission — a song that passes goes public when you tap Publish in the Sur Shoroni Creator app.");
+          reasons.push("You confirmed the song is your own or fully rights-cleared. The AI Copyright Guard decides routine permission — a song that passes is sent to Surshoroni and published here in this app.");
+          if (!link) reasons.push("You did not add a direct audio link, and the audio file you chose stays on your device — so the song is published under your profile but cannot be played here yet. Add the song's direct audio link in the form so listeners can play it in the app.");
         }
         result.block.forEach(function (r) { reasons.push(r); });
         result.hold.forEach(function (r) { reasons.push(r); });
@@ -3504,7 +3646,7 @@
           reasons.push("If you believe this is a mistake and the song is truly yours, you can appeal with proof that the song is yours or licensed.");
         }
         if (status !== "block") {
-          reasons.unshift("The AI Copyright Guard has decided. A passed song becomes public here in Community Posts and on the Surshoroni channel and Page when you tap Publish in the Sur Shoroni Creator app; a held song stays unpublished while the owner is notified.");
+          reasons.unshift("The AI Copyright Guard has decided. A passed song is sent to Surshoroni and becomes public here in this app, in Community Posts and on the Surshoroni channel and Page; a held song stays unpublished while the owner is notified.");
         }
         verdictReasons.innerHTML = "";
         reasons.forEach(function (r) {
@@ -3517,10 +3659,9 @@
           verdictNote.classList.add("hidden");
           postHelper.classList.add("hidden");
         } else {
-          // Legacy in-app submit (inert — the upload form no longer
-          // exists in this app): the song was recorded on the shared
-          // posts list through this website; no email address was
-          // shown or needed for a submission.
+          // The song was recorded on the shared posts list through
+          // this app; no email address was shown or needed for a
+          // submission.
           verdictNote.classList.remove("hidden");
 
           // AI Post Helper: ready-to-copy title, description, hashtags
@@ -3553,6 +3694,11 @@
             (CAT_TAGS[category] ? " " + CAT_TAGS[category] : "");
           phYtTags.value = "surshoroni, bangla gaan, bengali song, bangla song, new bengali song, " +
             title.toLowerCase() + ", " + artist.toLowerCase();
+          // Details the uploader wrote themselves win over the
+          // AI-written ones.
+          if (desc) phDesc.value = desc;
+          if (hashtags) phHash.value = hashtags;
+          if (tags) phYtTags.value = tags;
           phStatus.classList.add("hidden");
           postHelper.classList.remove("hidden");
         }
@@ -3573,23 +3719,31 @@
         });
         guardSubmit.disabled = true;
         guardSubmit.textContent = "Posting\u2026";
-        // Legacy in-app submit (the upload form no longer exists in
-        // this app, so this never runs): it recorded a passing
-        // submission on Surshoroni's shared posts list. Blocked songs
-        // were never sent.
+        // The delivery request, sent from this app alongside the
+        // check: the AI Copyright Guard's verdict IS the publish
+        // decision, so a passed song is recorded as "approved" and
+        // goes public in this app (Community Posts and the creator's
+        // profile) straight away; a held song is recorded as
+        // "pending" — unpublished while the owner is notified.
+        // Blocked songs are never sent.
         var sendState = status === "block" ? "blocked" : "sending";
         function paintSendStatus() {
           if (!verdictSendStatus) return;
           if (sendState === "sending") verdictSendStatus.textContent = "Sending your song to Surshoroni\u2026";
-          else if (sendState === "sent") verdictSendStatus.textContent = "Delivered \u2713 \u2014 now tap Publish in the Sur Shoroni Creator app to make your song public here.";
-          else if (sendState === "failed") verdictSendStatus.textContent = "The check is complete, but sending failed (connection problem). Your song is recorded in your profile's status list on this device \u2014 check your connection and try again in the Sur Shoroni Creator app.";
+          else if (sendState === "sent") verdictSendStatus.textContent = "Delivered \u2713 \u2014 your song has been sent to Surshoroni from inside this app.";
+          else if (sendState === "failed") verdictSendStatus.textContent = "The check is complete, but sending failed (connection problem). Your song is recorded in your profile's status list on this device \u2014 check your connection and try again here in this app.";
           else verdictSendStatus.textContent = "";
         }
         if (status !== "block") {
-          sbFetch("posts", { method: "POST", body: {
+          var postBody = {
             title: title, singer: artist, category: category, audio_url: link,
-            submitter_name: name, contact: contact, status: "pending"
-          } }).then(function () {
+            submitter_name: name, contact: contact,
+            status: status === "ok" ? "approved" : "pending"
+          };
+          if (desc) postBody.description = desc;
+          if (hashtags) postBody.hashtags = hashtags;
+          if (tags) postBody.tags = tags;
+          sbFetch("posts", { method: "POST", body: postBody }).then(function () {
             sendState = "sent";
             paintSendStatus();
             try {
@@ -4628,7 +4782,7 @@
         }).then(function (saved) {
           if (creatorSubmitBtn) { creatorSubmitBtn.disabled = false; creatorSubmitBtn.textContent = "Create / update my creator profile"; }
           if (saved) {
-            creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song in the Sur Shoroni Creator app; when it passes the AI Copyright Guard and you tap Publish, it is published under your profile and its views, likes and comments count on your profile." +
+            creatorOk.textContent = "Creator profile saved and shared — it now appears in the Creators list on every phone. Upload your song right here in this app — tap Create in the bottom bar; when it passes the AI Copyright Guard it is published under your profile and its views, likes and comments count on your profile." +
               (resCr.kept ? " The profile ID @" + handleOfName(name) + " is already used by " + resCr.takenBy + ", so your profile ID stays @" + resCr.handle + "." : "") +
               (sbState.profileSavePartial ? " One part could not be shared yet: " + sbState.profileSavePartial + " — it is saved on this device; save again to share it." : "");
             creatorOk.classList.remove("hidden");
@@ -4722,7 +4876,7 @@
         if (prof.from) rows.push({ icon: "home", text: "From " + prof.from });
         var joined = prof.created_at ? joinedText(prof.created_at) : "";
         if (joined) rows.push({ icon: "cal", text: joined });
-        rows.push({ icon: "star", text: isPage ? "Songs are released on this Page when the creator publishes them in the Creator app, after the AI Copyright Guard check" : "Songs go public when you publish them in the Creator app, after the AI Copyright Guard check" });
+        rows.push({ icon: "star", text: isPage ? "Songs are released on this Page when the creator publishes them in this app, after the AI Copyright Guard check" : "Songs go public when you publish them in this app, after the AI Copyright Guard check" });
         return rows;
       }
       var PV_ICONS = {
@@ -4905,7 +5059,7 @@
           var t0 = creatorTotals(row ? row.name : "");
           openPvPanel("Page status", '<ul class="pv-status-list">' +
             "<li>Released: " + t0.posts + " songs & videos under this Page (" + t0.views + " views · " + t0.likes + " likes · " + t0.comments + " comments).</li>" +
-            "<li>Songs released under this Page name appear here as soon as their creator publishes them in the Creator app, after the AI Copyright Guard check.</li></ul>");
+            "<li>Songs released under this Page name appear here as soon as their creator publishes them in this app, after the AI Copyright Guard check.</li></ul>");
           return;
         }
         var mine = myCreator();
@@ -4928,7 +5082,7 @@
           if (sub.status === "block") {
             items.push("Blocked by the AI Copyright Guard: “" + esc(sub.title) + "” — " + (reason || "it matched a copyrighted or already-published song.") + " Fix: only upload songs that are fully yours, under your own title.");
           } else if (sub.sent && !approved[normText(sub.title)]) {
-            items.push((sub.status === "hold" ? "Held by the AI Copyright Guard — unpublished, owner notified: “" : "Not published yet — publish it from the Creator app: “") + esc(sub.title) + "” (sent " + esc(sub.when) + ")." + (sub.status === "hold" && reason ? " Reason: " + reason : ""));
+            items.push((sub.status === "hold" ? "Held by the AI Copyright Guard — unpublished, owner notified: “" : "Sent from this app — not published yet: “") + esc(sub.title) + "” (sent " + esc(sub.when) + ")." + (sub.status === "hold" && reason ? " Reason: " + reason : ""));
           } else if (!sub.sent && sub.status !== "block") {
             items.push("Not sent: “" + esc(sub.title) + "” could not reach Surshoroni — check your connection and upload it again.");
           }
@@ -5091,7 +5245,7 @@
         if (has("code", "otp", "login", "log in", "pin", "password", "email", "sign"))
           return "For login: tap “Email me my code”, then check your inbox — and the Spam and Promotions folders (if the code is in Spam, open it and tap “Not spam”). Type the code, set your 4-digit PIN, and finish your profile. After that, this device logs in with PIN Login — no code needed. You can resend a new code after 60 seconds.";
         if (has("upload", "post", "publish", "release", "submit"))
-          return "New songs are added by creators in the Sur Shoroni Creator app and appear here in the listener app as soon as they tap Publish, after the AI Copyright Guard check — you never need to upload anything to listen. Use Search or the category chips to find any song, and tap it to play.";
+          return "New songs are uploaded by creators right here in this app — tap Create in the bottom bar, fill in the form and choose the audio file; the AI Copyright Guard checks it, and a passing song is sent to Surshoroni and published here. You never need to upload anything to listen: use Search or the category chips to find any song, and tap it to play.";
         if (has("copyright", "block", "guard", "strike", "copy"))
           return "The AI Copyright Guard checks every upload against the Sur Shoroni catalog and blocklist. If a song matches a copyrighted or already-published song, it is blocked from the app. Only songs that are fully the uploader's own are ever published here. Full rules: Settings → Policies → Copyright Policy.";
         if (has("verif", "badge", "tick"))
@@ -5112,7 +5266,7 @@
           '<div class="step hidden" id="pv-ai-a" style="margin-top:0.75rem;"><p style="font-weight:500;">AI answer</p><p class="body" id="pv-ai-answer"></p></div>' +
           '<ul class="pv-status-list">' +
           "<li><b>Login code not in your inbox?</b> Check the Spam and Promotions folders — if it is in Spam, open it and tap “Not spam” so the next code reaches your inbox. You can resend a new code after 60 seconds.</li>" +
-          "<li><b>Uploaded a song and it is not live yet?</b> A song goes public only when its creator taps Publish in the Creator app, after the AI Copyright Guard check. If the guard holds a song, it stays unpublished, the owner is notified, and the creator can appeal. See exactly where yours stands under Settings → Policies → Profile status &amp; problems.</li>" +
+          "<li><b>Uploaded a song and it is not live yet?</b> A song goes public when its creator uploads it here in this app and it passes the AI Copyright Guard check. If the guard holds a song, it stays unpublished, the owner is notified, and the creator can appeal. See exactly where yours stands under Settings → Policies → Profile status &amp; problems.</li>" +
           "<li><b>How views are counted:</b> a view is counted on this website when a song starts playing. How long listeners keep listening is shown to the owner in the app's song stats.</li>" +
           "<li><b>Copyright questions:</b> only upload songs that are fully yours. The full rules are under Settings → Policies → Copyright Policy.</li>" +
           "</ul>" +
@@ -5194,7 +5348,7 @@
           '<button type="button" class="pill pill-gold" id="pg-save">' + (existing ? "Save Page" : "Create Page") + "</button>" +
           (existing ? '<button type="button" class="pill pill-ghost" id="pg-delete">Delete Page</button>' : "") +
           "</div>" +
-          '<p class="fb-note" style="margin-top:0.75rem;">Your Page is public on Sur Shoroni: it appears in the Creators list on every phone, with its own released songs, views, likes and comments. Songs released under the Page name appear on the Page as soon as their creator publishes them in the Creator app.</p>');
+          '<p class="fb-note" style="margin-top:0.75rem;">Your Page is public on Sur Shoroni: it appears in the Creators list on every phone, with its own released songs, views, likes and comments. Songs released under the Page name appear on the Page as soon as their creator publishes them in this app.</p>');
         showPickedPhoto(document.getElementById("pg-photo-img"), document.getElementById("pg-photo-ph"), document.createElement("div"), pgPhotoData, existing ? existing.name : "");
         document.getElementById("pg-photo").addEventListener("change", function () {
           var f = this.files && this.files[0];
@@ -5863,13 +6017,13 @@
     </script>
 <script>
       // ---- Sur Shoroni listener app controller ----
-      // This app is for listening only. Guests hear everything with no
-      // profile; a profile (email code + PIN) is optional and is only
-      // prompted for comments and profile features. Songs published
-      // from the creator app arrive through the shared backend and are
-      // merged into the catalog automatically. There is no upload and
-      // no creator management in this app, and no link anywhere
-      // leads out to the creator app.
+      // Listening is the heart of this app, and uploading lives here
+      // too: the Create view carries this app's own upload form with
+      // the AI Copyright Guard, and nothing in the upload flow sends
+      // the visitor out to another app or page. A profile (email
+      // code + PIN) is prompted for comments and profile features.
+      // Songs published by creators arrive through the shared
+      // backend and are merged into the catalog automatically.
       (function () {
         "use strict";
         var body = document.body;
@@ -6169,8 +6323,8 @@
         if (pvClose) pvClose.addEventListener("click", function () { setView("following"); });
 
         // In-page links route to views. Policy documents open as their
-        // own view; upload and creator-management links do not exist
-        // in this app and are simply swallowed.
+        // own view; upload links open this app's own Create view,
+        // where the upload form lives — nothing leaves the app.
         document.addEventListener("click", function (ev) {
           var t = ev.target;
           if (!(t instanceof Element)) return;
@@ -6186,7 +6340,7 @@
           } else if (id === "creators" || id === "creator-form") {
             ev.preventDefault(); go("following");
           } else if (id === "upload" || id === "upload-form") {
-            ev.preventDefault();
+            ev.preventDefault(); go("create");
           }
         });
 

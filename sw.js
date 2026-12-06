@@ -4,7 +4,8 @@
    offline fallback. Supabase Auth/API calls and YouTube/Facebook embeds
    are NEVER cached: songs need the internet and must not appear to play
    offline. */
-var CACHE = 'sur-shoroni-shell-v3';
+var CACHE = 'sur-shoroni-shell-v4';
+var CACHE_PREFIX = 'sur-shoroni-shell-';
 var SHELL = [
   './',
   './index.html',
@@ -31,8 +32,12 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
+      /* Delete only this app's older shell caches. The Creator app
+         shares this origin; wiping every cache would erase its shell
+         too and break its install. */
       return Promise.all(keys.map(function (key) {
-        return key === CACHE ? null : caches.delete(key);
+        return (key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE)
+          ? caches.delete(key) : null;
       }));
     }).then(function () { return self.clients.claim(); })
   );

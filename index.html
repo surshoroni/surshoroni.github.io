@@ -4632,6 +4632,11 @@
         loginError.textContent = msg;
         loginError.classList.remove("hidden");
       }
+      // Fold Bengali digits (০-৯) to ASCII so emails/codes/PINs typed
+      // with a Bengali keyboard still match (mirrors the apps' PinLogic).
+      function foldDigits(s) {
+        return String(s == null ? "" : s).replace(/[০-৯]/g, function (c) { return String(c.charCodeAt(0) - 0x09E6); });
+      }
       // One call to Supabase Auth; failures throw with the service's
       // own message so the visitor always sees what went wrong.
       function sbAuth(path, body) {
@@ -4668,7 +4673,7 @@
         resendTimer = setInterval(tick, 1000);
       }
       function sendLoginCode() {
-        var email = liContact.value.trim().toLowerCase();
+        var email = foldDigits(liContact.value.trim()).toLowerCase();
         if (!/^\S+@\S+\.\S+$/.test(email)) { loginFail("Please enter a valid email address — your login code is emailed to it."); liContact.focus(); return; }
         // Provisional name from the email only, until Step 2
         // ("Create your profile") collects the real display name.
@@ -4702,7 +4707,7 @@
       });
       liVerifyCode.addEventListener("click", function () {
         if (!pendingSignup) { loginFail("Tap “Email me my code” first, so a code is on its way to your email."); return; }
-        var token = liCode.value.trim();
+        var token = foldDigits(liCode.value.trim());
         if (!/^\d{6,8}$/.test(token)) { loginFail("Please type the code from your email — it is 6 to 8 numbers."); liCode.focus(); return; }
         loginError.classList.add("hidden");
         liVerifyCode.disabled = true;
@@ -4964,14 +4969,14 @@
           finishSignup();
           return;
         }
-        var contact = liContact.value.trim().toLowerCase();
-        var pin = liPin.value.trim();
+        var contact = foldDigits(liContact.value.trim()).toLowerCase();
+        var pin = foldDigits(liPin.value.trim());
         if (!/^\d{4}$/.test(pin)) { loginFail("Please enter a 4-digit PIN (numbers only)."); return; }
         if (loginMethod === "pin") {
           var p = loadProfile();
           if (!p) { loginFail("No profile found on this device yet. Use Email code above to create your profile first — on a new device, verify your email once and set a PIN here."); return; }
           if (!contact) { loginFail("Please enter the email address you used when you set your PIN."); return; }
-          if (contact !== String(p.contact || "").toLowerCase()) { loginFail("That email address does not match the profile saved on this device."); return; }
+          if (contact !== foldDigits(String(p.contact || "")).toLowerCase()) { loginFail("That email address does not match the profile saved on this device."); return; }
           if (hashPin(pin) !== p.pinHash) { loginFail("That PIN does not match. Please try again."); return; }
           loginError.classList.add("hidden");
           liPin.value = "";

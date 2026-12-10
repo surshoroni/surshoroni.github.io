@@ -1,17 +1,17 @@
 {
-  "main": {
-    "code": 51,
-    "url": "https://surshoroni.github.io/download/Sur-Shoroni.apk",
-    "version": "2.0.40"
-  },
-  "studio": {
-    "code": 40,
-    "url": "https://surshoroni.github.io/download/Sur-Shoroni-Studio.apk",
-    "version": "2.0.29"
-  },
-  "video": {
-    "version": "1.0.11",
-    "code": 12,
-    "url": "https://surshoroni.github.io/download/Sur-Shoroni-Video.apk"
-  }
+ "main": {
+  "code": 51,
+  "url": "https://surshoroni.github.io/download/Sur-Shoroni.apk",
+  "version": "2.0.40"
+ },
+ "studio": {
+  "code": 40,
+  "url": "https://surshoroni.github.io/download/Sur-Shoroni-Studio.apk",
+  "version": "2.0.29"
+ },
+ "video": {
+  "version": "1.0.12",
+  "code": 13,
+  "url": "https://surshoroni.github.io/download/Sur-Shoroni-Video.apk"
+ }
 }

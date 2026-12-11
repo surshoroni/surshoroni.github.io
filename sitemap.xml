@@ -1,1 +1,26 @@
-<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://surshoroni.github.io/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://surshoroni.github.io/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://surshoroni.github.io/creator/</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://surshoroni.github.io/songs/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://surshoroni.github.io/song/bujhli-nare-o-pashani/</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/sona-pakhire/</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/jaan-re-o-jaan/</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/ajke-morle-kalke-duidin/</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/khoda-tumi-ar-kaure-premer-pagol-banaiyo-na/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/mon-amar-kande-re/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/amar-moynar-bari-jamu-ami/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/tor-pirite-daire-bondhu/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/song/ami-bhalobasha-niye-dariye-chilam/</loc><lastmod>2026-12-07</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/mdbablu/</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/jahangir/</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/monirul/</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/anjarulhoque/</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/selim1234567890/</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/majrul/</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/mdrabiul/</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/emranali/</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/profile/surshoroni/</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://surshoroni.github.io/privacy.html</loc><lastmod>2026-12-11</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://surshoroni.github.io/delete-account.html</loc><lastmod>2026-12-11</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+</urlset>

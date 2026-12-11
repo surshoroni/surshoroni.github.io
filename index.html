@@ -36,7 +36,7 @@
       // scripts, so Chrome's install offer can never be missed:
       // the beforeinstallprompt event is captured the moment the
       // browser fires it, stored on window, and re-announced as a
-      // custom event the Install App button listens for. The
+      // custom event the home-screen install link listens for. The
       // service worker is registered right away for the same
       // reason — installability is checked against it.
       (function () {
@@ -163,8 +163,9 @@
       .brand span { font-family: var(--serif); font-size: 1.125rem; letter-spacing: 0.22em; white-space: nowrap; }
       .header-links { margin-left: auto; display: flex; gap: 0.5rem; }
 
-      /* Install App bar: a slim strip under the header that offers
-         the installable Sur Shoroni app. It never covers the logo,
+      /* App download bar: a slim strip under the header that offers
+         the real Sur Shoroni Android app (APK download), with a
+         small secondary link to add this website to the home screen. It never covers the logo,
          the login gate or the profile flow, and it hides itself when
          the app is already installed or dismissed for the session. */
       .install-bar {
@@ -178,6 +179,8 @@
       .install-bar-in > svg { flex-shrink: 0; color: var(--accent); }
       .install-bar-in p { margin: 0; font-size: 0.875rem; line-height: 1.4; flex: 1; min-width: 0; }
       .install-bar-in .pill { flex-shrink: 0; }
+      .install-web-link { color: var(--accent); text-decoration: underline; white-space: nowrap; }
+      .install-web-link:hover, .install-web-link:focus-visible { color: var(--text); }
       .install-close {
         flex-shrink: 0; width: 2rem; height: 2rem; padding: 0;
         display: inline-flex; align-items: center; justify-content: center;
@@ -735,7 +738,7 @@
       body.app-view .hero, body.app-view .quick-nav { display: none !important; }
       .cat-label { display: inline-block; margin-top: 0.3rem; padding: 0.1rem 0.5rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); width: fit-content; }
       #pf-meta { width: 100%; max-width: 26rem; text-align: center; }
-      #pf-meta .pf-desc { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+      #pf-meta .pf-desc { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--muted); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
       #pf-meta .pf-tags { margin: 0.4rem 0 0; font-size: 0.82rem; font-weight: 700; color: var(--gold-ink); }
 
       /* Profile-first gate: before a profile exists on this device,
@@ -748,8 +751,8 @@
       body.locked .gate-brand img { width: 7.5rem; height: 7.5rem; object-fit: contain; border-radius: 1rem; background: #0a1430; padding: 0.375rem; }
       body.locked .gate-name { font-family: var(--serif); font-size: 1.75rem; letter-spacing: 0.35em; margin: 0.75rem 0 0.375rem; color: var(--accent); }
       body.locked .gate-line { color: var(--dim); font-size: 0.9375rem; line-height: 1.55; max-width: 26rem; margin: 0 auto; }
-      /* Install App button at the very top of the login gate, so
-         the app can be installed before logging in and the button
+      /* Download the App button (real Android APK) at the very top
+         of the login gate, so the app can be downloaded before logging in and the button
          is the first thing a phone visitor sees — large, full-width
          and visible without scrolling, above the intro text and the
          Listener Login heading. It is only the install action — the
@@ -767,7 +770,9 @@
         align-items: center; justify-content: center; gap: 0.6rem;
       }
       .gate-install-sub { margin: 0.625rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--dim); }
-      #gate-install-btn[disabled] { opacity: 0.65; }
+      .gate-install-cross { margin: 0.5rem 0 0; font-size: 0.875rem; }
+      .gate-install-cross a { color: var(--accent); }
+      a.gate-install-big { text-decoration: none; box-sizing: border-box; }
       /* Listening is open to everyone: the gate no longer hides the
          app from guests. body.locked now only marks "no profile on
          this device" — the login panel itself is one view among the
@@ -1144,6 +1149,8 @@
 .sp-download .sp-dl-btn{display:inline-block;margin:8px 4px 2px;background:linear-gradient(90deg,#ffd94d,#ffb84d);color:#231a00;font-weight:800;padding:12px 22px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(255,185,77,.35);transition:transform .15s ease}
 .sp-download .sp-dl-btn:hover{transform:translateY(-1px) scale(1.02)}
 .sp-download .sp-dl-studio{display:inline-block;margin-top:10px;color:var(--accent,#ffd94d)}
+.sp-download .sp-pwa-link{display:inline-block;margin-top:8px;background:none;border:0;padding:4px 2px;color:var(--muted,#cdd7ff);font:inherit;font-size:.875rem;text-decoration:underline;cursor:pointer}
+.sp-download .sp-pwa-link:hover,.sp-download .sp-pwa-link:focus-visible{color:var(--accent,#ffd94d)}
 .sp-sheet{position:fixed;inset:0;z-index:1200}
 .sp-sheet-backdrop{position:absolute;inset:0;background:rgba(3,6,20,.62)}
 .sp-sheet-card{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:var(--surface,#101b3d);border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.5);animation:sp-slideup .28s ease both;padding-bottom:env(safe-area-inset-bottom)}
@@ -1223,7 +1230,7 @@
       /* Splash: gone quickly, never stuck over the login screen */
       #app-splash { animation: ss-splash-kill 0.5s ease 1.6s forwards; }
       /* Login-first gate: signed out shows ONLY the login flow and
-         one small Install App button — no header, search or nav */
+         one small Download the App button — no header, search or nav */
       body.locked header.site { display: none !important; }
       body.locked .home-search, body.locked #tab-row { display: none !important; }
       .gate-install-top { margin: 0 0 1rem; padding: 0; border: 0; background: transparent; text-align: left; }
@@ -1484,8 +1491,8 @@
     <div class="install-bar hidden" id="install-bar">
       <div class="install-bar-in">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <p id="install-bar-text"><b>Sur Shoroni App</b> — install it on your phone for one-tap listening.</p>
-        <button class="pill pill-sm pill-gold" id="install-btn" type="button">Install App</button>
+        <p id="install-bar-text"><b>Sur Shoroni App</b> — download the real Android app for one-tap listening. <a href="#" id="install-web-link" class="install-web-link">Add website to home screen</a></p>
+        <a class="pill pill-sm pill-gold" id="install-btn" data-sp-apk="main" href="https://surshoroni.github.io/download/Sur-Shoroni.apk" download>Download the App</a>
         <button class="install-close" id="install-dismiss" type="button" aria-label="Dismiss the install banner">&times;</button>
       </div>
     </div>
@@ -1502,8 +1509,9 @@
 
       <section id="login-panel" class="hidden" aria-labelledby="login-heading" style="margin-top:1rem;">
         <div class="gate-install-top" id="gate-install-top">
-          <button class="pill pill-gold gate-install-big" id="gate-install-btn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span id="gate-install-label">Install App</span></button>
-          <p class="gate-install-sub">Add Sur Shoroni to your home screen — one tap to open it like an app. No login needed to install.</p>
+          <a class="pill pill-gold gate-install-big" id="gate-install-btn" data-sp-apk="main" href="https://surshoroni.github.io/download/Sur-Shoroni.apk" download><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span id="gate-install-label">Download the App <span class="sp-apk-main-ver"></span></span></a>
+          <p class="gate-install-sub">Get the real Sur Shoroni Android app — one Install tap, updates install over the existing app and your login stays. No login needed to download.</p>
+          <p class="gate-install-cross"><a data-sp-apk="studio" href="https://surshoroni.github.io/download/Sur-Shoroni-Studio.apk" download>For creators: Download Sur Shoroni Studio <span class="sp-apk-studio-ver"></span></a></p>
         </div>
         <div class="gate-brand">
           <img src="icons/icon-512.png" alt="Surshoroni logo — a golden treble clef with heart-shaped music notes on a deep blue background" />
@@ -1618,7 +1626,8 @@
           <h2>Download the App</h2>
           <p>Get the free Sur Shoroni app for Android. One Install tap — updates install over the existing app, and your login stays.</p>
           <a class="sp-dl-btn" id="sp-download-label" data-sp-apk="main" href="https://surshoroni.github.io/download/Sur-Shoroni.apk" download>Download Sur Shoroni app <span class="sp-apk-main-ver"></span></a>
-          <p>Prefer no download? Install the web app from your browser menu instead — the Install App button above does that.</p>
+          <p>Prefer no download? You can also add this website to your home screen — but the real app above works best.</p>
+          <button type="button" class="sp-pwa-link" onclick="if(window.surshoroniInstallApp)window.surshoroniInstallApp()">Add this website to your home screen instead</button>
           <a class="sp-dl-studio" data-sp-apk="studio" href="https://surshoroni.github.io/download/Sur-Shoroni-Studio.apk" download>For creators: Download Sur Shoroni Studio <span class="sp-apk-studio-ver"></span></a>
         </div>
         <div class="verdict verdict-ok hidden" id="profile-box">
@@ -1643,7 +1652,7 @@
           <h3 style="margin-top:1.75rem;">Recently Played</h3>
           <ul class="song-grid" id="recent-grid"></ul>
         </div>
-        <p class="fb-note" style="margin-top:0.875rem;">For You, Recently Played and these picks are worked out on this device, from what you play and like here. Every play is also counted in the shared Views number on each song below, so listeners, creators and the owner can all see how many people listened.</p>
+        <p class="fb-note" style="margin-top:0.875rem;">For You, Recently Played and these picks are worked out on this device, from what you play and like here. Real listening is counted in the shared Views number on each song below — one view per device per song — so listeners, creators and the owner can all see how many people listened.</p>
       </section>
 
       <section aria-labelledby="trending-heading" id="trending">
@@ -2310,6 +2319,31 @@
           Listening on Sur Shoroni is free for everyone. Fake plays,
           bought views or likes, and re-uploading another creator's
           song are not allowed.
+        </p>
+        <h2 id="view-policy-heading">Sur Shoroni Fake Engagement &amp; View Policy</h2>
+        <p class="lead">
+          Views must come from real listening. Sur Shoroni AI counts
+          two numbers for every song: public views (what everyone
+          sees) and monetization-eligible views. A public view
+          counts when a song starts playing, and one device gives
+          one public view per song for good — replays on the same
+          device do not add more, and plays from the creator's own
+          device never count at all. For monetization, a view
+          earns 1 eligible view only when real listening crosses
+          30 seconds (for very short songs, 90% of the song);
+          listening under 30 seconds earns nothing. Artificial
+          plays earn nothing: playing your own song on your own
+          device under any ID, looping your song on friends'
+          phones, fake accounts, bots, or any patterned inflation.
+          Repeated artificial engagement has consequences: first a
+          warning in Studio, then the song's recommendation is
+          paused for 7 days (it leaves For You and Trending but
+          still plays from search, profiles and direct links), and
+          continued abuse pauses recommendation for 30 days with a
+          monetization review. Genuine listening restores
+          everything, and creators may appeal by messaging the Sur
+          Shoroni team. Real fans are never punished by this
+          policy.
         </p>
       </section>
 
@@ -6129,10 +6163,11 @@
         var appInstalled = false;
         try { appInstalled = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) {}
         h += '<p class="pv-menu-label">App</p>' +
-          '<p class="body" style="margin:0 0 0.5rem;"><b>Sur Shoroni</b> · Version 1.0.1 · Web app — it updates itself, so you always have the latest version.</p>' +
+          '<p class="body" style="margin:0 0 0.5rem;"><b>Sur Shoroni</b> · Version 1.0.1 · Website — it updates itself, so you always have the latest version.</p>' +
+          '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap;"><a class="pill pill-gold" data-sp-apk="main" href="https://surshoroni.github.io/download/Sur-Shoroni.apk" download>Download the App <span class="sp-apk-main-ver"></span></a></div>' +
           (appInstalled
-            ? '<p class="body" style="margin:0;">The Sur Shoroni app is installed on this device — open it from your home screen any time.</p>'
-            : '<div class="btn-row" style="justify-content:flex-start;"><button type="button" class="pill pill-ghost" id="pv-set-install">Install App</button></div>');
+            ? '<p class="body" style="margin:0.5rem 0 0;">This website is on your home screen — open it from there any time, or download the real Android app above.</p>'
+            : '<div class="btn-row" style="justify-content:flex-start; margin-top:0.5rem;"><button type="button" class="pill pill-ghost" id="pv-set-install">Add website to home screen</button></div>');
         h += '<p class="pv-menu-label">About Sur Shoroni</p>' +
           '<p class="body" style="margin:0 0 0.5rem;">Sur Shoroni shares original songs uploaded by its creators — listen, follow the singers you love, and release your own songs, all inside this app.</p>' +
           '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap;">' +
@@ -6246,15 +6281,15 @@
         if (has("code", "otp", "login", "log in", "pin", "password", "email", "sign"))
           return "For login: tap “Email me my code”, then check your inbox — and the Spam and Promotions folders (if the code is in Spam, open it and tap “Not spam”). Type the code, set your 4-digit PIN, and finish your profile. After that, this device logs in with PIN Login — no code needed. You can resend a new code after 60 seconds.";
         if (has("upload", "post", "publish", "release", "submit"))
-          return "New songs are uploaded by creators right here in this app, the way the YouTube app uploads: tap Create in the bottom bar, choose the audio file, tap Next, add the title and a quick description, choose Public or Private draft, and tap Upload — the AI Copyright Guard runs its checks as you upload. A Public song that passes goes live here straight away. A Private draft stays hidden and waits in Sur Shoroni Creator (the Studio), signed in with the same email, where you finish the full SEO details and Publish it. You never need to upload anything to listen: use Search or the category chips to find any song, and tap it to play.";
+          return "New songs are uploaded by creators right here in this app, the way the YouTube app uploads: tap Create in the bottom bar, choose the audio file, tap Next, add the title and a quick description, choose Public or Private draft, and tap Upload — the AI Copyright Guard runs its checks as you upload. If your audio is low quality, Sur Shoroni AI cleans it automatically at upload and you will see an “AI Enhanced” note; high-quality and lossless files upload unchanged. A Public song that passes goes live here straight away. A Private draft stays hidden and waits in Sur Shoroni Creator (the Studio), signed in with the same email, where you finish the full SEO details and Publish it. You never need to upload anything to listen: use Search or the category chips to find any song, and tap it to play.";
         if (has("studio", "seo", "creator app", "draft"))
           return "Sur Shoroni Creator is the Studio app: sign in there with the same email you use here, and every song you uploaded is on its Content page. Open a song to finish the full SEO details — title, description, tags, hashtags and category — then tap Publish to make a private draft public in this app. Published songs can be edited there at any time and keep the same plays, likes and comments. A song the AI Copyright Guard held stays unpublished until the owner releases it.";
-        if (has("copyright", "block", "guard", "strike", "copy"))
-          return "The AI Copyright Guard checks every upload against the Sur Shoroni catalog and blocklist. If a song matches a copyrighted or already-published song, it is blocked from the app. Only songs that are fully the uploader's own are ever published here. Full rules: Settings → Policies → Copyright Policy.";
+        if (has("copyright", "block", "guard", "strike", "copy", "held", "appeal"))
+          return "The AI Copyright Guard listens to every upload — tune, rhythm, voice and music — and checks it against the Sur Shoroni catalog and known copyrighted songs. A clear copyright match is blocked. A suspected song is held unpublished: the creator can appeal with proof, the owner is notified, and the song stays held until the owner reviews the proof and taps Release. The Guard applies to everyone, including the owner. Only songs that are fully the uploader's own are ever published here. Full rules: Settings → Policies → Copyright Policy.";
         if (has("verif", "badge", "tick"))
-          return "Some creators show a blue verified tick by their name — it marks an official, trusted creator on Sur Shoroni.";
-        if (has("view", "listen", "play", "watch", "viral", "trend"))
-          return "A view is counted on this website when a song starts playing; how long listeners stay is shown to the owner in the app's song stats. Songs gaining real plays, likes and comments are ranked by the AI in Trending, earn the AI Rising badge, and are boosted into the For You feeds of listeners whose interests match them.";
+          return "Some creators show a blue verified tick by their name — it marks a creator Sur Shoroni has reviewed and verified. The tick is granted by the owner after review and never applies automatically. Creators can request it in Sur Shoroni Studio under Settings → Verified badge.";
+        if (has("view", "listen", "play", "watch", "viral", "trend", "eligible", "monet", "earn"))
+          return "Views work like this: a public view counts when a song starts playing, and one device gives one public view per song for good — replaying on the same device does not add more, and the creator's own device never counts. For earnings, a view becomes a monetization-eligible view only when real listening crosses 30 seconds (for very short songs, 90% of the song); under 30 seconds earns nothing, and fake or looped plays earn nothing. Songs gaining real plays, likes and comments are ranked by the AI in Trending, earn the AI Rising badge, and are boosted into the For You feeds of listeners whose interests match them.";
         if (has("page", "create"))
           return "To create a Page: open your profile, tap the three-dot menu, and choose Create a Page. Your Page is public — it shows your released songs, views, likes and comments to everyone.";
         if (has("profile", "photo", "bio", "edit"))
@@ -6270,7 +6305,7 @@
           '<ul class="pv-status-list">' +
           "<li><b>Login code not in your inbox?</b> Check the Spam and Promotions folders — if it is in Spam, open it and tap “Not spam” so the next code reaches your inbox. You can resend a new code after 60 seconds.</li>" +
           "<li><b>Uploaded a song and it is not live yet?</b> A Public upload goes live as soon as it passes the AI Copyright Guard check. A Private draft never appears in this app — it waits in Sur Shoroni Creator (the Studio), signed in with the same email, until you finish its SEO details and Publish it there. If the guard holds a song, it stays unpublished, the owner is notified, and the creator can appeal. See exactly where yours stands under Settings → Policies → Profile status &amp; problems.</li>" +
-          "<li><b>How views are counted:</b> a view is counted on this website when a song starts playing. How long listeners keep listening is shown to the owner in the app's song stats.</li>" +
+          "<li><b>How views are counted:</b> a public view counts when a song starts playing, and one device gives one public view per song for good — replays on the same device do not add more, and the creator's own device never counts. A view earns for the creator only when real listening crosses 30 seconds; fake or looped plays earn nothing.</li>" +
           "<li><b>Copyright questions:</b> only upload songs that are fully yours. The full rules are under Settings → Policies → Copyright Policy.</li>" +
           "</ul>" +
           '<p class="body" style="margin-top:0.85rem;">Still need help? Send a message to Sur Shoroni through this website — the owner replies using the contact details on your profile.</p>' +
@@ -7172,7 +7207,8 @@
           '<p class="body" style="margin:0 0 0.9rem;">App language: <b>English</b> \u2022 Theme: <b>Sur Shoroni navy and gold</b></p>' +
           '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap;">' +
           (isLoggedIn() ? '<button type="button" class="pill pill-gold" id="set-gen-edit">Edit channel</button>' : "") +
-          '<button type="button" class="pill pill-ghost" id="set-gen-install">Install App</button></div>');
+          '<a class="pill pill-gold" data-sp-apk="main" href="https://surshoroni.github.io/download/Sur-Shoroni.apk" download>Download the App</a>' +
+          '<button type="button" class="pill pill-ghost" id="set-gen-install">Add website to home screen</button></div>');
         var ed = document.getElementById("set-gen-edit");
         if (ed) ed.addEventListener("click", function () { openEditProfile(); });
         var ins = document.getElementById("set-gen-install");
@@ -7308,8 +7344,9 @@
       function openSetDownloads() {
         openSetSub("Downloads",
           '<p class="body" style="margin:0 0 0.7rem;"><b>Sur Shoroni is online only.</b> Songs stream from the internet while you listen \u2014 nothing is downloaded or stored for offline listening, so there are no downloads to manage here.</p>' +
-          '<p class="body" style="margin:0 0 0.9rem;">Tip: install the app on your home screen for one-tap listening whenever you are online.</p>' +
-          '<div class="btn-row" style="justify-content:flex-start;"><button type="button" class="pill pill-gold" id="set-dl-install">Install App</button></div>');
+          '<p class="body" style="margin:0 0 0.9rem;">Tip: download the real Sur Shoroni Android app for one-tap listening whenever you are online.</p>' +
+          '<div class="btn-row" style="justify-content:flex-start; flex-wrap:wrap;"><a class="pill pill-gold" data-sp-apk="main" href="https://surshoroni.github.io/download/Sur-Shoroni.apk" download>Download the App</a>' +
+          '<button type="button" class="pill pill-ghost" id="set-dl-install">Add website to home screen</button></div>');
         var ins = document.getElementById("set-dl-install");
         if (ins) ins.addEventListener("click", function () { if (typeof window.surshoroniInstallApp === "function") window.surshoroniInstallApp(); });
       }
@@ -7558,7 +7595,8 @@
 
     <div class="install-modal hidden" id="install-help" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
       <div class="install-card">
-        <h3 id="install-help-title">Install the Sur Shoroni App</h3>
+        <h3 id="install-help-title">Add this website to your home screen</h3>
+        <p>This puts a shortcut to the Sur Shoroni <b>website</b> on your home screen. For the real Android app, use the gold <b>Download the App</b> button instead.</p>
         <div class="inst-dots" aria-hidden="true">&#8942;</div>
         <p class="inst-label">On Android (Chrome)</p>
         <ol>
@@ -7585,8 +7623,9 @@
       // capture live in the tiny head script, which runs before any
       // heavy init, so the browser's install offer is stored on
       // window.__surshoroniDeferredPrompt before this script runs.
-      // This script powers the Install App bar under the header plus
-      // the Settings -> Install App entry. Everything here is
+      // This script powers the website-to-home-screen install
+      // (the bar's small secondary link plus Settings entries).
+      // The real Android app is a plain APK download link. Everything here is
       // guarded so it can never break the page: on a browser without
       // these features the button falls back to the manual steps.
       (function () {
@@ -7602,13 +7641,10 @@
         var bar = document.getElementById("install-bar");
         var barText = document.getElementById("install-bar-text");
         var installBtn = document.getElementById("install-btn");
+        var webLink = document.getElementById("install-web-link");
         var dismissBtn = document.getElementById("install-dismiss");
         var help = document.getElementById("install-help");
         var helpClose = document.getElementById("install-help-close");
-        var gateBtn = document.getElementById("gate-install-btn");
-        var gateLabel = document.getElementById("gate-install-label");
-        var gateTop = document.getElementById("gate-install-top");
-        var openAppState = false;
         var preparing = false;
         var prepareTimer = null;
 
@@ -7630,35 +7666,26 @@
         function wasDismissed() {
           try { return sessionStorage.getItem("surshoroni-install-dismissed") === "1"; } catch (e) { return false; }
         }
+        // The bar's gold button downloads the real Android app
+        // (a plain APK link). Adding this website to the home
+        // screen is only the small secondary link, and it hides
+        // itself once the website is already installed.
         function setBtnLabel() {
-          if (!installBtn || preparing) return;
-          installBtn.textContent = openAppState ? "Open App" : "Install App";
+          if (!webLink || preparing) return;
+          webLink.textContent = "Add website to home screen";
         }
         function syncGateBtn() {
-          if (!gateBtn) return;
+          if (!webLink) return;
           if (isStandalone() || isInstalled()) {
-            gateBtn.classList.add("hidden");
-            if (gateTop) gateTop.classList.add("hidden");
+            webLink.classList.add("hidden");
           } else {
-            gateBtn.classList.remove("hidden");
-            if (gateTop) gateTop.classList.remove("hidden");
+            webLink.classList.remove("hidden");
           }
         }
         function refreshBar() {
           syncGateBtn();
           if (!bar) return;
           if (isStandalone()) { bar.classList.add("hidden"); return; }
-          if (isInstalled()) {
-            // Installed, but this tab is still in the browser:
-            // switch the bar to its Open App state.
-            openAppState = true;
-            if (barText) barText.innerHTML = "<b>Sur Shoroni App</b> — already installed on this phone.";
-            setBtnLabel();
-            if (wasDismissed()) { bar.classList.add("hidden"); return; }
-            bar.classList.remove("hidden");
-            return;
-          }
-          openAppState = false;
           setBtnLabel();
           if (wasDismissed()) { bar.classList.add("hidden"); return; }
           bar.classList.remove("hidden");
@@ -7682,18 +7709,8 @@
 
         function setPreparing(on) {
           preparing = on;
-          if (gateBtn) {
-            gateBtn.disabled = on;
-            if (gateLabel) gateLabel.textContent = on ? "Preparing install\u2026" : "Install App";
-          }
-          if (!installBtn) return;
-          if (on) {
-            installBtn.disabled = true;
-            installBtn.textContent = "Preparing install\u2026";
-          } else {
-            installBtn.disabled = false;
-            setBtnLabel();
-          }
+          if (!webLink) return;
+          webLink.textContent = on ? "Preparing\u2026" : "Add website to home screen";
         }
         function stopPreparing() {
           if (prepareTimer) { clearInterval(prepareTimer); prepareTimer = null; }
@@ -7723,14 +7740,9 @@
         }
 
         function doInstall() {
-          if (isStandalone()) return;
-          if (openAppState || isInstalled()) {
-            // Best effort launch: opening the app's start address
-            // hands over to the installed app where the browser
-            // supports it; the home-screen icon always works.
-            try { window.location.assign("https://surshoroni.github.io/"); } catch (e) {}
-            return;
-          }
+          // Website-to-home-screen install only. The real Android
+          // app is downloaded through the gold APK buttons.
+          if (isStandalone() || isInstalled()) return;
           var p = getPrompt();
           if (p) { firePrompt(p); return; }
           // iPhone/iPad Safari never fires beforeinstallprompt, so
@@ -7812,8 +7824,7 @@
           }
         } catch (e) {}
 
-        if (installBtn) installBtn.addEventListener("click", doInstall);
-        if (gateBtn) gateBtn.addEventListener("click", doInstall);
+        if (webLink) webLink.addEventListener("click", function (e) { e.preventDefault(); doInstall(); });
         if (dismissBtn) dismissBtn.addEventListener("click", function () {
           stopPreparing();
           hideBar();

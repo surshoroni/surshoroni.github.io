@@ -1,13 +1,13 @@
 {
   "main": {
-    "code": 75,
+    "code": 76,
     "url": "https://surshoroni.github.io/download/Sur-Shoroni.apk",
-    "version": "2.0.64"
+    "version": "2.0.65"
   },
   "studio": {
-    "code": 65,
+    "code": 66,
     "url": "https://surshoroni.github.io/download/Sur-Shoroni-Studio.apk",
-    "version": "2.0.54"
+    "version": "2.0.55"
   },
   "surbadal": {
     "code": 14,

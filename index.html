@@ -2555,7 +2555,16 @@
       var SB_KEY = "sb_publishable_Y7GFD8dQ9TL3guPFccaaYw_bjZPS-GX";
       function sbFetch(path, opts) {
         opts = opts || {};
-        var headers = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY };
+        // Signed-in requests must carry the visitor's own access
+        // token, not the anon key: the profiles table refuses anon
+        // reads/writes (email privacy), so a website registration
+        // saved as anon never reached the shared list Studio reads.
+        var bearer = SB_KEY;
+        try {
+          var ses = JSON.parse(localStorage.getItem("sur-parity-session") || "null");
+          if (ses && ses.access_token) bearer = ses.access_token;
+        } catch (e) {}
+        var headers = { apikey: SB_KEY, Authorization: "Bearer " + bearer };
         if (opts.headers) { for (var hk in opts.headers) headers[hk] = opts.headers[hk]; }
         var init = { method: opts.method || "GET", headers: headers };
         // Reads always go to the network: a song published a moment
@@ -2820,9 +2829,9 @@
         // table does not have them all yet, that request fails and
         // we retry with fewer columns, so profiles keep loading
         // either way.
-        sbFetch("profiles?select=device_id,name,category,bio,photo,cover,handle,location,home,interests,youtube_link,facebook_link,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
-          sbFetch("profiles?select=device_id,name,category,bio,photo,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
-            sbFetch("profiles?select=device_id,name,category,bio,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {});
+        sbFetch("profiles_public?select=device_id,name,category,bio,photo,cover,handle,location,home,interests,youtube_link,facebook_link,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
+          sbFetch("profiles_public?select=device_id,name,category,bio,photo,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {
+            sbFetch("profiles_public?select=device_id,name,category,bio,created_at&order=created_at.desc&limit=100").then(useRows).catch(function () {});
           });
         });
       }

@@ -1,0 +1,35 @@
+name: Sync songs to website
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-songs
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync approved songs to website
+        run: python3 tools/sync_songs.py
+      - name: Commit only if something changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No new songs. Nothing to publish."
+            exit 0
+          fi
+          git config user.name "Sur Shoroni Song Sync"
+          git config user.email "surshoroni@gmail.com"
+          git add -A
+          git commit -m "Auto-sync: new approved songs on website"
+          git push

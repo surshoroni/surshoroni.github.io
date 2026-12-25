@@ -55,6 +55,44 @@ FOOTER = ('<footer class="site"><div class="wrap"><nav aria-label="Footer"><a hr
 '<p>Sur Shoroni — original songs by Sur Shoroni and its creators. '
 'Download the free Sur Shoroni app to listen anywhere.</p></div></footer>')
 
+# Instant list: on page load the browser fetches approved songs straight
+# from the same backend, so a song published in the app appears here on
+# refresh immediately. The static list above stays for Google crawling
+# and as fallback if the fetch fails. Only status=approved is fetched.
+DYNAMIC_JS = """<script>
+(function(){
+var SB="https://yrxyylgmocryszxdvsmq.supabase.co";
+var KEY="sb_publishable_Y7GFD8dQ9TL3guPFccaaYw_bjZPS-GX";
+var list=document.getElementById("song-list");
+var count=document.getElementById("song-count");
+if(!list)return;
+var known={};
+list.querySelectorAll("a.song-title").forEach(function(a){known[a.textContent.trim()]=a.getAttribute("href");});
+fetch(SB+"/rest/v1/posts?select=id,title,singer,category,audio_url,created_at,status&status=eq.approved&order=created_at.desc&limit=1000",
+{headers:{apikey:KEY,Authorization:"Bearer "+KEY},cache:"no-store"})
+.then(function(r){return r.ok?r.json():Promise.reject(r.status);})
+.then(function(rows){
+rows=(rows||[]).filter(function(x){return x.status==="approved"&&x.audio_url;});
+if(!rows.length)return;
+list.textContent="";
+rows.forEach(function(x){
+var li=document.createElement("li");
+var title=(x.title||"Sur Shoroni Song").trim();
+var href=known[title];
+if(href){var a=document.createElement("a");a.className="song-title";a.href=href;a.textContent=title;li.appendChild(a);}
+else{var sp=document.createElement("span");sp.className="song-title";sp.textContent=title;li.appendChild(sp);
+var chip=document.createElement("span");chip.className="chip";chip.textContent="New";li.appendChild(document.createTextNode(" "));li.appendChild(chip);}
+var meta=document.createElement("div");meta.className="muted small";
+var d=x.created_at?new Date(x.created_at):null;
+meta.textContent=(x.singer||"Sur Shoroni")+" \u00b7 "+(x.category||"Music")+(d&&!isNaN(d)?" \u00b7 "+d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"");
+li.appendChild(meta);
+var au=document.createElement("audio");au.controls=true;au.preload="none";au.src=x.audio_url;li.appendChild(au);
+list.appendChild(li);});
+if(count)count.textContent="Songs ("+rows.length+")";
+}).catch(function(){/* static list stays */});
+})();
+</script>
+"""
 
 def esc(s):
     return html.escape(str(s or ""), quote=True)
@@ -198,7 +236,7 @@ def songs_page(songs, profiles):
             'by Sur Shoroni and its creators. Open any song to listen free, or download the '
             'free Sur Shoroni app.</p><p><a class="btn btn-primary" href="%s">Download the Free App</a>'
             '<a class="btn btn-ghost" href="/creator/">Sur Shoroni Studio for Creators</a></p>'
-            '<h2>Songs (%d)</h2><ul class="songs">%s</ul></div>'
+            '<h2 id="song-count">Songs (%d)</h2><ul class="songs" id="song-list">%s</ul></div>'
             '<div class="card"><h2>Creators</h2><ul class="songs">%s</ul></div>'
             '<div class="card"><h2>Publish your own songs</h2><p>Creators upload and publish '
             'with Sur Shoroni Studio — free, with the Sur Shoroni AI Copyright Guard checking '
@@ -206,8 +244,8 @@ def songs_page(songs, profiles):
             '</p></div>' % (APP, len(songs), "".join(items), creators))
     return (head(title, desc, SITE + "/songs/")
             + '<script type="application/ld+json">%s</script>\n<style>%s</style>\n</head>\n<body>\n%s\n'
-              '<main class="wrap">\n%s</main>\n%s\n</body>\n</html>\n'
-            % (json.dumps(ld, ensure_ascii=False), CSS, HEADER, body, FOOTER))
+              '<main class="wrap">\n%s</main>\n%s\n%s</body>\n</html>\n'
+            % (json.dumps(ld, ensure_ascii=False), CSS, HEADER, body, FOOTER, DYNAMIC_JS))
 
 
 def sitemap(songs):
